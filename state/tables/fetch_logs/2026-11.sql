@@ -23,4 +23,8 @@ INSERT INTO "fetch_logs" VALUES(20,'fred','latest:DGS2','2026-11-29 23:41:00.029
 INSERT INTO "fetch_logs" VALUES(21,'fred','latest:SP500','2026-11-29 23:41:00.579976','ok',NULL,'',NULL,0);
 INSERT INTO "fetch_logs" VALUES(22,'fred','latest:NASDAQCOM','2026-11-29 23:41:00.883583','ok',NULL,'',NULL,0);
 INSERT INTO "fetch_logs" VALUES(23,'fred','latest:DCOILWTICO','2026-11-29 23:41:01.145597','ok',NULL,'',NULL,0);
+INSERT INTO "fetch_logs" VALUES(24,'krx','stock_daily:KOSPI','2026-11-30 08:06:36.538685','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
+INSERT INTO "fetch_logs" VALUES(25,'krx','index_daily:KOSPI','2026-11-30 08:06:36.863872','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
+INSERT INTO "fetch_logs" VALUES(26,'krx','stock_daily:KOSDAQ','2026-11-30 08:06:37.127102','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
+INSERT INTO "fetch_logs" VALUES(27,'krx','index_daily:KOSDAQ','2026-11-30 08:06:37.397515','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
 COMMIT;

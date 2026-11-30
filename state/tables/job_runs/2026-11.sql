@@ -16,4 +16,6 @@ INSERT INTO "job_runs" VALUES(13,'pre_brief','2026-11-30','succeeded',1,'2026-11
 INSERT INTO "job_runs" VALUES(14,'paper_engine','2026-11-30T09:30','succeeded',1,'2026-11-30 00:33:15.963589','2026-11-30 00:33:15.977050','{"elapsed_sec": 0.0, "timeout_exceeded": false}',NULL);
 INSERT INTO "job_runs" VALUES(15,'intraday_audit','2026-11-30T10:00','succeeded',1,'2026-11-30 01:08:42.264906','2026-11-30 01:08:42.269565','{"experiments": {}, "elapsed_sec": 0.0, "timeout_exceeded": false}',NULL);
 INSERT INTO "job_runs" VALUES(16,'paper_engine','2026-11-30T10:00','succeeded',1,'2026-11-30 01:08:42.273452','2026-11-30 01:08:42.282073','{"elapsed_sec": 0.0, "timeout_exceeded": false}',NULL);
+INSERT INTO "job_runs" VALUES(17,'intraday_audit','2026-11-30T11:00','succeeded',1,'2026-11-30 02:29:02.981790','2026-11-30 02:29:02.988066','{"experiments": {}, "elapsed_sec": 0.0, "timeout_exceeded": false}',NULL);
+INSERT INTO "job_runs" VALUES(18,'paper_engine','2026-11-30T11:20','succeeded',1,'2026-11-30 02:29:02.993710','2026-11-30 02:29:03.007287','{"elapsed_sec": 0.0, "timeout_exceeded": false}',NULL);
 COMMIT;

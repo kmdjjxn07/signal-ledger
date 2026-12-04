@@ -2,4 +2,5 @@
 BEGIN TRANSACTION;
 INSERT INTO "audit_logs" VALUES(9,'2026-12-03 22:00:53.568146','job:dart_corp_codes','dart.corp_codes',NULL,'{"updated": 2664}');
 INSERT INTO "audit_logs" VALUES(10,'2026-12-04 00:48:56.401488','job:pre_brief','briefing.published','pre:2026-12-04:v1','null');
+INSERT INTO "audit_logs" VALUES(11,'2026-12-04 11:28:08.610382','job:close_brief','briefing.withheld','close:2026-12-04:v2','null');
 COMMIT;

@@ -14,4 +14,13 @@ INSERT INTO "fetch_logs" VALUES(47,'krx','stock_daily:KOSPI','2026-12-04 11:28:0
 INSERT INTO "fetch_logs" VALUES(48,'krx','index_daily:KOSPI','2026-12-04 11:28:07.979967','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
 INSERT INTO "fetch_logs" VALUES(49,'krx','stock_daily:KOSDAQ','2026-12-04 11:28:08.297207','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
 INSERT INTO "fetch_logs" VALUES(50,'krx','index_daily:KOSDAQ','2026-12-04 11:28:08.601667','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
+INSERT INTO "fetch_logs" VALUES(51,'krx','stock_daily:KOSPI','2026-12-07 04:05:57.653947','ok',NULL,'','dba1c32a1a8ffe080b45a4bc7fcd5cced33ffd3c4c460eccb4db1d6bb17ccbeb',935);
+INSERT INTO "fetch_logs" VALUES(52,'krx','index_daily:KOSPI','2026-12-07 04:05:58.168894','ok',NULL,'','c21218cfbb189d3fdba352113e0f52960364633d877590bd7cbf16d3ab619220',1);
+INSERT INTO "fetch_logs" VALUES(53,'krx','stock_daily:KOSDAQ','2026-12-07 04:06:01.514488','ok',NULL,'','45d7aec41eee6d3403a4967069ea17dd5da72133295b145b7bb819d645655057',1837);
+INSERT INTO "fetch_logs" VALUES(54,'krx','index_daily:KOSDAQ','2026-12-07 04:06:01.899468','ok',NULL,'','74ac9a8491fdc7cdf8ef5b7813d368294587baa2bded212173244c9a29440830',1);
+INSERT INTO "fetch_logs" VALUES(55,'fred','latest:DGS10','2026-12-07 04:06:02.282809','ok',NULL,'',NULL,0);
+INSERT INTO "fetch_logs" VALUES(56,'fred','latest:DGS2','2026-12-07 04:06:02.564609','ok',NULL,'',NULL,0);
+INSERT INTO "fetch_logs" VALUES(57,'fred','latest:SP500','2026-12-07 04:06:02.813153','ok',NULL,'',NULL,0);
+INSERT INTO "fetch_logs" VALUES(58,'fred','latest:NASDAQCOM','2026-12-07 04:06:03.112855','ok',NULL,'',NULL,0);
+INSERT INTO "fetch_logs" VALUES(59,'fred','latest:DCOILWTICO','2026-12-07 04:06:03.523804','ok',NULL,'',NULL,0);
 COMMIT;

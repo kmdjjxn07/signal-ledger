@@ -9,4 +9,6 @@ INSERT INTO "audit_logs" VALUES(14,'2026-12-08 08:04:07.631791','job:pre_brief',
 INSERT INTO "audit_logs" VALUES(15,'2026-12-08 08:04:08.583404','job:close_brief','briefing.withheld','close:2026-12-08:v2','null');
 INSERT INTO "audit_logs" VALUES(16,'2026-12-09 07:32:56.410741','job:pre_brief','briefing.published','pre:2026-12-09:v1','null');
 INSERT INTO "audit_logs" VALUES(17,'2026-12-09 07:32:57.908334','job:close_brief','briefing.withheld','close:2026-12-09:v2','null');
+INSERT INTO "audit_logs" VALUES(18,'2026-12-10 11:09:36.497254','job:pre_brief','briefing.published','pre:2026-12-10:v1','null');
+INSERT INTO "audit_logs" VALUES(19,'2026-12-10 11:09:38.122702','job:close_brief','briefing.withheld','close:2026-12-10:v2','null');
 COMMIT;

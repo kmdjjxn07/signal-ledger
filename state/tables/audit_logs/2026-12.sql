@@ -11,4 +11,7 @@ INSERT INTO "audit_logs" VALUES(16,'2026-12-09 07:32:56.410741','job:pre_brief',
 INSERT INTO "audit_logs" VALUES(17,'2026-12-09 07:32:57.908334','job:close_brief','briefing.withheld','close:2026-12-09:v2','null');
 INSERT INTO "audit_logs" VALUES(18,'2026-12-10 11:09:36.497254','job:pre_brief','briefing.published','pre:2026-12-10:v1','null');
 INSERT INTO "audit_logs" VALUES(19,'2026-12-10 11:09:38.122702','job:close_brief','briefing.withheld','close:2026-12-10:v2','null');
+INSERT INTO "audit_logs" VALUES(20,'2026-12-11 12:01:02.612580','job:dart_corp_codes','dart.corp_codes',NULL,'{"updated": 1}');
+INSERT INTO "audit_logs" VALUES(21,'2026-12-11 12:01:34.061211','job:pre_brief','briefing.published','pre:2026-12-11:v1','null');
+INSERT INTO "audit_logs" VALUES(22,'2026-12-11 12:01:35.157996','job:close_brief','briefing.withheld','close:2026-12-11:v2','null');
 COMMIT;

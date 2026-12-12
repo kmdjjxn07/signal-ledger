@@ -77,22 +77,32 @@ def _job_pre_brief(db: Session, day: date, now: datetime) -> dict:
     return out
 
 
-def catch_up_previous_official(db: Session, day: date) -> dict:
+def catch_up_previous_official(db: Session, day: date, lookback: int = 5) -> dict:
+    """직전 거래일부터 최대 lookback 거래일을 거슬러 올라가며, KRX 공식 자료가 비어 있는 날을 다시 받는다.
+    (KRX 일별 자료는 다음 영업일 아침에야 올라오고, GitHub 실행이 빠지는 날도 있어 빈 날이 생길 수 있다)"""
     from app.config import get_settings
     from app.services.calendar import CalendarUnknown, previous_trading_day
     from app.services.market_data import latest_official, sync_official_daily
     if not get_settings().krx_api_key:
         return {"result": "skipped", "reason": "KRX_API_KEY 없음"}
-    try:
-        prev = previous_trading_day(db, day)
-    except CalendarUnknown as e:
-        return {"result": "skipped", "reason": f"캘린더 미확인: {e}"}
-    if prev is None:
-        return {"result": "skipped", "reason": "직전 거래일 미확인"}
-    if latest_official(db, "IDX:KOSPI", prev) is not None:
-        return {"result": "ok", "date": prev.isoformat(), "detail": "이미 있음"}
-    summary = sync_official_daily(db, prev)
-    return {"result": "synced", "date": prev.isoformat(), "results": summary["results"]}
+    synced, present, d = [], [], day
+    for _ in range(lookback):
+        try:
+            d = previous_trading_day(db, d)
+        except CalendarUnknown as e:
+            if synced or present:
+                break
+            return {"result": "skipped", "reason": f"캘린더 미확인: {e}"}
+        if d is None:
+            break
+        if latest_official(db, "IDX:KOSPI", d) is not None:
+            present.append(d.isoformat())
+            break  # 이 날 자료가 있으면 그 이전은 이미 채워진 것으로 본다
+        summary = sync_official_daily(db, d)
+        synced.append({"date": d.isoformat(), "results": summary["results"]})
+    if not synced:
+        return {"result": "ok", "detail": "빈 날 없음", "checked_until": present[-1] if present else None}
+    return {"result": "synced", "days": synced}
 
 
 def _job_close(db: Session, day: date, now: datetime) -> dict:

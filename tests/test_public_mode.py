@@ -334,7 +334,7 @@ def test_pre_brief_catches_up_previous_official_day(calendar_2026, monkeypatch):
     monkeypatch.setenv("KRX_API_KEY", "k")
     monkeypatch.setattr(market_data, "sync_official_daily", lambda db, d: calls.append(d) or {"results": {"x": "ok"}})
     out = jobs.catch_up_previous_official(calendar_2026, date(2026, 11, 24))
-    assert out["result"] == "synced" and calls == [date(2026, 11, 23)]
+    assert out["result"] == "synced" and calls[0] == date(2026, 11, 23) and len(calls) == 5  # 자료가 하나도 없으면 5거래일까지
     add_instrument(calendar_2026, "IDX:KOSPI", "코스피", market="INDEX")
     add_price(calendar_2026, "IDX:KOSPI", date(2026, 11, 23), 250_000, scale=100)
     calls.clear()
@@ -487,3 +487,40 @@ def test_auto_liquidity_fetches_previous_day_for_new_code(calendar_2026, monkeyp
     monkeypatch.setattr(timeutil, "today_kst", lambda: date(2026, 11, 24))
     assert commands.auto_liquidity(db, "000001") is True
     assert calls == [date(2026, 11, 23)]
+
+
+def test_auto_liquidity_walks_back_when_previous_day_unpublished(calendar_2026, monkeypatch):
+    """직전 거래일 자료가 아직 미발표(주말 실행 등)면 그 전 거래일 자료로 판정한다."""
+    from app import commands, timeutil
+    from app.services import market_data
+    db = calendar_2026
+    add_instrument(db, "000001", "처음보는회사")
+    db.commit()
+    calls = []
+
+    def fake_sync(sdb, d):
+        calls.append(d)
+        if d == date(2026, 11, 20):  # 11/23은 미발표, 11/20만 있음
+            add_price(sdb, "000001", d, 1_000, value=3_000_000_000)
+        return {"results": {}}
+    monkeypatch.setenv("KRX_API_KEY", "k")
+    monkeypatch.setattr(market_data, "sync_official_daily", fake_sync)
+    monkeypatch.setattr(commands, "_SYNCED_FOR_LIQUIDITY", set())
+    monkeypatch.setattr(timeutil, "today_kst", lambda: date(2026, 11, 24))
+    assert commands.auto_liquidity(db, "000001") is True
+    assert calls == [date(2026, 11, 23), date(2026, 11, 20)]
+
+
+def test_catch_up_fills_multiple_missing_days(calendar_2026, monkeypatch):
+    from app import jobs
+    from app.services import market_data
+    db = calendar_2026
+    add_instrument(db, "IDX:KOSPI", "코스피", market="INDEX")
+    add_price(db, "IDX:KOSPI", date(2026, 11, 19), 250_000, scale=100)
+    db.commit()
+    calls = []
+    monkeypatch.setenv("KRX_API_KEY", "k")
+    monkeypatch.setattr(market_data, "sync_official_daily", lambda sdb, d: calls.append(d) or {"results": {}})
+    out = jobs.catch_up_previous_official(db, date(2026, 11, 24))
+    assert out["result"] == "synced"
+    assert calls == [date(2026, 11, 23), date(2026, 11, 20)]  # 11/19는 이미 있음 → 거기서 멈춤

@@ -257,31 +257,44 @@ _SYNCED_FOR_LIQUIDITY: set = set()
 
 def auto_liquidity(db: Session, code: str, fetch: bool = True) -> bool:
     """유동성은 사람이나 AI가 아니라 시스템이 KRX 공식 거래대금으로 판정한다.
-    공개 상태에는 기록 종목 가격만 남기므로, 처음 조사하는 종목은 직전 거래일 KRX 자료를 한 번 받아 판정한다."""
+    공개 상태에는 기록 종목 가격만 남기므로, 처음 조사하는 종목은 최근 거래일 KRX 자료를 받아 판정한다
+    (직전 거래일 자료가 아직 미발표면 그 전 거래일로 거슬러 올라간다)."""
     from app.services.market_data import latest_official_on_or_before
     from app.timeutil import today_kst
     today = today_kst()
     price = latest_official_on_or_before(db, code, today)
     if fetch and (price is None or (today - price.trading_date).days > 7):
-        _sync_previous_day_for_liquidity(db, today)
-        price = latest_official_on_or_before(db, code, today)
+        for _day in _recent_trading_days(db, today, 5):
+            _sync_day_for_liquidity(db, _day)
+            price = latest_official_on_or_before(db, code, today)
+            if price is not None and (today - price.trading_date).days <= 7:
+                break
     return bool(price and price.trading_value and price.trading_value >= MIN_TRADING_VALUE)
 
 
-def _sync_previous_day_for_liquidity(db: Session, today) -> None:  # noqa: ANN001
+def _recent_trading_days(db: Session, today, n: int) -> list:  # noqa: ANN001
     from app.config import get_settings
     from app.services.calendar import CalendarUnknown, previous_trading_day
-    from app.services.market_data import sync_official_daily
     if not get_settings().krx_api_key:
+        return []
+    days, d = [], today
+    for _ in range(n):
+        try:
+            d = previous_trading_day(db, d)
+        except CalendarUnknown:
+            break
+        if d is None:
+            break
+        days.append(d)
+    return days
+
+
+def _sync_day_for_liquidity(db: Session, day) -> None:  # noqa: ANN001
+    from app.services.market_data import sync_official_daily
+    if day in _SYNCED_FOR_LIQUIDITY:
         return
-    try:
-        prev = previous_trading_day(db, today)
-    except CalendarUnknown:
-        return
-    if prev is None or prev in _SYNCED_FOR_LIQUIDITY:
-        return
-    _SYNCED_FOR_LIQUIDITY.add(prev)
-    sync_official_daily(db, prev)
+    _SYNCED_FOR_LIQUIDITY.add(day)
+    sync_official_daily(db, day)
 
 
 def _check_ai_evidence(db: Session, item: dict, evidence) -> dict:  # noqa: ANN001

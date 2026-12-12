@@ -55,6 +55,8 @@ jobs:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SL_STATE_KEY: ${{ secrets.SL_STATE_KEY }}
+          KIS_APP_KEY: ${{ secrets.KIS_APP_KEY }}
+          KIS_APP_SECRET: ${{ secrets.KIS_APP_SECRET }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || secrets.GEMINI_MODEL }}
           NAVER_QUOTE_ENABLED: ${{ vars.NAVER_QUOTE_ENABLED || 'false' }}
         run: python -m app.ci run

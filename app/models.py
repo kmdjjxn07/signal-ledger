@@ -203,8 +203,10 @@ class InvestorFlow(Base):
     checked_at: Mapped[datetime] = mapped_column(DateTime)
     scope: Mapped[str] = mapped_column(String(40))  # 반드시 "KRX_REGULAR"
     investor_type: Mapped[str] = mapped_column(String(30))
-    net_value_krw: Mapped[int] = mapped_column(BigInteger)
+    net_value_krw: Mapped[int | None] = mapped_column(BigInteger, nullable=True)  # 단위 확인된 금액만(현재 미사용)
+    net_qty: Mapped[int | None] = mapped_column(BigInteger, nullable=True)  # 순매수 수량(주), 음수=순매도
     unit: Mapped[str] = mapped_column(String(20))
+    note: Mapped[str | None] = mapped_column(String(200), nullable=True)
     provider: Mapped[str] = mapped_column(String(50))
     grade: Mapped[str] = mapped_column(String(1))
     is_provisional: Mapped[bool] = mapped_column(Boolean, default=True)

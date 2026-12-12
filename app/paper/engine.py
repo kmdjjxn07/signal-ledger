@@ -21,6 +21,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Experiment, Hypothesis, Instrument, InvestorFlow, ResearchVersion
+from app.providers.flows import ACCEPTED_SCOPES as FLOW_SCOPES
 from app.paper import risk
 from app.paper.execution import POLICY, Clock, execute_immediate
 from app.paper.ledger import PaperViolation, append_event, replay
@@ -85,8 +86,9 @@ def gather_candidates(db: Session, today: date, cfg: dict) -> list[Candidate]:
         if inst is None:
             continue
         price = latest_official_on_or_before(db, code, today - timedelta(days=1))
+        # 당일 수급: KRX 정규장 확정치 또는 KIS 가집계(잠정). 전일 자료로 대체하지 않는다.
         flow = db.scalar(select(InvestorFlow).where(InvestorFlow.code == code, InvestorFlow.trading_date == today,
-                                                    InvestorFlow.scope == "KRX_REGULAR").limit(1)) is not None
+                                                    InvestorFlow.scope.in_(FLOW_SCOPES)).limit(1)) is not None
         catalyst_ok = False
         if thesis_id:
             h = db.scalar(select(Hypothesis).where(Hypothesis.uid == thesis_id))

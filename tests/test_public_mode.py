@@ -524,3 +524,62 @@ def test_catch_up_fills_multiple_missing_days(calendar_2026, monkeypatch):
     out = jobs.catch_up_previous_official(db, date(2026, 11, 24))
     assert out["result"] == "synced"
     assert calls == [date(2026, 11, 23), date(2026, 11, 20)]  # 11/19는 이미 있음 → 거기서 멈춤
+
+
+def test_collect_flows_stores_provisional_then_confirmed(calendar_2026, monkeypatch):
+    from datetime import datetime
+
+    from sqlalchemy import select
+
+    from app.models import InvestorFlow
+    from app.providers import flows as fl
+    from app.providers.base import ProviderResult, PStatus
+    from app.services import flows as svc
+    from app.timeutil import KST
+    db = calendar_2026
+    d = date(2026, 11, 24)
+
+    class Fake(fl.FlowProvider):
+        name, grade = "kis", "B"
+
+        def __init__(self):
+            self.q = 100
+
+        def fetch_estimate(self, code, day, now):
+            return ProviderResult(PStatus.OK, data=[{"code": code, "trading_date": day, "checked_at": now,
+                                                     "scope": "KIS_ESTIMATE", "investor_type": "foreign",
+                                                     "net_qty": self.q, "unit": "SHARES", "is_provisional": True,
+                                                     "raw_sha256": "h" * 64}])
+
+        def fetch_confirmed(self, code, day, now):
+            return ProviderResult(PStatus.OK, data=[{"code": code, "trading_date": day, "checked_at": now,
+                                                     "scope": "KRX_REGULAR", "investor_type": "foreign",
+                                                     "net_qty": 90, "unit": "SHARES", "is_provisional": False,
+                                                     "raw_sha256": "c" * 64}])
+    fake = Fake()
+    monkeypatch.setattr(svc, "get_flow_provider", lambda: fake)
+    early = datetime(2026, 11, 24, 9, 10, tzinfo=KST)
+    assert svc.collect_flows(db, ["005930"], d, early, confirmed=False)["result"] == "skipped"  # 09:30 전
+    t = datetime(2026, 11, 24, 10, 5, tzinfo=KST)
+    svc.collect_flows(db, ["005930"], d, t, confirmed=False)
+    svc.collect_flows(db, ["005930"], d, t, confirmed=False)  # 같은 값 → 다시 저장 안 함
+    fake.q = 250
+    svc.collect_flows(db, ["005930"], d, t, confirmed=False)
+    svc.collect_flows(db, ["005930"], d, datetime(2026, 11, 24, 16, 0, tzinfo=KST), confirmed=True)
+    db.commit()
+    rows = db.scalars(select(InvestorFlow).order_by(InvestorFlow.id)).all()
+    assert [(r.scope, r.net_qty, r.is_provisional) for r in rows] == [
+        ("KIS_ESTIMATE", 100, True), ("KIS_ESTIMATE", 250, True), ("KRX_REGULAR", 90, False)]
+
+
+def test_investor_flows_are_encrypted_in_public_state(calendar_2026, tmp_path):
+    from app.models import InvestorFlow
+    from app.state import write_state
+    db = calendar_2026
+    db.add(InvestorFlow(code="005930", trading_date=date(2026, 11, 24), checked_at=datetime(2026, 11, 24, 1),
+                        scope="KIS_ESTIMATE", investor_type="foreign", net_qty=123456789, unit="SHARES",
+                        provider="kis", grade="B", is_provisional=True, raw_sha256="h" * 64))
+    db.commit()
+    write_state(_db_file(), tmp_path / "s", key=KEY)
+    body = "\n".join(p.read_text(encoding="utf-8") for p in (tmp_path / "s").rglob("*") if p.is_file())
+    assert "123456789" not in body and (tmp_path / "s/tables/investor_flows/all.sql.enc").exists()

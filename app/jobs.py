@@ -116,7 +116,11 @@ def _job_close(db: Session, day: date, now: datetime) -> dict:
     brief = run_close_brief(db, day)
     db.commit()
     ev = evaluate_due(db, day)
-    return {"catch_up": catch_up, "official_sync": sync, "brief": brief, "evaluation": ev}
+    db.commit()
+    from app.services.briefings import watch_codes
+    from app.services.flows import collect_flows
+    flows = collect_flows(db, watch_codes(db), day, now, confirmed=True)  # 장 종료 후 확정 수급
+    return {"catch_up": catch_up, "official_sync": sync, "brief": brief, "evaluation": ev, "flows": flows}
 
 
 def _job_intraday_audit(db: Session, day: date, now: datetime) -> dict:
@@ -131,7 +135,10 @@ def _job_intraday_audit(db: Session, day: date, now: datetime) -> dict:
 
 def _job_paper_engine(db: Session, day: date, now: datetime) -> dict:
     from app.paper.engine import Engine
-    out = {}
+    from app.services.briefings import watch_codes
+    from app.services.flows import collect_flows
+    out = {"flows": collect_flows(db, watch_codes(db), day, now, confirmed=False)}  # 장중 가집계(잠정)
+    db.commit()
     engine = Engine(db)
     for exp in db.scalars(select(Experiment).where(Experiment.status.in_(["첫판단대기", "운용중"]),
                                                    Experiment.execution_owner == "engine")):

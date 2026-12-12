@@ -6,6 +6,7 @@
     python -m app.cli set-password <아이디>
     python -m app.cli probe-naver 005930      네이버 원본 응답 필드 확인(키 없음, 이용조건 확인 후 사용)
     python -m app.cli probe-krx --date 2026-11-20   KRX 응답 구조 확인(키 값은 출력하지 않음)
+    python -m app.cli probe-kis --code 005930       KIS 수급(가집계·확정) 응답 확인
     python -m app.cli probe-dart              DART 키·매핑 확인
     python -m app.cli run-job close           예약 작업 수동 실행
     python -m app.cli export out.json         호환 JSON 내보내기
@@ -52,6 +53,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911, PLR0912
     pk = sub.add_parser("probe-krx")
     pk.add_argument("--date", required=True)
     sub.add_parser("probe-dart")
+    pks = sub.add_parser("probe-kis")
+    pks.add_argument("--code", default="005930")
     rj = sub.add_parser("run-job")
     rj.add_argument("name")
     ex = sub.add_parser("export")
@@ -122,6 +125,24 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911, PLR0912
             print(market, "종목:", r2.status.value, r2.detail, (len(r2.data) if r2.ok else ""))
             if r2.ok:
                 print("  첫 행 원본 필드:", sorted(r2.data[0].raw.keys()))
+        return 0
+
+    if args.cmd == "probe-kis":
+        from datetime import datetime as _dt
+
+        from app.providers.flows import KisFlowProvider
+        from app.timeutil import KST
+        now = _dt.now(KST)
+        prov = KisFlowProvider()
+        if not (prov.app_key and prov.app_secret):
+            print("KIS_APP_KEY / KIS_APP_SECRET 이 .env에 없습니다.")
+            return 1
+        r = prov.fetch_estimate(args.code, now.date(), now)
+        print("가집계(잠정):", r.status.value, r.detail or "",
+              [(x["investor_type"], x["net_qty"], x.get("note")) for x in r.data] if r.ok else "")
+        r2 = prov.fetch_confirmed(args.code, now.date(), now)
+        print("확정(오늘):", r2.status.value, r2.detail or "",
+              [(x["investor_type"], x["net_qty"]) for x in r2.data] if r2.ok else "")
         return 0
 
     if args.cmd == "probe-dart":

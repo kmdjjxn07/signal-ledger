@@ -75,7 +75,8 @@ def prepare_db(path: Path, state_dir: Path = STATE_DIR) -> dict:
 def _secret_values() -> list[str]:
     from app.config import get_settings
     s = get_settings()
-    return [v for v in (s.krx_api_key, s.dart_api_key, s.gemini_api_key, s.fred_api_key, s.state_key) if v]
+    return [v for v in (s.krx_api_key, s.dart_api_key, s.gemini_api_key, s.fred_api_key, s.state_key,
+                         s.kis_app_key, s.kis_app_secret) if v]
 
 
 def _state_key() -> str | None:
@@ -275,7 +276,7 @@ def tick(now: datetime) -> list[str]:
 def cmd_run(args: argparse.Namespace) -> int:
     from app.config import get_settings
     s = get_settings()
-    if (s.krx_api_key or s.naver_quote_enabled) and not s.state_key:
+    if (s.krx_api_key or s.naver_quote_enabled or s.kis_app_key) and not s.state_key:
         print("[중단] KRX 키(또는 네이버 시세)가 설정됐는데 SL_STATE_KEY가 없습니다. 공급자 자료를 평문으로 공개 저장소에 "
               "저장하지 않으려고 실행하지 않았습니다. 'python -m app.ci gen-key'로 열쇠를 만들어 GitHub Secrets에 "
               "SL_STATE_KEY로 넣으세요.")

@@ -101,6 +101,7 @@ SL_MODE=editor
 | `DART_API_KEY` | DART Open API 인증키 | 공시 매핑 '연결 필요' |
 | `FRED_API_KEY` | FRED API 키 | 해외 지표 '연결 필요' |
 | `GEMINI_API_KEY` | Gemini API 키 | AI 판단기 '연결 필요'(모의 주문 없음) |
+| `KIS_APP_KEY` / `KIS_APP_SECRET` | 한국투자증권 KIS Developers 앱키·시크릿(빈 계좌 권장) | 당일 수급 없음 → 모의 주문 차단 |
 
    그리고 KRX 키를 넣을 때는 **반드시 함께**:
 

@@ -41,7 +41,7 @@ PARTITIONED = {
 }
 
 # 공급자 자료라서 공개 저장소에는 암호문으로만 두는 표
-ENCRYPTED_TABLES = ("instruments", "official_prices", "observations")
+ENCRYPTED_TABLES = ("instruments", "official_prices", "observations", "investor_flows")
 ENC_SUFFIX = ".enc"
 ENC_MAGIC = "SLENC1"
 

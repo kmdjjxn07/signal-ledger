@@ -144,3 +144,84 @@ def test_etf_not_linked_to_disclosures(calendar_2026):
     finally:
         dart_mod.DartProvider.__init__ = orig
     assert facts == [] and status[0]["status"] == "skipped"
+
+
+# ---------------------------------------------------------------- KIS 수급(조회 전용)
+
+def _kis_transport(handler):
+    import httpx
+    return httpx.MockTransport(handler)
+
+
+def _kis_provider(monkeypatch, handler):
+    from app.providers.base import HttpClient
+    from app.providers.flows import KisFlowProvider
+    monkeypatch.setenv("KIS_APP_KEY", "app-key-123456")
+    monkeypatch.setenv("KIS_APP_SECRET", "app-secret-123456")
+    return KisFlowProvider(http=HttpClient(transport=_kis_transport(handler)))
+
+
+def test_kis_estimate_and_confirmed_parsing(monkeypatch):
+    import json as _json
+    from datetime import date, datetime
+
+    import httpx
+
+    from app.providers.flows import validate_flow_record
+    from app.timeutil import KST
+    seen = []
+
+    def handler(req: httpx.Request):
+        seen.append(req.url.path)
+        if req.url.path == "/oauth2/tokenP":
+            return httpx.Response(200, json={"access_token": "tok", "expires_in": 86400})
+        assert req.headers["authorization"] == "Bearer tok"
+        if req.url.path.endswith("investor-trend-estimate"):
+            assert req.headers["tr_id"] == "HHPTJ04160200"
+            return httpx.Response(200, json={"rt_cd": "0", "output2": [
+                {"bsop_hour_gb": "1", "frgn_fake_ntby_qty": "1000", "orgn_fake_ntby_qty": "0", "sum_fake_ntby_qty": "1000"},
+                {"bsop_hour_gb": "3", "frgn_fake_ntby_qty": "-2500", "orgn_fake_ntby_qty": "800", "sum_fake_ntby_qty": "-1700"}]})
+        if req.url.path.endswith("inquire-investor"):
+            assert req.headers["tr_id"] == "FHKST01010900" and req.url.params["FID_COND_MRKT_DIV_CODE"] == "J"
+            return httpx.Response(200, json={"rt_cd": "0", "output": [
+                {"stck_bsop_date": "20261123", "frgn_ntby_qty": "500", "orgn_ntby_qty": "-10", "prsn_ntby_qty": "-490"}]})
+        return httpx.Response(404)
+    p = _kis_provider(monkeypatch, handler)
+    now = datetime(2026, 11, 24, 11, 30, tzinfo=KST)
+    r = p.fetch_estimate("005930", date(2026, 11, 24), now)
+    assert r.ok and {(x["investor_type"], x["net_qty"]) for x in r.data} == {("foreign", -2500), ("institution", 800)}
+    assert all(x["is_provisional"] and x["scope"] == "KIS_ESTIMATE" for x in r.data)
+    assert all(validate_flow_record(x, "005930", date(2026, 11, 24)) is None for x in r.data)
+    # 확정: 오늘 행이 없으면(장중) 미발표 — 전일(11/23) 자료로 대체하지 않음
+    r2 = p.fetch_confirmed("005930", date(2026, 11, 24), now)
+    assert r2.status.value == "not_published"
+    r3 = p.fetch_confirmed("005930", date(2026, 11, 23), now)
+    assert r3.ok and not any(x["is_provisional"] for x in r3.data) and r3.data[0]["scope"] == "KRX_REGULAR"
+    assert seen.count("/oauth2/tokenP") == 1  # 토큰은 한 번만
+
+
+def test_kis_blocks_order_endpoints(monkeypatch):
+    import httpx
+    import pytest
+    p = _kis_provider(monkeypatch, lambda req: httpx.Response(200, json={}))
+    with pytest.raises(PermissionError):
+        p._url("/uapi/domestic-stock/v1/trading/order-cash")
+
+
+def test_kis_error_and_unconfigured(monkeypatch):
+    from datetime import date, datetime
+
+    import httpx
+
+    from app.providers.flows import get_flow_provider
+    from app.timeutil import KST
+
+    def handler(req):
+        if req.url.path == "/oauth2/tokenP":
+            return httpx.Response(200, json={"access_token": "tok"})
+        return httpx.Response(200, json={"rt_cd": "1", "msg1": "기간이 만료된 token 입니다."})
+    p = _kis_provider(monkeypatch, handler)
+    r = p.fetch_estimate("005930", date(2026, 11, 24), datetime(2026, 11, 24, 10, tzinfo=KST))
+    assert r.status.value == "auth_failed"
+    monkeypatch.delenv("KIS_APP_KEY")
+    assert get_flow_provider().name == "flows-unconfigured"

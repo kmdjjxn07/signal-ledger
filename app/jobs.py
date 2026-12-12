@@ -99,12 +99,14 @@ def _job_close(db: Session, day: date, now: datetime) -> dict:
     from app.services.briefings import run_close_brief
     from app.services.evaluation import evaluate_due
     from app.services.market_data import sync_official_daily
+    catch_up = catch_up_previous_official(db, day)  # 아침에 아직 미발표였던 직전 거래일 자료도 여기서 한 번 더 확인
+    db.commit()
     sync = sync_official_daily(db, day)
     db.commit()
     brief = run_close_brief(db, day)
     db.commit()
     ev = evaluate_due(db, day)
-    return {"official_sync": sync, "brief": brief, "evaluation": ev}
+    return {"catch_up": catch_up, "official_sync": sync, "brief": brief, "evaluation": ev}
 
 
 def _job_intraday_audit(db: Session, day: date, now: datetime) -> dict:

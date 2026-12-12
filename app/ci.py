@@ -25,6 +25,9 @@ from app.config import ROOT
 from app.timeutil import KST
 
 STATE_DIR = Path(os.environ.get("SL_STATE_DIR") or (ROOT / "state"))
+# AI 조사 후보 목록은 state/에 둔다(워크플로가 이미 state/를 커밋하므로 설정 변경 불필요. 복원 대상은 아님)
+RESEARCH_DIR = Path(os.environ.get("SL_RESEARCH_DIR") or STATE_DIR)
+CANDIDATE_COUNT = 30
 SITE_DIR = Path(os.environ.get("SL_SITE_DIR") or (ROOT / "_site"))
 CI_ACTOR = "owner:inbox"
 
@@ -83,7 +86,7 @@ def _state_key() -> str | None:
 # ---------------------------------------------------------------- 제출 파일
 
 def process_inbox(inbox: Path | None = None) -> list[dict]:
-    from app.commands import CommandError, apply_command, inbox_dir, parse_inbox_file, pending_files
+    from app.commands import AI_ACTOR, CommandError, apply_command, inbox_author, inbox_dir, parse_inbox_file, pending_files
     from app.db import session_factory
     inbox = inbox or inbox_dir()
     done_dir = inbox / "processed"
@@ -93,9 +96,12 @@ def process_inbox(inbox: Path | None = None) -> list[dict]:
                   "ok": False, "messages": [], "error": None}
         db = session_factory()()
         try:
-            cmds = parse_inbox_file(path.read_bytes())
+            raw = path.read_bytes()
+            cmds = parse_inbox_file(raw)
+            actor = AI_ACTOR if inbox_author(raw) == "claude" else CI_ACTOR
+            result["author"] = "AI(Claude)" if actor == AI_ACTOR else "소유자"
             for i, c in enumerate(cmds, 1):
-                msg, _ = apply_command(db, c["kind"], c.get("payload") or {}, CI_ACTOR)
+                msg, _ = apply_command(db, c["kind"], c.get("payload") or {}, actor)
                 result["messages"].append(f"{i}. {c['kind']}: {msg}")
             db.commit()
             result["ok"] = True
@@ -116,6 +122,61 @@ def process_inbox(inbox: Path | None = None) -> list[dict]:
                                                             encoding="utf-8", newline="\n")
         results.append(result)
     return results
+
+
+# ---------------------------------------------------------------- AI 조사 후보 목록
+
+def build_candidates(top_n: int = CANDIDATE_COUNT) -> dict:
+    """AI(Claude 예약 작업)가 읽는 공개 후보 목록. KRX 숫자는 넣지 않고 순서·코드·이름·조사 상태만 담는다.
+    규칙: 직전 공식 거래일 KRX 거래대금 상위(ETF·지수·위험 표시 종목 제외)."""
+    from sqlalchemy import func, select
+
+    from app.db import session_scope
+    from app.models import Hypothesis, Instrument, OfficialPrice, ResearchVersion
+    from app.timeutil import to_kst
+    with session_scope() as db:
+        as_of = db.scalar(select(func.max(OfficialPrice.trading_date)).where(~OfficialPrice.code.like("IDX:%")))
+        out: dict = {"rule": f"직전 공식 거래일 KRX 거래대금 상위 {top_n}종목(ETF·지수·관리종목 등 위험 표시 제외)",
+                     "data_source": "KRX 통계정보(한국거래소 OPEN API) — 순위만 공개하고 수치는 공개하지 않음",
+                     "as_of": as_of.isoformat() if as_of else None, "candidates": []}
+        if as_of is None:
+            return out
+        rows = db.execute(
+            select(Instrument.code, Instrument.name, Instrument.market)
+            .join(OfficialPrice, OfficialPrice.code == Instrument.code)
+            .where(OfficialPrice.trading_date == as_of, OfficialPrice.trading_value.is_not(None),
+                   Instrument.is_etf == False, Instrument.managed_issue == False,  # noqa: E712
+                   ~Instrument.code.like("IDX:%"))
+            .order_by(OfficialPrice.trading_value.desc(), Instrument.code).limit(top_n * 2)).all()
+        seen = set()
+        for code, name, market in rows:
+            if code in seen:
+                continue
+            seen.add(code)
+            rv = db.scalar(select(ResearchVersion).where(ResearchVersion.code == code)
+                           .order_by(ResearchVersion.id.desc()).limit(1))
+            hyp = db.scalar(select(Hypothesis).where(Hypothesis.code == code, Hypothesis.status == "활성").limit(1))
+            out["candidates"].append({
+                "rank": len(out["candidates"]) + 1, "code": code, "name": name, "market": market,
+                "last_research": None if rv is None else {
+                    "date": to_kst(rv.checked_at).date().isoformat(), "status": rv.status,
+                    "by": "AI(Claude)" if rv.created_by.startswith("ai:") else "소유자",
+                    "failed_reasons": rv.failed_reasons[:5], "next_checks": rv.next_checks[:5]},
+                "active_hypothesis": hyp.uid if hyp else None})
+            if len(out["candidates"]) >= top_n:
+                break
+    return out
+
+
+def write_candidates(research_dir: Path = RESEARCH_DIR) -> bool:
+    data = build_candidates()
+    path = research_dir / "candidates.json"
+    text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+    if path.exists() and path.read_text(encoding="utf-8") == text:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+    return True
 
 
 # ---------------------------------------------------------------- 데이터 보조 작업
@@ -200,6 +261,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             except Exception as e:  # noqa: BLE001 - 보조 작업 실패는 기록만 하고 계속
                 report[name] = {"result": "failed", "error": f"{type(e).__name__}"}
         report["jobs"] = tick(now)
+    report["candidates_changed"] = write_candidates()
     from app.state import write_state
     report["state"] = write_state(db_path, STATE_DIR, _secret_values(), _state_key())
     from app.site import build_site

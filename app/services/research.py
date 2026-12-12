@@ -49,7 +49,7 @@ def evaluate_items(db: Session, items: dict) -> dict:
         if not conclusion:
             reason = "조사 내용 없음"
         elif not it.get("verified"):
-            reason = "작성자 확인 표시 없음"
+            reason = it.get("evidence_note") or "작성자 확인 표시 없음"
         elif indep < 2:
             reason = f"독립 A~C 근거 {indep}개(2개 필요)"
         investigated += bool(conclusion)
@@ -57,6 +57,8 @@ def evaluate_items(db: Session, items: dict) -> dict:
         per_item[key] = {"label": label, "conclusion": conclusion, "verified": bool(it.get("verified")),
                          "source_ids": [s.id for s in srcs], "independent_sources": indep, "fully_verified": ok,
                          "reason": reason}
+        if it.get("evidence"):
+            per_item[key]["evidence"] = it["evidence"]
     return {"items": per_item, "investigated": investigated, "fully_verified": verified}
 
 

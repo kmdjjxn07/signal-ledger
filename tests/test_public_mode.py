@@ -156,9 +156,13 @@ def test_inbox_atomic_per_file_with_ref_sources(calendar_2026, tmp_path, monkeyp
     assert list(inbox.glob("*.json")) == []  # 모두 처리 폴더로 이동
     assert len(list((inbox / "processed").glob("*.result.json"))) == 4
 
-    # 같은 ref 이름 재사용은 거부
-    _write_inbox(inbox, "20261124-05-dup.json", [{"kind": "source.add", "payload": {**src, "ref": "cpi-nov"}}])
+    # 같은 ref 이름을 다른 주소에 쓰면 거부, 같은 주소면 기존 출처를 그대로 씀(AI 재실행 대비)
+    _write_inbox(inbox, "20261124-05-dup.json", [{"kind": "source.add",
+                                                  "payload": {**src, "url": "https://example.test/other", "ref": "cpi-nov"}}])
     assert process_inbox(inbox)[0]["ok"] is False
+    _write_inbox(inbox, "20261124-06-same.json", [{"kind": "source.add", "payload": {**src, "ref": "cpi-nov"}}])
+    r = process_inbox(inbox)[0]
+    assert r["ok"] is True and "이미" in r["messages"][0]
 
 
 def test_unknown_ref_rejected(calendar_2026):
@@ -337,3 +341,115 @@ def test_pre_brief_catches_up_previous_official_day(calendar_2026, monkeypatch):
     assert jobs.catch_up_previous_official(calendar_2026, date(2026, 11, 24))["result"] == "ok" and calls == []
     monkeypatch.delenv("KRX_API_KEY")
     assert jobs.catch_up_previous_official(calendar_2026, date(2026, 11, 24))["result"] == "skipped"
+
+
+# ---------------------------------------------------------------- AI(Claude) 자동 조사 제출
+
+def _ai_item(conclusion: str, sources: list[str], quotes: dict[str, str] | None = None, verified: bool = True) -> dict:
+    return {"conclusion": conclusion, "verified": verified, "source_ids": ", ".join(sources),
+            "evidence": [{"source": s, "quote": q} for s, q in (quotes or {}).items()]}
+
+
+def _ai_sources():
+    base = {"provider": "제공처", "checked_at": "2026-11-27T09:00"}
+    return [
+        {"kind": "source.add", "payload": {**base, "url": "https://ir.example.com/3q", "title": "회사 IR", "grade": "A",
+                                           "is_company_claim": True, "origin_key": "co-3q", "ref": "co-3q"}},
+        {"kind": "source.add", "payload": {**base, "url": "https://research.example.com/dram", "title": "점유율 리포트",
+                                           "grade": "A", "origin_key": "res-dram", "ref": "res-dram"}},
+        {"kind": "source.add", "payload": {**base, "url": "https://news.example.com/a", "title": "기사", "grade": "C",
+                                           "origin_key": "news-a", "ref": "news-a"}},
+    ]
+
+
+PAGES = {
+    "https://ir.example.com/3q": ("ok", "<html><p>3분기 매출은 195.3조원, 영업이익은 107.4조원입니다.</p></html>"),
+    "https://research.example.com/dram": ("ok", "<p>Samsung led the DRAM market with a 38% share.</p>"),
+    "https://news.example.com/a": ("unreachable", ""),
+}
+
+
+@pytest.fixture()
+def fake_pages():
+    from app.providers import quotecheck
+    quotecheck.set_checker_factory(lambda: quotecheck.QuoteChecker(lambda url: PAGES.get(url, ("unreachable", ""))))
+    yield
+    quotecheck.set_checker_factory(quotecheck.QuoteChecker)
+
+
+def test_ai_research_submission_checks_quotes_and_labels(calendar_2026, tmp_path, monkeypatch, fake_pages):
+    from sqlalchemy import select
+
+    from app.ci import process_inbox
+    from app.models import ResearchVersion, Source
+    from app.services.research import ITEMS
+    inbox = tmp_path / "inbox"
+    db = calendar_2026
+    add_instrument(db, "005930", "관찰전자")
+    db.commit()
+    good = _ai_item("메모리가 이익 대부분을 낸다.", ["ref:co-3q", "ref:res-dram"],
+                    {"ref:co-3q": "3분기 매출은 195.3조원, 영업이익은 107.4조원입니다.",
+                     "ref:res-dram": "Samsung led the DRAM market with a 38% share."})
+    fake = _ai_item("지어낸 근거.", ["ref:co-3q", "ref:res-dram"],
+                    {"ref:co-3q": "3분기 매출은 300조원을 기록했습니다.",
+                     "ref:res-dram": "Samsung led the DRAM market with a 38% share."})
+    unchecked = _ai_item("뉴스만 있고 대조 안 됨.", ["ref:news-a", "ref:co-3q"],
+                         {"ref:news-a": "대조할 수 없는 기사 문장입니다.", "ref:co-3q": "다른 문장이라서 없습니다요."})
+    items = {k: good for k, _ in ITEMS}
+    items["competitors"] = fake
+    items["news"] = unchecked
+    research = {"kind": "research.submit", "payload": {"code": "005930", "items": items, "liquidity_ok": True,
+                                                       "red_flags": [], "next_checks": ["4분기 실적 발표"]}}
+    inbox.mkdir()
+    (inbox / "20261127-160000-000001-ai.json").write_text(json.dumps(
+        {"author": "claude", "commands": [*_ai_sources(), research]}, ensure_ascii=False), encoding="utf-8")
+    (inbox / "20261127-160000-000002-ai-bad.json").write_text(json.dumps(
+        {"author": "claude", "commands": [{"kind": "schedule.set", "payload": {"pre_brief_time": "08:00"}}]}),
+        encoding="utf-8")
+    r1, r2 = process_inbox(inbox)
+    assert r1["ok"] and r1["author"] == "AI(Claude)", r1
+    assert not r2["ok"] and "AI 제출에서는 허용되지 않은 명령" in r2["error"]
+    db.expire_all()
+    rv = db.scalar(select(ResearchVersion))
+    assert rv.created_by == "ai:claude"
+    assert rv.items["revenue_model"]["fully_verified"]
+    assert {e["check"] for e in rv.items["revenue_model"]["evidence"]} == {"verified"}
+    assert "원문에서 확인되지 않음" in rv.items["competitors"]["reason"]   # 지어낸 인용 → 실패
+    assert "자동 대조된 인용이 하나도 없음" in rv.items["news"]["reason"]  # 대조 불가만 있음 → 실패
+    assert rv.fully_verified_items == 7 and rv.status == "관찰 보류"
+    assert rv.liquidity_ok is False  # 유동성은 AI가 아니라 시스템이 KRX 거래대금으로 판정(가격 없음 → 미확인)
+    res = db.scalar(select(Source).where(Source.ref_key == "res-dram"))
+    assert res.grade == "B" and res.added_by == "ai:claude"  # 공식기관이 아닌 곳에 A 불가
+    assert db.scalar(select(Source).where(Source.ref_key == "co-3q")).grade == "A"  # 기업 공식자료는 A 허용
+
+
+def test_auto_liquidity_uses_official_trading_value(calendar_2026):
+    from app.commands import auto_liquidity
+    db = calendar_2026
+    add_instrument(db, "005930", "관찰전자")
+    add_instrument(db, "000001", "거래적은회사")
+    add_price(db, "005930", date(2026, 11, 23), 70_000, value=5_000_000_000)
+    add_price(db, "000001", date(2026, 11, 23), 1_000, value=10_000_000)
+    db.commit()
+    assert auto_liquidity(db, "005930") is True
+    assert auto_liquidity(db, "000001") is False
+    assert auto_liquidity(db, "000002") is False  # 가격 없음
+
+
+def test_candidates_list_has_no_numbers(calendar_2026, tmp_path):
+    from app.ci import build_candidates, write_candidates
+    db = calendar_2026
+    for code, name, tv in (("005930", "관찰전자", 9_000_000_000), ("000660", "다른반도체", 5_000_000_000),
+                           ("999999", "작은회사", 1_000)):
+        add_instrument(db, code, name)
+        add_price(db, code, date(2026, 11, 23), 70_000, value=tv)
+    add_instrument(db, "IDX:KOSPI", "코스피", market="INDEX")
+    add_price(db, "IDX:KOSPI", date(2026, 11, 23), 250_000, scale=100)
+    db.commit()
+    data = build_candidates(top_n=2)
+    assert data["as_of"] == "2026-11-23"
+    assert [c["code"] for c in data["candidates"]] == ["005930", "000660"]
+    text = json.dumps(data, ensure_ascii=False)
+    for n in ("9000000000", "70000", "5000000000"):
+        assert n not in text
+    assert write_candidates(tmp_path) is True and write_candidates(tmp_path) is False

@@ -32,6 +32,29 @@ class CommandError(Exception):
     pass
 
 
+AI_ACTOR = "ai:claude"
+# AI(Claude 예약 작업)가 제출할 수 있는 명령. 설정·캘린더·실험·폐기 같은 운영 명령은 소유자만.
+AI_ALLOWED_KINDS = {"source.add", "research.submit", "hypothesis.issue"}
+# AI가 A등급을 줄 수 있는 공식 도메인(그 밖은 기업 공식자료가 아니면 B가 상한)
+OFFICIAL_DOMAINS = ("dart.fss.or.kr", "opendart.fss.or.kr", "kind.krx.co.kr", "krx.co.kr", "fss.or.kr", "bok.or.kr",
+                    "kostat.go.kr", "go.kr", "sec.gov", "federalreserve.gov", "bls.gov", "bea.gov")
+MIN_TRADING_VALUE = 1_000_000_000  # 유동성 자동 판정: 직전 공식 거래대금 10억원 이상
+
+
+def is_ai(actor: str) -> bool:
+    return actor.startswith("ai:")
+
+
+def _host(url: str) -> str:
+    from urllib.parse import urlparse
+    return (urlparse(url).hostname or "").lower()
+
+
+def _official_domain(url: str) -> bool:
+    h = _host(url)
+    return any(h == d or h.endswith("." + d) for d in OFFICIAL_DOMAINS)
+
+
 def inbox_dir() -> Path:
     return Path(os.environ.get("SL_INBOX_DIR") or (ROOT / "inbox"))
 
@@ -179,17 +202,26 @@ def h_instrument(db, p, actor):  # noqa: ANN001, ANN201
 
 def h_source(db, p, actor):  # noqa: ANN001, ANN201
     from app.services.sources import add_source
+    ref = str(p.get("ref")).strip() if p.get("ref") else None
+    url = str(p.get("url") or "").strip()
+    if ref:
+        existing = db.scalar(select(Source).where(Source.ref_key == ref))
+        if existing is not None and existing.url == url:
+            return f"출처 ref:{ref}는 이미 #{existing.id}로 등록돼 있어 그대로 씁니다.", "/admin"
+    grade = str(p.get("grade") or "").upper()
+    if is_ai(actor) and grade == "A" and not (bool(p.get("is_company_claim")) or _official_domain(url)):
+        grade = "B"  # AI는 공식기관·기업 공식자료가 아닌 곳에 A를 줄 수 없다
     published = str(p.get("published_at") or "").strip()
     if not str(p.get("title") or "").strip() or not str(p.get("provider") or "").strip():
         raise CommandError("출처 제목과 제공처가 필요합니다.")
     try:
-        src = add_source(db, url=str(p.get("url") or "").strip(), title=str(p.get("title") or "").strip(),
-                         provider=str(p.get("provider") or "").strip(), grade=str(p.get("grade") or ""),
+        src = add_source(db, url=url, title=str(p.get("title") or "").strip(),
+                         provider=str(p.get("provider") or "").strip(), grade=grade, added_by=actor,
                          origin_key=str(p.get("origin_key") or "").strip() or None,
                          checked_at=_kst_dt(p.get("checked_at"), "checked_at"),
                          published_at=datetime.fromisoformat(published) if published else None,
                          is_company_claim=bool(p.get("is_company_claim")), note=str(p.get("note") or "")[:500] or None,
-                         ref_key=str(p.get("ref")).strip() if p.get("ref") else None)
+                         ref_key=ref)
     except ValueError as e:
         raise CommandError(f"출처 등록 실패: {e}") from None
     audit(db, actor, "source.add", str(src.id), {"grade": src.grade, "ref": src.ref_key})
@@ -205,14 +237,70 @@ def h_research(db, p, actor):  # noqa: ANN001, ANN201
         it = raw_items.get(k) or {}
         items[k] = {"conclusion": str(it.get("conclusion") or ""), "verified": bool(it.get("verified")),
                     "source_ids": resolve_source_ids(db, it.get("source_ids"))}
+        if is_ai(actor):
+            items[k].update(_check_ai_evidence(db, items[k], it.get("evidence")))
+    liquidity = p.get("liquidity_ok")
+    if is_ai(actor) or liquidity == "auto":
+        liquidity = auto_liquidity(db, code)
     try:
-        rv = submit_research(db, code, {"items": items, "liquidity_ok": bool(p.get("liquidity_ok")),
+        rv = submit_research(db, code, {"items": items, "liquidity_ok": bool(liquidity),
                                         "red_flags": [str(x) for x in _list(p.get("red_flags"))],
                                         "next_checks": [str(x) for x in _list(p.get("next_checks"))]}, actor)
     except ResearchError as e:
         raise CommandError(str(e)) from None
     return f"심층검증 판 #{rv.id} 저장: {rv.status}" + (
         f" — {' / '.join(rv.failed_reasons)}" if rv.failed_reasons else ""), f"/research/{code}"
+
+
+def auto_liquidity(db: Session, code: str) -> bool:
+    """유동성은 사람이나 AI가 아니라 시스템이 KRX 공식 거래대금으로 판정한다."""
+    from app.services.market_data import latest_official_on_or_before
+    from app.timeutil import today_kst
+    price = latest_official_on_or_before(db, code, today_kst())
+    return bool(price and price.trading_value and price.trading_value >= MIN_TRADING_VALUE)
+
+
+def _check_ai_evidence(db: Session, item: dict, evidence) -> dict:  # noqa: ANN001
+    """AI가 '확인됨'으로 낸 항목은 출처별 인용 문장이 있어야 하고, 그중 최소 1개는 원문에서 실제로 확인돼야 한다.
+    원문을 받아 왔는데 인용이 없으면(지어낸 인용 의심) 그 항목은 확인 실패로 바꾼다."""
+    from app.providers.quotecheck import get_checker
+    if not item["verified"]:
+        return {}
+    ev_in = evidence if isinstance(evidence, list) else []
+    allowed = set(item["source_ids"])
+    checker = get_checker()
+    checked, problems = [], []
+    for e in ev_in[:12]:
+        if not isinstance(e, dict):
+            continue
+        quote = str(e.get("quote") or "").strip()
+        try:
+            sid = resolve_source_ids(db, [e.get("source")])[0]
+        except (CommandError, IndexError):
+            problems.append(f"인용 출처 {e.get('source')!r}를 찾지 못함")
+            continue
+        if sid not in allowed:
+            problems.append(f"인용 출처 #{sid}가 이 항목의 출처 목록에 없음")
+            continue
+        if not 8 <= len(quote) <= 400:
+            problems.append(f"출처 #{sid} 인용 길이가 8~400자가 아님")
+            continue
+        src = db.get(Source, sid)
+        result = checker.check(src.url, quote)
+        checked.append({"source_id": sid, "quote": quote, "check": result})
+    distinct = {c["source_id"] for c in checked if c["check"] != "mismatch"}
+    mismatch = [c for c in checked if c["check"] == "mismatch"]
+    if mismatch:
+        problems.append(f"인용 문장이 원문에서 확인되지 않음(출처 #{', #'.join(str(c['source_id']) for c in mismatch)})")
+    if len(distinct) < 2:
+        problems.append("서로 다른 출처 2곳 이상의 인용 필요")
+    if not any(c["check"] == "verified" for c in checked):
+        problems.append("원문에서 자동 대조된 인용이 하나도 없음")
+    out = {"evidence": checked}
+    if problems:
+        out["verified"] = False
+        out["evidence_note"] = "AI 근거 검사 실패: " + "; ".join(problems)
+    return out
 
 
 def h_hypothesis(db, p, actor):  # noqa: ANN001, ANN201
@@ -415,6 +503,9 @@ def parse_inbox_file(raw: bytes) -> list[dict]:
         data = json.loads(raw.decode("utf-8-sig"))
     except (UnicodeDecodeError, ValueError) as e:
         raise CommandError(f"JSON 형식 오류: {e}") from None
+    author = str(data.get("author") or "owner").strip().lower() if isinstance(data, dict) else "owner"
+    if author not in ("owner", "claude"):
+        raise CommandError("author는 owner 또는 claude만 쓸 수 있습니다.")
     if isinstance(data, dict) and "commands" in data:
         cmds = data["commands"]
     elif isinstance(data, dict) and "kind" in data:
@@ -426,7 +517,18 @@ def parse_inbox_file(raw: bytes) -> list[dict]:
     for c in cmds:
         if not isinstance(c, dict) or c.get("kind") not in HANDLERS:
             raise CommandError(f"허용되지 않은 명령: {c.get('kind') if isinstance(c, dict) else c!r}")
+        if author == "claude" and c["kind"] not in AI_ALLOWED_KINDS:
+            raise CommandError(f"AI 제출에서는 허용되지 않은 명령: {c['kind']}")
     return cmds
+
+
+def inbox_author(raw: bytes) -> str:
+    """제출 파일의 작성자(owner/claude). parse_inbox_file이 형식을 먼저 검사한다."""
+    try:
+        data = json.loads(raw.decode("utf-8-sig"))
+    except (UnicodeDecodeError, ValueError):
+        return "owner"
+    return "claude" if isinstance(data, dict) and str(data.get("author", "")).lower() == "claude" else "owner"
 
 
 def pending_files(inbox: Path | None = None) -> list[Path]:

@@ -1,6 +1,6 @@
 # 테스트 목록과 결과
 
-실행: `python -m pytest -q` (2026-11-24, Python 3.13 · Linux) → **76 passed**
+실행: `python -m pytest -q` (2026-11-24, Python 3.13 · Linux) → **80 passed**
 
 모든 테스트는 임시 SQLite에 합성 데이터만 넣고, 네트워크는 가짜 응답(httpx.MockTransport)·가짜 AI·가짜 시계로 대체합니다.
 따라서 '실제 KRX/DART/네이버/Gemini 응답과 호환되는지'는 이 테스트로 증명되지 않습니다(guide/PROVIDERS.md의 probe로 확인).
@@ -119,3 +119,11 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 추가로 작성 환경에서 `python -m app.ci run`을 제출 파일과 함께 두 번 실행해(키 없음) 반영·거부, 상태 파일 재현성
 (두 번째 실행 변경 0), 공개 사이트 링크 이동, `local-refresh`의 계정·보유종목 보존을 확인했습니다.
 실제 GitHub 서버에서의 실행과 KRX·DART·네이버 실제 응답은 확인하지 못했습니다.
+
+## AI 자동 조사 제출
+
+| 테스트 | 확인하는 것 |
+|---|---|
+| `test_ai_research_submission_checks_quotes_and_labels` | author=claude 파일은 ai:claude로 기록·'AI 판단' 표시, 운영 명령 거부, 원문에 없는 인용 → 항목 실패, 원문 대조된 인용이 없으면 실패, 공식기관 아닌 곳의 A등급 → B, 유동성은 시스템 판정 |
+| `test_auto_liquidity_uses_official_trading_value` | 유동성 = 직전 KRX 공식 거래대금 10억원 이상 |
+| `test_candidates_list_has_no_numbers` | 공개 후보 목록은 순위·코드·이름만(가격·거래대금 숫자 없음), 내용이 같으면 다시 쓰지 않음 |

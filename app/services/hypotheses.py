@@ -158,7 +158,7 @@ def issue(db: Session, payload: dict, actor: str, today: date | None = None) -> 
         quality_tier=tier, quality_score=total, score_breakdown={a: payload["scores"][a] for a in AXES},
         confidence=confidence, research_version_id=rv.id, research_code=rv.code,
         research_checked_at=rv.checked_at, source_ids=source_ids, evaluation_policy="absolute-price-v1",
-        status="활성")
+        status="활성", issued_by=actor)
     db.add(h)
     db.flush()
     audit(db, actor, "hypothesis.issue", h.uid, {"tier": tier, "score": total})

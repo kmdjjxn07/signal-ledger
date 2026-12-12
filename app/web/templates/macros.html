@@ -26,7 +26,7 @@
 
 {% macro source_line(src) -%}
   {%- if src -%}<span class="grade">{{ src.grade }}</span> <a href="{{ src.url }}" rel="noopener noreferrer" target="_blank">{{ src.title }}</a>
-  <small>· {{ src.provider }} · 확인 {{ src.checked_at | kst }}{% if src.is_company_claim %} · 기업 공식자료(경영진 주장일 수 있음){% endif %}</small>
+  <small>· {{ src.provider }} · 확인 {{ src.checked_at | kst }}{% if src.is_company_claim %} · 기업 공식자료(경영진 주장일 수 있음){% endif %}{% if src.added_by and src.added_by.startswith("ai:") %} · AI 수집{% endif %}</small>
   {%- else -%}<span class="chip bad">출처 없음</span>{%- endif -%}
 {%- endmacro %}
 

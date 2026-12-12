@@ -94,6 +94,8 @@ class Source(Base):
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     # 제출 파일에서 아직 번호가 없는 출처를 가리킬 때 쓰는 이름(예: "ref:hd-order-2026q4")
     ref_key: Mapped[str | None] = mapped_column(String(100), unique=True, nullable=True)
+    # 누가 등록했나: "owner:…"(소유자) / "ai:claude"(AI 자동 조사). 화면에 'AI 판단' 표시에 쓴다.
+    added_by: Mapped[str | None] = mapped_column(String(100), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
@@ -273,7 +275,7 @@ HYPOTHESIS_IMMUTABLE = {
     "uid", "code", "issued_at", "catalyst", "not_priced_reason", "counter_scenario", "invalidation",
     "base_price", "base_price_id", "base_date", "direction", "short_date", "medium_date",
     "quality_tier", "quality_score", "score_breakdown", "confidence", "research_version_id",
-    "research_code", "research_checked_at", "source_ids", "evaluation_policy",
+    "research_code", "research_checked_at", "source_ids", "evaluation_policy", "issued_by",
 }
 
 
@@ -289,6 +291,7 @@ class Hypothesis(Base):
     counter_scenario: Mapped[str] = mapped_column(Text)
     invalidation: Mapped[str] = mapped_column(Text)
     next_check: Mapped[str] = mapped_column(Text)  # 다음 확인 일정 (변경 시 감사로그)
+    issued_by: Mapped[str | None] = mapped_column(String(100), nullable=True)  # "owner:…" / "ai:claude"
     base_price: Mapped[int] = mapped_column(BigInteger)
     base_price_id: Mapped[int] = mapped_column(ForeignKey("official_prices.id"))
     base_date: Mapped[date] = mapped_column(Date)

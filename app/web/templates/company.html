@@ -14,7 +14,7 @@
 
 {% set cur = hist[0] if hist else none %}
 <section class="card">
-  <h2>현재 심층검증 {% if cur %}{{ status_chip(cur.status) }}{% endif %}</h2>
+  <h2>현재 심층검증 {% if cur %}{{ status_chip(cur.status) }}{% if cur.created_by.startswith("ai:") %} <span class="chip">AI 판단(Claude)</span>{% endif %}{% endif %}</h2>
   {% if cur %}
     <p class="muted">판 #{{ cur.id }} · 검증 {{ cur.checked_at | kst }} · 확인 항목 {{ cur.fully_verified_items }}/9 · 핵심 3항목 {{ "통과" if cur.core_passed else "미통과" }}
       · 유동성 {{ "확인" if cur.liquidity_ok else "미확인" }}</p>
@@ -25,6 +25,9 @@
           <small class="muted">독립 A~C 근거 {{ it.independent_sources }}개</small></summary>
         <p>{{ it.conclusion or "(조사 내용 없음)" }}</p>
         <ul>{% for sid in it.source_ids %}<li>{{ source_line(sources.get(sid)) }}</li>{% endfor %}</ul>
+        {% if it.evidence %}<p class="muted"><small>근거 인용과 원문 자동 대조 결과:</small></p><ul>
+        {% for e in it.evidence %}<li><small>#{{ e.source_id }} “{{ e.quote }}” —
+          {% if e.check == "verified" %}<span class="chip ok">원문 확인</span>{% elif e.check == "mismatch" %}<span class="chip bad">원문에 없음</span>{% elif e.check == "restricted" %}<span class="chip">접근 제한(대조 안 함)</span>{% else %}<span class="chip">원문 대조 불가</span>{% endif %}</small></li>{% endfor %}</ul>{% endif %}
       </details>
     {% endfor %}
     {% if cur.red_flags %}<h3>구조적 적신호</h3><ul>{% for f in cur.red_flags %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
@@ -36,7 +39,7 @@
 {% if hyps %}
   {% for h in hyps %}
   <section class="card">
-    <h3><span class="mono">{{ h.uid }}</span> · {{ "상승" if h.direction == "up" else "하락" }} 가설 {{ status_chip(h.status) }}</h3>
+    <h3><span class="mono">{{ h.uid }}</span> · {{ "상승" if h.direction == "up" else "하락" }} 가설 {{ status_chip(h.status) }}{% if h.issued_by and h.issued_by.startswith("ai:") %} <span class="chip">AI 판단(Claude)</span>{% endif %}</h3>
     <dl class="kv">
       <dt>연구 참조</dt><dd>판 #{{ h.research_version_id }} ({{ h.research_code }}, {{ h.research_checked_at | kst }})</dd>
       <dt>기준가격</dt><dd>{{ h.base_price | krw }} — KRX 공식 종가 {{ h.base_date.isoformat() }} (가격 ID {{ h.base_price_id }})</dd>

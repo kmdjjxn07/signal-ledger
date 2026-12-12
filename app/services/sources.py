@@ -43,7 +43,8 @@ def store_raw(db: Session, provider: str, url: str | None, body: str, media_type
 
 def add_source(db: Session, *, url: str, title: str, provider: str, grade: str, origin_key: str | None,
                checked_at: datetime, published_at: datetime | None = None, is_company_claim: bool = False,
-               raw_sha256: str | None = None, note: str | None = None, ref_key: str | None = None) -> Source:
+               raw_sha256: str | None = None, note: str | None = None, ref_key: str | None = None,
+               added_by: str | None = None) -> Source:
     grade = grade.upper()
     if grade not in GRADES:
         raise ValueError("출처 등급은 A, B, C, D 중 하나여야 합니다.")
@@ -58,7 +59,7 @@ def add_source(db: Session, *, url: str, title: str, provider: str, grade: str, 
             raise ValueError(f"참조 이름 '{ref_key}'이(가) 이미 쓰였습니다.")
     src = Source(url=url, title=title, provider=provider, grade=grade, origin_key=(origin_key or url).strip(),
                  checked_at=checked_at, published_at=published_at, is_company_claim=is_company_claim,
-                 raw_sha256=raw_sha256, note=note, ref_key=ref_key)
+                 raw_sha256=raw_sha256, note=note, ref_key=ref_key, added_by=added_by)
     db.add(src)
     db.flush()
     return src

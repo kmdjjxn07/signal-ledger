@@ -452,4 +452,38 @@ def test_candidates_list_has_no_numbers(calendar_2026, tmp_path):
     text = json.dumps(data, ensure_ascii=False)
     for n in ("9000000000", "70000", "5000000000"):
         assert n not in text
-    assert write_candidates(tmp_path) is True and write_candidates(tmp_path) is False
+    assert write_candidates(tmp_path, min_rows=2) is True and write_candidates(tmp_path, min_rows=2) is False
+
+
+def test_candidates_not_overwritten_without_full_market_data(calendar_2026, tmp_path):
+    """공개 상태에는 기록 종목 가격만 남으므로, 전체 시장 자료가 없는 실행에서는 기존 목록을 그대로 둔다."""
+    from app.ci import write_candidates
+    db = calendar_2026
+    (tmp_path / "candidates.json").write_text('{"as_of": "2026-11-20", "candidates": [{"code": "x"}]}',
+                                             encoding="utf-8")
+    add_instrument(db, "005930", "관찰전자")
+    add_price(db, "005930", date(2026, 11, 23), 70_000)  # 기록 종목 1개뿐(전체 시장 아님)
+    db.commit()
+    assert write_candidates(tmp_path, min_rows=500) is False
+    assert '"code": "x"' in (tmp_path / "candidates.json").read_text(encoding="utf-8")
+
+
+def test_auto_liquidity_fetches_previous_day_for_new_code(calendar_2026, monkeypatch):
+    from app import commands
+    from app.services import market_data
+    db = calendar_2026
+    add_instrument(db, "000001", "처음보는회사")
+    db.commit()
+    calls = []
+
+    def fake_sync(sdb, d):
+        calls.append(d)
+        add_price(sdb, "000001", d, 1_000, value=3_000_000_000)
+        return {"results": {}}
+    monkeypatch.setenv("KRX_API_KEY", "k")
+    monkeypatch.setattr(market_data, "sync_official_daily", fake_sync)
+    monkeypatch.setattr(commands, "_SYNCED_FOR_LIQUIDITY", set())
+    from app import timeutil
+    monkeypatch.setattr(timeutil, "today_kst", lambda: date(2026, 11, 24))
+    assert commands.auto_liquidity(db, "000001") is True
+    assert calls == [date(2026, 11, 23)]

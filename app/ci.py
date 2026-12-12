@@ -168,9 +168,42 @@ def build_candidates(top_n: int = CANDIDATE_COUNT) -> dict:
     return out
 
 
-def write_candidates(research_dir: Path = RESEARCH_DIR) -> bool:
-    data = build_candidates()
+FULL_SNAPSHOT_MIN = 500  # 이만큼 종목 가격이 있어야 '그날 전체 시장 자료'로 본다
+
+
+def _full_snapshot_date():  # noqa: ANN202
+    """전체 시장 일별 자료가 DB에 있는 가장 최근 날짜. 공개 상태에는 기록 종목 가격만 남기므로,
+    KRX 자료를 새로 받은 실행에서만 값이 나온다."""
+    from sqlalchemy import func, select
+
+    from app.db import session_scope
+    from app.models import OfficialPrice
+    with session_scope() as db:
+        rows = db.execute(select(OfficialPrice.trading_date, func.count()).where(~OfficialPrice.code.like("IDX:%"))
+                          .group_by(OfficialPrice.trading_date).order_by(OfficialPrice.trading_date.desc())
+                          .limit(5)).all()
+    return next((d for d, n in rows if n >= FULL_SNAPSHOT_MIN), None)
+
+
+def write_candidates(research_dir: Path = RESEARCH_DIR, min_rows: int | None = None) -> bool:
+    """전체 시장 자료가 있을 때만 후보 목록을 새로 쓴다. 없으면 기존 목록을 그대로 둔다(빈 목록으로 덮어쓰지 않음)."""
+    global FULL_SNAPSHOT_MIN
+    if min_rows is not None:
+        FULL_SNAPSHOT_MIN = min_rows
     path = research_dir / "candidates.json"
+    snap = _full_snapshot_date()
+    if snap is None:
+        return False
+    data = build_candidates()
+    if data["as_of"] != snap.isoformat():
+        return False
+    if path.exists():
+        try:
+            old_as_of = json.loads(path.read_text(encoding="utf-8")).get("as_of")
+        except (OSError, ValueError):
+            old_as_of = None
+        if old_as_of and old_as_of > data["as_of"]:
+            return False
     text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
     if path.exists() and path.read_text(encoding="utf-8") == text:
         return False

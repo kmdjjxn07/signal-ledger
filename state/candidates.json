@@ -1,0 +1,6 @@
+{
+ "rule": "직전 공식 거래일 KRX 거래대금 상위 30종목(ETF·지수·관리종목 등 위험 표시 제외)",
+ "data_source": "KRX 통계정보(한국거래소 OPEN API) — 순위만 공개하고 수치는 공개하지 않음",
+ "as_of": null,
+ "candidates": []
+}

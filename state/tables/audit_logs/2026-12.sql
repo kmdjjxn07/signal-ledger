@@ -14,4 +14,15 @@ INSERT INTO "audit_logs" VALUES(19,'2026-12-10 11:09:38.122702','job:close_brief
 INSERT INTO "audit_logs" VALUES(20,'2026-12-11 12:01:02.612580','job:dart_corp_codes','dart.corp_codes',NULL,'{"updated": 1}');
 INSERT INTO "audit_logs" VALUES(21,'2026-12-11 12:01:34.061211','job:pre_brief','briefing.published','pre:2026-12-11:v1','null');
 INSERT INTO "audit_logs" VALUES(22,'2026-12-11 12:01:35.157996','job:close_brief','briefing.withheld','close:2026-12-11:v2','null');
+INSERT INTO "audit_logs" VALUES(23,'2026-12-12 15:52:55.298633','ai:claude','source.add','64','{"grade": "A", "ref": "c20261213-005930-ir3q"}');
+INSERT INTO "audit_logs" VALUES(24,'2026-12-12 15:52:55.299454','ai:claude','source.add','65','{"grade": "B", "ref": "c20261213-005930-tfdram"}');
+INSERT INTO "audit_logs" VALUES(25,'2026-12-12 15:52:55.300039','ai:claude','source.add','66','{"grade": "B", "ref": "c20261213-005930-tfnand"}');
+INSERT INTO "audit_logs" VALUES(26,'2026-12-12 15:52:55.300576','ai:claude','source.add','67','{"grade": "B", "ref": "c20261213-005930-tfhbm4"}');
+INSERT INTO "audit_logs" VALUES(27,'2026-12-12 15:52:55.301125','ai:claude','source.add','68','{"grade": "B", "ref": "c20261213-005930-cpq3"}');
+INSERT INTO "audit_logs" VALUES(28,'2026-12-12 15:52:55.301690','ai:claude','source.add','69','{"grade": "B", "ref": "c20261213-005930-cpfcst"}');
+INSERT INTO "audit_logs" VALUES(29,'2026-12-12 15:52:55.302234','ai:claude','source.add','70','{"grade": "C", "ref": "c20261213-005930-khlta"}');
+INSERT INTO "audit_logs" VALUES(30,'2026-12-12 15:52:55.302736','ai:claude','source.add','71','{"grade": "C", "ref": "c20261213-005930-ttbbg"}');
+INSERT INTO "audit_logs" VALUES(31,'2026-12-12 15:52:55.303263','ai:claude','source.add','72','{"grade": "C", "ref": "c20261213-005930-igorhbm4"}');
+INSERT INTO "audit_logs" VALUES(32,'2026-12-12 15:53:06.890807','ai:claude','source.add','73','{"grade": "C", "ref": "c20261213-005930-mtnunion"}');
+INSERT INTO "audit_logs" VALUES(33,'2026-12-12 15:53:08.656030','ai:claude','research.submit','005930','{"status": "\uad00\ucc30 \ubcf4\ub958", "version_id": 1}');
 COMMIT;

@@ -25,4 +25,5 @@ INSERT INTO "audit_logs" VALUES(30,'2026-12-12 15:52:55.302736','ai:claude','sou
 INSERT INTO "audit_logs" VALUES(31,'2026-12-12 15:52:55.303263','ai:claude','source.add','72','{"grade": "C", "ref": "c20261213-005930-igorhbm4"}');
 INSERT INTO "audit_logs" VALUES(32,'2026-12-12 15:53:06.890807','ai:claude','source.add','73','{"grade": "C", "ref": "c20261213-005930-mtnunion"}');
 INSERT INTO "audit_logs" VALUES(33,'2026-12-12 15:53:08.656030','ai:claude','research.submit','005930','{"status": "\uad00\ucc30 \ubcf4\ub958", "version_id": 1}');
+INSERT INTO "audit_logs" VALUES(34,'2026-12-13 23:31:14.613375','job:pre_brief','briefing.published','pre:2026-12-14:v1','null');
 COMMIT;

@@ -213,6 +213,42 @@ def write_candidates(research_dir: Path = RESEARCH_DIR, min_rows: int | None = N
     return True
 
 
+def build_watchlist() -> dict:
+    """AI 장중 뉴스 점검이 읽는 감시 목록: 활성 가설·현재 후보·모의 실험 보유 종목(코드·이름만, 수치 없음).
+    개인 보유종목(holdings)은 넣지 않는다."""
+    from sqlalchemy import select
+
+    from app.db import session_scope
+    from app.models import Alert, Experiment, Instrument
+    from app.paper.ledger import replay
+    from app.services.briefings import watch_codes
+    with session_scope() as db:
+        reasons: dict[str, set] = {}
+        for c in watch_codes(db):
+            reasons.setdefault(c, set()).add("가설·후보")
+        for exp in db.scalars(select(Experiment).where(Experiment.status.in_(["첫판단대기", "운용중"]))):
+            for p in replay(db, exp).held:
+                reasons.setdefault(p.code, set()).add("모의 보유")
+        items = []
+        for code in sorted(reasons):
+            inst = db.get(Instrument, code)
+            last = db.scalar(select(Alert).where(Alert.code == code).order_by(Alert.id.desc()).limit(1))
+            items.append({"code": code, "name": inst.name if inst else None, "why": sorted(reasons[code]),
+                          "last_alert": None if last is None else {"severity": last.severity, "title": last.title,
+                                                                   "url": last.url}})
+    return {"rule": "활성 가설·현재 후보·모의 실험 보유 종목. 수치는 넣지 않음.", "codes": items}
+
+
+def write_watchlist(research_dir: Path = RESEARCH_DIR) -> bool:
+    path = research_dir / "watchlist.json"
+    text = json.dumps(build_watchlist(), ensure_ascii=False, indent=1) + "\n"
+    if path.exists() and path.read_text(encoding="utf-8") == text:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+    return True
+
+
 # ---------------------------------------------------------------- 데이터 보조 작업
 
 def ensure_watch_prices(now: datetime) -> dict:
@@ -296,6 +332,7 @@ def cmd_run(args: argparse.Namespace) -> int:
                 report[name] = {"result": "failed", "error": f"{type(e).__name__}"}
         report["jobs"] = tick(now)
     report["candidates_changed"] = write_candidates()
+    report["watchlist_changed"] = write_watchlist()
     from app.state import write_state
     report["state"] = write_state(db_path, STATE_DIR, _secret_values(), _state_key())
     from app.site import build_site

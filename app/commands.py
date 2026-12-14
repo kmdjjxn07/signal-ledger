@@ -34,7 +34,7 @@ class CommandError(Exception):
 
 AI_ACTOR = "ai:claude"
 # AI(Claude 예약 작업)가 제출할 수 있는 명령. 설정·캘린더·실험·폐기 같은 운영 명령은 소유자만.
-AI_ALLOWED_KINDS = {"source.add", "research.submit", "hypothesis.issue"}
+AI_ALLOWED_KINDS = {"source.add", "research.submit", "hypothesis.issue", "alert.raise"}
 # AI가 A등급을 줄 수 있는 공식 도메인(그 밖은 기업 공식자료가 아니면 B가 상한)
 OFFICIAL_DOMAINS = ("dart.fss.or.kr", "opendart.fss.or.kr", "kind.krx.co.kr", "krx.co.kr", "fss.or.kr", "bok.or.kr",
                     "kostat.go.kr", "go.kr", "sec.gov", "federalreserve.gov", "bls.gov", "bea.gov")
@@ -489,7 +489,49 @@ def h_import_briefs(db, p, actor):  # noqa: ANN001, ANN201
         "/admin"
 
 
+def h_alert(db, p, actor):  # noqa: ANN001, ANN201
+    """장중 뉴스 점검 경고. AI가 내면 GitHub 실행기가 출처를 열어 인용 문장을 대조한다.
+    - 인용이 원문에 없음(mismatch) → 거절
+    - 원문을 못 받음(unreachable/restricted) → '주의'로 낮춤(보유 종목 강제 매도 근거로 쓰지 않음)
+    가격은 받지 않는다(체결 근거는 KRX 공식 종가·KIS 관측만)."""
+    from app.services.alerts import CAUTION, DANGER, SEVERITIES, add_alert, url_key
+    code = str(p.get("code") or "").strip()
+    if db.get(Instrument, code) is None:
+        raise CommandError(f"종목 {code!r}를 찾을 수 없습니다.")
+    severity = str(p.get("severity") or "").strip()
+    if severity not in SEVERITIES:
+        raise CommandError(f"severity는 {' / '.join(SEVERITIES)} 중 하나여야 합니다.")
+    title = str(p.get("title") or "").strip()
+    url = str(p.get("url") or "").strip()
+    if not 4 <= len(title) <= 300:
+        raise CommandError("제목은 4~300자여야 합니다.")
+    if not url.startswith(("https://", "http://")):
+        raise CommandError("출처 주소(url)는 http(s)로 시작해야 합니다.")
+    quote = str(p.get("quote") or "").strip()
+    published = p.get("published_date")
+    pub = _date(published, "published_date") if published else None
+    check = "owner"
+    if is_ai(actor):
+        if not 8 <= len(quote) <= 400:
+            raise CommandError("AI 경고에는 원문 인용(8~400자)이 필요합니다.")
+        from app.providers.quotecheck import get_checker
+        check = get_checker().check(url, quote)
+        if check == "mismatch":
+            raise CommandError("인용 문장이 원문에서 확인되지 않아 경고를 등록하지 않았습니다.")
+        if check != "verified" and severity == DANGER:
+            severity = CAUTION
+    alert, created = add_alert(db, code=code, kind="ai_news" if is_ai(actor) else "owner", severity=severity,
+                               title=title, url=url, check=check, added_by=actor, quote=quote or None,
+                               published_date=pub, matched=str(p.get("category") or "")[:100] or None,
+                               dedupe_key=f"news:{code}:{url_key(url)}")
+    if not created:
+        return f"이미 등록된 경고 #{alert.id}", f"/company/{code}"
+    audit(db, actor, "alert.raise", str(alert.id), {"code": code, "severity": severity, "check": check})
+    return f"경고 #{alert.id} 등록: {code} {severity} (인용 {check})", f"/company/{code}"
+
+
 HANDLERS = {
+    "alert.raise": h_alert,
     "schedule.set": h_schedule,
     "calendar.year": h_calendar_year,
     "calendar.exception": h_calendar_exception,

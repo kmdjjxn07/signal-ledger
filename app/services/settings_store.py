@@ -18,6 +18,10 @@ DEFAULTS: dict[str, dict] = {
         "settlement_time": None,         # 예: "17:00"
         "intraday_audit_hours": [10, 11, 12, 13, 14, 15],
         "engine_interval_min": 10,
+        # DART 공시 감시: 거래일 이 시간 범위에서 interval 분마다(외부 실행 신호가 올 때) 한 번씩
+        "dart_watch_start": "07:30",
+        "dart_watch_end": "18:30",
+        "dart_watch_interval_min": 30,
     },
     # 네이버 원본 응답 검증 기준. 실제 응답을 probe로 확인한 뒤 소유자가 확정해야 한다.
     "naver_validation": {

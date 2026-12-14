@@ -602,3 +602,27 @@ def test_catch_up_refetches_day_with_index_only(calendar_2026, monkeypatch):
     monkeypatch.setattr(market_data, "sync_official_daily", lambda sdb, d: calls.append(d) or {"results": {}})
     jobs.catch_up_previous_official(db, date(2026, 11, 24), lookback=1)
     assert calls == [date(2026, 11, 23)]
+
+
+def test_ai_alert_raise_checks_quote_and_downgrades_unverified(calendar_2026, fake_pages):
+    """AI 장중 뉴스 경고: 인용이 원문에 있으면 그대로, 원문을 못 받으면 '주의'로 낮추고, 없는 인용이면 거절."""
+    from app.commands import AI_ACTOR, CommandError, apply_command
+    from app.models import Alert
+    db = calendar_2026
+    add_instrument(db, "005930", "삼성전자")
+    base = {"code": "005930", "severity": "위험", "title": "3분기 실적 관련 보도"}
+    apply_command(db, "alert.raise", {**base, "url": "https://ir.example.com/3q",
+                                      "quote": "3분기 매출은 195.3조원"}, AI_ACTOR)
+    apply_command(db, "alert.raise", {**base, "url": "https://news.example.com/a", "quote": "임의의 기사 문장입니다"},
+                  AI_ACTOR)
+    rows = {a.url: a for a in db.query(Alert)}
+    assert rows["https://ir.example.com/3q"].severity == "위험" and rows["https://ir.example.com/3q"].check == "verified"
+    assert rows["https://news.example.com/a"].severity == "주의"
+    with pytest.raises(CommandError):
+        apply_command(db, "alert.raise", {**base, "url": "https://research.example.com/dram",
+                                          "quote": "Samsung lost the DRAM market"}, AI_ACTOR)
+    with pytest.raises(CommandError):
+        apply_command(db, "alert.raise", {**base, "url": "https://ir.example.com/3q"}, AI_ACTOR)  # 인용 없음
+    msg, _ = apply_command(db, "alert.raise", {**base, "url": "https://ir.example.com/3q",
+                                               "quote": "3분기 매출은 195.3조원"}, AI_ACTOR)
+    assert "이미" in msg and db.query(Alert).count() == 2

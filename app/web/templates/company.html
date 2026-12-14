@@ -35,6 +35,18 @@
   {% else %}<div class="empty">이 종목의 심층검증이 아직 없습니다.</div>{% endif %}
 </section>
 
+{% if alerts %}
+<h2>위험·주의 경고</h2>
+<p class="muted">DART 공시 자동 감시(30분 간격)와 AI 장중 뉴스 점검이 남긴 경고입니다. 위험: 보유 중이면 그날 종가 매도·신규 매수 차단 / 주의: 신규 매수만 5일 차단.</p>
+<div class="table-wrap"><table><tr><th>등급</th><th>날짜</th><th>내용</th><th>출처</th><th>확인</th></tr>
+{% for a in alerts %}
+<tr><td><span class="chip">{{ a.severity }}</span></td><td>{{ a.published_date or a.detected_at.date() }}</td>
+<td>{{ a.title }}{% if a.quote %}<br><span class="muted">“{{ a.quote }}”</span>{% endif %}</td>
+<td><a href="{{ a.url }}" rel="noopener">{{ "DART 공시" if a.kind == "dart" else ("AI 뉴스 점검" if a.kind == "ai_news" else "소유자") }}</a></td>
+<td>{{ {"official": "공식 공시", "verified": "인용 확인", "unreachable": "원문 미확인", "restricted": "접근 제한", "owner": "소유자"}.get(a.check, a.check) }}</td></tr>
+{% endfor %}</table></div>
+{% endif %}
+
 <h2>투자 가설</h2>
 {% if hyps %}
   {% for h in hyps %}

@@ -109,3 +109,65 @@ def _ineligible(obs: Observation, decision_at: datetime, deadline: datetime) -> 
     if obs.price is None or obs.price <= 0:
         return "가격 없음"
     return None
+
+
+# ---------------------------------------------------------------- 종가 체결 (계좌·장중 시세 없이 운영할 때)
+
+CLOSE_POLICY = {"policyVersion": "active-paper-v2", "executionPolicy": "official-close-v1",
+                "executionType": "official_close"}
+CLOSE_EXPIRE_DAYS = 10  # 이 기간(달력일)이 지나도 그날 공식 종가를 못 받으면 만료
+
+
+def fill_close_orders(db: Session, exp: Experiment, now: datetime, cfg: dict, *, actor: str) -> list[dict]:
+    """'그날 KRX 공식 종가로 체결' 주문을 처리한다. 주문 거래일(trade_date)의 공식 종가가 들어오면 그 값으로만
+    체결하고(다른 날 가격으로 대체하지 않음), 그날 전체 종목 자료를 받았는데 이 종목만 없으면(거래정지 등) 만료한다."""
+    from datetime import date as _date, time as _t
+
+    from app.services.market_data import is_full_day, latest_official, latest_official_on_or_before
+    from app.timeutil import KST, to_kst
+    out = []
+    today = to_kst(now).date()
+    for oid, order in list(replay(db, exp).open_orders.items()):
+        if order.get("executionPolicy") != CLOSE_POLICY["executionPolicy"]:
+            continue
+        t = _date.fromisoformat(order["trade_date"])
+        row = latest_official(db, order["code"], t)
+        if row is None:
+            if is_full_day(db, t) or (today - t).days > CLOSE_EXPIRE_DAYS:
+                append_event(db, exp, "expiry", {"order_id": oid, "reason": f"{t} KRX 공식 종가 없음(거래정지 등) — 다른 날 "
+                             "가격으로 대체하지 않음"}, now, actor=actor, idempotency_key=f"end:{oid}")
+                out.append({"order_id": oid, "result": "expired"})
+            else:
+                out.append({"order_id": oid, "result": "waiting", "trade_date": t.isoformat()})
+            continue
+        st = replay(db, exp)
+        prices = {}
+        for p in st.held:
+            r = latest_official_on_or_before(db, p.code, t)
+            if r:
+                prices[p.code] = r.close
+        prices[order["code"]] = row.close
+        if order["side"] == "buy":
+            violations = risk.check_buy(exp, st, risk.BuyPlan(
+                code=order["code"], quantity=order["quantity"], price=row.close,
+                invalidation_price=order["invalidation_price"], sector=order.get("sector"),
+                exploration=order.get("exploration", False)), prices, cfg)
+        else:
+            violations = risk.check_sell(st, order["code"], order["quantity"])
+        if violations:
+            append_event(db, exp, "cancel", {"order_id": oid, "reason": "종가 기준 위험 재검증 실패: " + "; ".join(violations),
+                                             "official_price_id": row.id}, now, actor=actor,
+                         idempotency_key=f"end:{oid}")
+            out.append({"order_id": oid, "result": "cancelled"})
+            continue
+        close_at = datetime.combine(t, _t(15, 30), tzinfo=KST)
+        fill = {
+            "order_id": oid, "code": order["code"], "side": order["side"], "quantity": order["quantity"],
+            "fill_price": row.close, "cost": trade_cost(order["quantity"] * row.close, exp.cost_bps),
+            "official_price_id": row.id, "observedAt": close_at.isoformat(), "filledAt": close_at.isoformat(),
+            "recordedAt": now.isoformat(), "sourceGrade": "A", "executionEvidenceVersion": "krx-official-close-v1",
+            "priceType": "official_close", "raw_sha256": row.raw_sha256, **CLOSE_POLICY,
+        }
+        append_event(db, exp, "fill", fill, now, actor=actor, idempotency_key=f"fill:{oid}")
+        out.append({"order_id": oid, "result": "filled", "price": row.close})
+    return out

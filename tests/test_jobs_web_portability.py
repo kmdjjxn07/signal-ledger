@@ -50,7 +50,8 @@ def test_due_slots_respect_calendar_and_settings(calendar_2026):
     from app.jobs import due_slots
     from app.services.settings_store import put_setting
     db = calendar_2026
-    assert [s for s, _ in due_slots(db, datetime(2026, 11, 24, 10, 5, tzinfo=KST))] == ["intraday_audit", "paper_engine"]
+    assert [s for s, _ in due_slots(db, datetime(2026, 11, 24, 10, 5, tzinfo=KST))] == ["intraday_audit", "dart_watch",
+                                                                                    "paper_engine"]
     put_setting(db, "schedule", {"pre_brief_time": "08:10"})
     db.commit()
     slots = due_slots(db, datetime(2026, 11, 24, 10, 5, tzinfo=KST))

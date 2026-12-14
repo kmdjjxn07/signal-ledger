@@ -213,6 +213,27 @@ class InvestorFlow(Base):
     raw_sha256: Mapped[str] = mapped_column(String(64))
 
 
+class Alert(Base):
+    """위험·주의 경고. DART 공시 자동 감시(dart) 또는 AI 장중 뉴스 점검(ai_news)이 만든다.
+    severity: 위험(보유 중이면 다음 판단에서 매도, 신규 매수 차단) / 주의(신규 매수만 차단).
+    check: DART는 'official', AI 뉴스는 인용 대조 결과(verified/unreachable/restricted)."""
+    __tablename__ = "alerts"
+    __table_args__ = (UniqueConstraint("dedupe_key", name="uq_alert_dedupe"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    code: Mapped[str] = mapped_column(String(12), index=True)
+    kind: Mapped[str] = mapped_column(String(20))
+    severity: Mapped[str] = mapped_column(String(10))
+    title: Mapped[str] = mapped_column(String(300))
+    url: Mapped[str] = mapped_column(String(1000))
+    matched: Mapped[str | None] = mapped_column(String(100), nullable=True)  # 걸린 공시 유형/키워드
+    quote: Mapped[str | None] = mapped_column(String(400), nullable=True)
+    check: Mapped[str] = mapped_column(String(20))
+    published_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    detected_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    added_by: Mapped[str] = mapped_column(String(50))
+    dedupe_key: Mapped[str] = mapped_column(String(120))
+
+
 # ---------------------------------------------------------------- 브리핑·거시
 
 class Briefing(Base):
@@ -444,7 +465,7 @@ class ImportRun(Base):
 
 # ---------------------------------------------------------------- append-only / 불변 필드 보호
 
-APPEND_ONLY = (AuditLog, RawDocument, Source, FetchLog, OfficialPrice, Observation, InvestorFlow,
+APPEND_ONLY = (Alert, AuditLog, RawDocument, Source, FetchLog, OfficialPrice, Observation, InvestorFlow,
                HypothesisEvaluation, PaperEvent, HoldingTransaction, MacroRevision, LegacyRecord)
 
 

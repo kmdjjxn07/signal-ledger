@@ -7,6 +7,11 @@
 3) 위험 검증기: 서버 코드(app/paper/risk.py)가 최종 판정한다.
 4) 체결기: 결정 이후 첫 적격 원본 관측으로만 체결(app/paper/execution.py).
 
+운영 방식(mode)
+- intraday: 장중 원본 시세(KIS 또는 확정된 네이버)가 있을 때. 결정 직후 120초 안의 관측으로 즉시 체결.
+- daily   : 장중 시세가 없을 때(계좌 없음). 하루 한 번 판단하고, 그날 KRX 공식 종가로 체결(다음 날 아침 기록).
+            장중에는 위험 경고(DART 공시·AI 뉴스 점검)가 새로 잡힌 보유 종목만 그날 종가 매도 주문을 낸다.
+
 데이터 공급자 미연결·접근 실패는 투자판단이 아니라 운영 오류(ops_error)로 기록하며,
 이 경우 판단 사건을 만들지 않으므로 실험의 시작일·config도 잠기지 않는다.
 정시 감사 작업은 이 모듈을 호출하지 않는다(판단·주문·체결 생성 권한 없음).
@@ -23,8 +28,8 @@ from sqlalchemy.orm import Session
 from app.models import Experiment, Hypothesis, Instrument, InvestorFlow, ResearchVersion
 from app.providers.flows import ACCEPTED_SCOPES as FLOW_SCOPES
 from app.paper import risk
-from app.paper.execution import POLICY, Clock, execute_immediate
-from app.paper.ledger import PaperViolation, append_event, replay
+from app.paper.execution import CLOSE_POLICY, POLICY, Clock, execute_immediate, fill_close_orders
+from app.paper.ledger import PaperViolation, append_event, events, replay
 from app.paper.lifecycle import LifecycleError, lock_on_first_decision
 from app.providers.ai import GeminiProvider
 from app.services.calendar import is_in_regular_session
@@ -61,11 +66,12 @@ AI_SCHEMA = {
 RULES_ID = "rules-hypothesis-v1"
 
 
-def rule_decide(db: Session, compared: list, st, prices: dict, cfg: dict, quote, now) -> dict:  # noqa: ANN001
+def rule_decide(db: Session, compared: list, st, prices: dict, cfg: dict, quote, now, daily: bool = False) -> dict:  # noqa: ANN001
     """규칙 기반 판단(AI 판단기 대체). 같은 입력이면 항상 같은 결론.
     - 매수: 비교 후보 중 '상승' 활성 가설(점수는 가설 발행 때 기록된 5축 점수 그대로)이 있는 종목.
       손절선 = 직전 KRX 공식 종가 × (1 - stop_loss_bp), 기대 시나리오 = reward_bp.
-    - 매도: 보유 종목의 가설이 활성이 아니게 됐거나(무효화·판정 종료), 장중 현재가가 손절선 이하일 때."""
+    - 매도: 보유 종목의 가설이 활성이 아니게 됐거나(무효화·판정 종료), 가격이 손절선 이하일 때
+      (intraday: 장중 현재가 / daily: 직전 KRX 공식 종가). 위험 경고 매도는 _apply에서 공통으로 처리."""
     stop_bp, reward_bp = int(cfg.get("stop_loss_bp", 800)), int(cfg.get("reward_bp", 1600))
     compared_out = []
     for c in compared:
@@ -88,6 +94,10 @@ def rule_decide(db: Session, compared: list, st, prices: dict, cfg: dict, quote,
         status, sell, progress = "유지", False, "가설 활성"
         if h is None or h.status not in ("활성", "중기추적"):
             status, sell, progress = "무효화", True, f"가설 상태: {h.status if h else '없음'}"
+        elif daily:
+            price = prices.get(p.code)
+            if price and p.invalidation_price and price <= p.invalidation_price:
+                status, sell, progress = "무효화", True, f"직전 공식 종가 {price:,}원 ≤ 손절선 {p.invalidation_price:,}원"
         else:
             q = quote.fetch(p.code) if quote is not None else None
             price = (q.data or {}).get("price") if (q is not None and q.ok and isinstance(q.data, dict)) else None
@@ -115,7 +125,10 @@ class Candidate:
     unmet: list[str] = field(default_factory=list)
 
 
-def gather_candidates(db: Session, today: date, cfg: dict) -> list[Candidate]:
+def gather_candidates(db: Session, today: date, cfg: dict, require_flow: bool = True) -> list[Candidate]:
+    """require_flow=False: 수급 공급자(KIS)가 없을 때. 수급은 필수 조건에서 빠지고 '수급 미확인'으로만 남는다
+    (가설 점수의 수급 축은 가설 발행 때 근거로 매긴 값 그대로)."""
+    from app.services.alerts import blocking_alerts
     codes: dict[str, str | None] = {}
     for h in db.scalars(select(Hypothesis).where(Hypothesis.status.in_(["활성", "중기추적"]))):
         codes.setdefault(h.code, h.uid)
@@ -141,8 +154,10 @@ def gather_candidates(db: Session, today: date, cfg: dict) -> list[Candidate]:
             c.unmet.append("신뢰 가능한 KRX 공식 가격 없음")
         if not c.trading_value or c.trading_value < cfg["min_trading_value_krw"]:
             c.unmet.append(f"거래대금(유동성) 기준 미달 또는 미확인(기준 {cfg['min_trading_value_krw']:,}원)")
-        if not flow:
+        if not flow and require_flow:
             c.unmet.append("당일 종목별 수급(KRX 정규장 범위) 미확인")
+        for a in blocking_alerts(db, code, today):
+            c.unmet.append(f"최근 {a.severity} 경고: {a.title[:60]}")
         if not catalyst_ok:
             c.unmet.append("최근 14일 내 신규 A~C 촉매 근거 없음")
         if not c.sector:
@@ -165,7 +180,15 @@ class Engine:
             quote = get_quote_provider()
         self.quote = quote
         self.clock = clock or Clock()
+        self.mode = "intraday" if self._quote_usable() else "daily"
         self.poll_interval = poll_interval
+
+    def _quote_usable(self) -> bool:
+        if not getattr(self.quote, "enabled", True):
+            return False
+        if getattr(self.quote, "name", "naver") == "naver":
+            return bool(get_setting(self.db, "naver_validation").get("confirmed_by_owner"))
+        return True
 
     def _ops_error(self, exp: Experiment, day: date, reason: str, detail: dict | None = None) -> dict:
         key = f"ops:{exp.id}:{day.isoformat()}:{reason[:60]}"
@@ -191,17 +214,20 @@ class Engine:
             return {"result": "skipped", "reason": "운용기간 종료 — 정산 작업 대상"}
 
         cfg = {**get_setting(db, "paper_defaults"), "min_trading_value_krw": 1_000_000_000, "max_sector_bp": 5000}
-        missing = []
-        quote_name = getattr(self.quote, "name", "naver")
-        if not getattr(self.quote, "enabled", True):
-            missing.append("장중 원본 시세 미연결(KIS_APP_KEY/KIS_APP_SECRET 또는 NAVER_QUOTE_ENABLED)")
-        if quote_name == "naver" and not get_setting(db, "naver_validation").get("confirmed_by_owner"):
-            missing.append("네이버 원본 검증 기준 미확정(probe 후 소유자 확정 필요)")
-        if missing:
-            return self._ops_error(exp, today, "필수 공급자 미연결: " + "; ".join(missing))
+        daily = self.mode == "daily"
+        if daily:
+            fills = fill_close_orders(db, exp, now, cfg, actor=ACTOR)  # 지난 종가 주문 정리(아침 작업이 못 했을 때)
+            if any(f["result"] == "waiting" and f["trade_date"] != today.isoformat() for f in fills):
+                return {"result": "skipped", "reason": "이전 거래일 종가 체결 대기 중(KRX 공식 종가 미발표) — 이중 주문 방지"}
+            if self._decided_today(exp, today):
+                return self._alert_only(exp, today, now, cfg)
+            if exp.end_date and today >= exp.end_date:
+                return {"result": "skipped", "reason": "운용 종료일 — 종가 체결 주문을 내지 않음(정산은 종료일 공식 종가)"}
 
         st = replay(db, exp)
-        candidates = gather_candidates(db, today, cfg)
+        from app.providers.flows import get_flow_provider
+        require_flow = not daily or getattr(get_flow_provider(), "name", "") != "flows-unconfigured"
+        candidates = gather_candidates(db, today, cfg, require_flow=require_flow)
         eligible = [c for c in candidates if not c.unmet]
         # 서로 다른 업종에서 최대 3개
         seen_sectors, compared = set(), []
@@ -231,7 +257,7 @@ class Engine:
         if not self.ai.configured:
             # AI 판단기가 없으면 규칙 기반: Claude 조사로 발행된 활성 가설 + 위험 규칙으로 결정한다.
             self.decider_name = RULES_ID
-            data = rule_decide(db, compared, st, prices, cfg, self.quote, now)
+            data = rule_decide(db, compared, st, prices, cfg, self.quote, now, daily=daily)
             return self._apply(exp, today, now, data, compared, candidates, st, prices, cfg)
         self.decider_name = self.ai.model
         res = self.ai.generate_json(
@@ -243,8 +269,45 @@ class Engine:
             return self._ops_error(exp, today, f"AI 판단기 호출 실패: {res.status.value}", {"detail": res.detail})
         return self._apply(exp, today, now, res.data, compared, candidates, st, prices, cfg)
 
+    def _decided_today(self, exp: Experiment, today: date) -> bool:
+        return any(ev.payload.get("trading_date") == today.isoformat() and ev.payload.get("kind", "full") == "full"
+                   for ev in events(self.db, exp.id, "decision"))
+
+    def _entry_times(self, exp: Experiment) -> dict:
+        """종목별 가장 최근 매수 주문의 판단 시각(위험 경고는 이 시각 이후 잡힌 것만 매도 근거로 쓴다)."""
+        from datetime import datetime as _dt
+        out = {}
+        for ev in events(self.db, exp.id, "order"):
+            if ev.payload.get("side") == "buy":
+                out[ev.payload["code"]] = _dt.fromisoformat(ev.payload["decisionAt"])
+        return out
+
+    def _alert_sells(self, exp: Experiment, st) -> list[dict]:  # noqa: ANN001
+        from app.services.alerts import danger_since
+        entry = self._entry_times(exp)
+        selling = {o["code"] for o in st.open_orders.values() if o.get("side") == "sell"}
+        out = []
+        for p in st.held:
+            if p.code in selling:
+                continue
+            hits = danger_since(self.db, p.code, entry.get(p.code))
+            if hits:
+                out.append({"code": p.code, "quantity": p.quantity, "thesis_id": p.thesis_id,
+                            "alert_ids": [a.id for a in hits], "reason": f"위험 경고: {hits[-1].title[:80]}"})
+        return out
+
+    def _alert_only(self, exp: Experiment, today: date, now, cfg: dict) -> dict:  # noqa: ANN001
+        """daily 모드에서 그날 판단을 이미 했으면, 새 위험 경고가 잡힌 보유 종목의 매도만 낸다."""
+        st = replay(self.db, exp)
+        if not self._alert_sells(exp, st):
+            return {"result": "skipped", "reason": "오늘 판단 완료, 보유 종목에 새 위험 경고 없음"}
+        self.decider_name = "alert-rules-v1"
+        return self._apply(exp, today, now, {"compared": [], "position_reviews": [], "kind": "alert"}, [], [], st,
+                           {}, cfg)
+
     def _apply(self, exp, today, now, data, compared, candidates, st, prices, cfg) -> dict:  # noqa: ANN001, PLR0913
         db = self.db
+        daily = self.mode == "daily"
         by_code = {c.code: c for c in compared}
         decision_id = f"D-{exp.id}-{uuid.uuid4().hex[:10]}"
         buys, rejected = [], []
@@ -307,6 +370,13 @@ class Engine:
                 if r.get("sell") and r.get("thesis_status") == "무효화":
                     sells.append({"code": r["code"], "quantity": held_codes[r["code"]].quantity,
                                   "thesis_id": held_codes[r["code"]].thesis_id})
+        open_sell = {o["code"] for o in st.open_orders.values() if o.get("side") == "sell"}
+        sells = [x for x in sells if x["code"] not in open_sell]
+        for a in self._alert_sells(exp, st):
+            if a["code"] not in {x["code"] for x in sells}:
+                sells.append(a)
+                reviews.append({"code": a["code"], "thesis_status": "무효화", "catalyst_progress": a["reason"],
+                                "remaining_risks": ""})
         cash_reason = str(data.get("cash_only_reason", "")).strip()
         if compared and not buys and not st.held and not cash_reason:
             cash_reason = "AI가 현금 유지 사유를 제시하지 않음 — 후보별 미달 요건은 rejected 참조"
@@ -321,7 +391,8 @@ class Engine:
             "compared": [c.code for c in compared], "buys": buys, "sells": sells, "rejected": rejected,
             "exclusions": [{"code": c.code, "unmet": c.unmet} for c in candidates if c.unmet],
             "position_reviews": reviews, "cash_only_reason": cash_reason if not buys else None,
-            "ai_model": getattr(self, "decider_name", self.ai.model), **POLICY}, decision_at, actor=ACTOR,
+            "ai_model": getattr(self, "decider_name", self.ai.model), "mode": self.mode,
+            "kind": data.get("kind", "full"), **(CLOSE_POLICY if daily else POLICY)}, decision_at, actor=ACTOR,
             idempotency_key=f"decision:{decision_id}")
         if reviews:
             append_event(db, exp, "position_review", {"decision_id": decision_id, "reviews": reviews}, decision_at,
@@ -334,8 +405,18 @@ class Engine:
                          "code": it["code"], "side": side, "quantity": it["quantity"],
                          "invalidation_price": it.get("invalidation_price"), "sector": it.get("sector"),
                          "exploration": it.get("exploration", False), "decisionAt": decision_at.isoformat(),
-                         "createdAt": decision_at.isoformat(), "executionAt": decision_at.isoformat(), **POLICY}
+                         "createdAt": decision_at.isoformat(), **({"reason": it["reason"], "alert_ids": it["alert_ids"]}
+                                                                  if it.get("alert_ids") else {})}
+                if daily:
+                    order.update({"trade_date": today.isoformat(), "executionAt": f"{today.isoformat()} KRX 공식 종가",
+                                  **CLOSE_POLICY})
+                else:
+                    order.update({"executionAt": decision_at.isoformat(), **POLICY})
                 append_event(db, exp, "order", order, decision_at, actor=ACTOR, idempotency_key=f"order:{order_id}")
+                if daily:
+                    results.append({"order_id": order_id, "code": it["code"], "side": side,
+                                    "result": "pending_close"})
+                    continue
                 r = execute_immediate(db, exp, order, self.quote.fetch, prices, cfg, actor=ACTOR, clock=self.clock,
                                       poll_interval=self.poll_interval)
                 results.append({"order_id": order_id, "code": it["code"], "side": side, "result": r["result"]})

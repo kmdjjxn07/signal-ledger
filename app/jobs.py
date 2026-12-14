@@ -73,8 +73,41 @@ def _job_pre_brief(db: Session, day: date, now: datetime) -> dict:
     from app.services.briefings import run_pre_brief
     out = {"catch_up": catch_up_previous_official(db, day)}
     db.commit()
+    out["close_fills"] = fill_pending_close_orders(db, now)
+    db.commit()
     out.update(run_pre_brief(db, day) or {})
     return out
+
+
+def fill_pending_close_orders(db: Session, now: datetime) -> dict:
+    """종가 체결 주문(daily 모드)을 KRX 공식 종가가 들어온 만큼 체결한다."""
+    from app.paper.execution import fill_close_orders
+    from app.services.settings_store import get_setting as _gs
+    cfg = {**_gs(db, "paper_defaults"), "min_trading_value_krw": 1_000_000_000, "max_sector_bp": 5000}
+    out = {}
+    for exp in db.scalars(select(Experiment).where(Experiment.status.in_(["운용중"]),
+                                                   Experiment.execution_owner == "engine")):
+        lock_name = f"experiment:{exp.id}"
+        if not acquire_lock(db, lock_name, ttl_sec=600):
+            out[str(exp.id)] = "잠금 중"
+            continue
+        try:
+            out[str(exp.id)] = fill_close_orders(db, exp, now, cfg, actor="engine")
+            db.commit()
+        finally:
+            release_lock(db, lock_name)
+    return out
+
+
+def _job_dart_watch(db: Session, day: date, now: datetime) -> dict:
+    """감시 종목(가설·후보·모의 보유)의 DART 공시를 확인해 위험·주의 공시를 경고로 남긴다."""
+    from app.paper.ledger import replay
+    from app.services.alerts import dart_watch
+    from app.services.briefings import watch_codes
+    codes = set(watch_codes(db))
+    for exp in db.scalars(select(Experiment).where(Experiment.status.in_(["첫판단대기", "운용중"]))):
+        codes |= {p.code for p in replay(db, exp).held}
+    return dart_watch(db, sorted(codes), day)
 
 
 def catch_up_previous_official(db: Session, day: date, lookback: int = 5) -> dict:
@@ -120,7 +153,10 @@ def _job_close(db: Session, day: date, now: datetime) -> dict:
     from app.services.briefings import watch_codes
     from app.services.flows import collect_flows
     flows = collect_flows(db, watch_codes(db), day, now, confirmed=True)  # 장 종료 후 확정 수급
-    return {"catch_up": catch_up, "official_sync": sync, "brief": brief, "evaluation": ev, "flows": flows}
+    db.commit()
+    close_fills = fill_pending_close_orders(db, now)
+    return {"catch_up": catch_up, "official_sync": sync, "brief": brief, "evaluation": ev, "flows": flows,
+            "close_fills": close_fills}
 
 
 def _job_intraday_audit(db: Session, day: date, now: datetime) -> dict:
@@ -181,6 +217,8 @@ JOBS: dict[str, JobSpec] = {
                               _job_intraday_audit),
     "paper_engine": JobSpec("paper_engine", "모의판단 엔진", frozenset({"paper.trade"}), 540, 1, _job_paper_engine),
     "settlement": JobSpec("settlement", "마감 후 모의운용 정산", frozenset({"paper.settle"}), 600, 3, _job_settlement),
+    "dart_watch": JobSpec("dart_watch", "DART 공시 감시(위험·주의 경고)", frozenset({"alerts.write"}), 300, 2,
+                          _job_dart_watch),
 }
 
 
@@ -264,6 +302,11 @@ def due_slots(db: Session, moment: datetime | None = None) -> list[tuple[str, st
             slot = datetime.combine(day, time(int(h), 0), tzinfo=KST)
             if slot <= now < slot + timedelta(minutes=50):
                 out.append(("intraday_audit", slot.strftime("%Y-%m-%dT%H:%M")))
+        w_start, w_end = sched.get("dart_watch_start"), sched.get("dart_watch_end")
+        if w_start and w_end and _at(day, w_start) <= now <= _at(day, w_end):
+            step = int(sched.get("dart_watch_interval_min", 30))
+            minute = (now.minute // step) * step
+            out.append(("dart_watch", now.replace(minute=minute, second=0, microsecond=0).strftime("%Y-%m-%dT%H:%M")))
         if is_in_regular_session(db, now):
             step = int(sched.get("engine_interval_min", 10))
             minute = (now.minute // step) * step

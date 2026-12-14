@@ -114,19 +114,68 @@ def test_register_validates_and_locks_on_first_decision(world):
         db.flush()
 
 
-def test_missing_providers_is_ops_error_not_decision(world):
+def test_without_intraday_quote_engine_runs_daily_close_mode(world):
+    """장중 시세 공급자가 없으면(계좌 없음) 운영 오류가 아니라 daily 모드: 하루 한 번 판단, 그날 공식 종가로 체결."""
     db = world
     exp = register(db, "실험", CFG, "owner:t")
+    db.commit()
     clock = clock_at_10am()
 
     class OffQuote(FakeQuote):  # 장중 시세 공급자 미연결(KIS 키 없음·네이버 꺼짐)
         enabled = False
-    out = Engine(db, ai=FakeAI(ai_buy()), quote=OffQuote(clock, [5]), clock=clock).run_cycle(exp)
-    assert out["result"] == "ops_error"
-    assert db.query(PaperEvent).filter_by(type="decision").count() == 0
-    assert exp.config_locked_at is None and exp.status == "첫판단대기"
-    Engine(db, ai=FakeAI(ai_buy()), quote=OffQuote(clock, [5]), clock=clock).run_cycle(exp)
-    assert db.query(PaperEvent).filter_by(type="ops_error").count() == 1  # 같은 날 같은 사유는 1회
+    quote = OffQuote(clock, [5])
+    eng = Engine(db, ai=NoAI(), quote=quote, clock=clock)
+    assert eng.mode == "daily"
+    out = eng.run_cycle(exp)
+    db.commit()
+    assert out["result"] == "decided", out
+    assert [o["result"] for o in out["orders"]] == ["pending_close"] and quote.calls == 0  # 장중 시세 조회 없음
+    decision = db.query(PaperEvent).filter_by(experiment_id=exp.id, type="decision").one()
+    assert decision.payload["mode"] == "daily" and decision.payload["executionPolicy"] == "official-close-v1"
+    assert not replay(db, exp).held
+    # 같은 날 다시 돌면 새 판단 없음
+    clock.t += timedelta(minutes=30)
+    assert Engine(db, ai=NoAI(), quote=quote, clock=clock).run_cycle(exp)["result"] == "skipped"
+    # 다음 날 아침: 그날(11/24) 공식 종가가 들어오면 그 값으로만 체결
+    from app.jobs import fill_pending_close_orders
+    morning = datetime(2026, 11, 24, 23, 40)  # UTC = 11/25 08:40 KST
+    assert fill_pending_close_orders(db, morning)[str(exp.id)][0]["result"] == "waiting"
+    add_price(db, "005930", TODAY, 71_000)
+    db.commit()
+    res = fill_pending_close_orders(db, morning)[str(exp.id)]
+    assert res[0]["result"] == "filled" and res[0]["price"] == 71_000
+    fill = db.query(PaperEvent).filter_by(experiment_id=exp.id, type="fill").one()
+    assert fill.payload["priceType"] == "official_close" and fill.payload["observedAt"].startswith("2026-11-24T15:30")
+    assert replay(db, exp).held[0].quantity > 0 and verify_chain(db, exp.id)[0]
+
+
+def test_daily_close_order_expires_when_day_has_no_close(world):
+    from app.paper.execution import fill_close_orders
+    from app.services.market_data import mark_full_day
+    db = world
+    exp = register(db, "실험", CFG, "owner:t")
+    db.commit()
+    clock = clock_at_10am()
+
+    class OffQuote(FakeQuote):
+        enabled = False
+    Engine(db, ai=NoAI(), quote=OffQuote(clock, [5]), clock=clock).run_cycle(exp)
+    mark_full_day(db, TODAY)  # 그날 전체 종목 자료는 받았는데 이 종목 종가만 없음(거래정지 등)
+    out = fill_close_orders(db, exp, datetime(2026, 11, 24, 23, 40), get_setting(db, "paper_defaults"), actor="engine")
+    assert out[0]["result"] == "expired" and not replay(db, exp).open_orders
+
+
+def test_gather_candidates_flow_optional_and_alert_blocks(world):
+    from app.paper.engine import gather_candidates
+    from app.services.alerts import add_alert
+    db = world
+    cfg = {**get_setting(db, "paper_defaults"), "min_trading_value_krw": 1_000_000_000}
+    day = date(2026, 11, 25)  # 이 날 수급 기록 없음
+    assert any("수급" in u for u in gather_candidates(db, day, cfg)[0].unmet)
+    assert not gather_candidates(db, day, cfg, require_flow=False)[0].unmet
+    add_alert(db, code="005930", kind="dart", severity="주의", title="소송등의제기", url="https://dart.test/1",
+              check="official", added_by="t", dedupe_key="t1", published_date=day)
+    assert any("주의 경고" in u for u in gather_candidates(db, day, cfg, require_flow=False)[0].unmet)
 
 
 def test_full_immediate_fill_and_live_verification(world):
@@ -329,3 +378,44 @@ def test_kis_observation_outside_session_is_ineligible(world):
     assert obs.provider == "kis" and not obs.eligible and "정규장" in obs.ineligible_reason
     ok = record_observation(db, "005930", res, datetime(2026, 11, 24, 1, 0), datetime(2026, 11, 24, 1, 0, 1))
     assert ok.eligible and ok.source_time == datetime(2026, 11, 24, 1, 0, 1)
+
+
+def test_dart_danger_alert_sells_held_position_same_day(world):
+    """daily 모드: 오전 판단으로 산 뒤 장중 DART 위험 공시가 잡히면 그날 종가 매도 주문을 낸다."""
+    from app.models import Instrument
+    from app.services.alerts import classify_report, dart_watch
+    assert classify_report("주요사항보고서(유상증자결정)") == ("위험", "유상증자결정")
+    assert classify_report("매매거래정지및정지해제(중요내용공시)")[0] == "주의"
+    assert classify_report("분기보고서 (2026.09)") is None
+    db = world
+    exp = register(db, "실험", CFG, "owner:t")
+    db.commit()
+    clock = clock_at_10am()
+
+    class OffQuote(FakeQuote):
+        enabled = False
+    Engine(db, ai=NoAI(), quote=OffQuote(clock, [5]), clock=clock).run_cycle(exp)
+    add_price(db, "005930", TODAY, 70_000)
+    from app.paper.execution import fill_close_orders
+    fill_close_orders(db, exp, datetime(2026, 11, 24, 23, 40), get_setting(db, "paper_defaults"), actor="engine")
+    assert replay(db, exp).held
+    db.get(Instrument, "005930").corp_code = "00126380"
+
+    class FakeDart:
+        api_key = "k"
+
+        def disclosures(self, corp, start, end):
+            return ProviderResult(PStatus.OK, data=[{"rcept_no": "20261125000123", "report_nm": "주요사항보고서(유상증자결정)",
+                                                     "rcept_dt": "20261125", "url": "https://dart.fss.or.kr/x"},
+                                                    {"rcept_no": "20261125000124", "report_nm": "분기보고서",
+                                                     "rcept_dt": "20261125", "url": "https://dart.fss.or.kr/y"}])
+    day2 = date(2026, 11, 25)
+    out = dart_watch(db, ["005930"], day2, provider=FakeDart())
+    assert [a["severity"] for a in out["new_alerts"]] == ["위험"]
+    assert dart_watch(db, ["005930"], day2, provider=FakeDart())["new_alerts"] == []  # 같은 공시는 한 번만
+    db.commit()
+    clock.t = datetime(2026, 11, 25, 4, 0)  # 13:00 KST
+    out2 = Engine(db, ai=NoAI(), quote=OffQuote(clock, [5]), clock=clock).run_cycle(exp)
+    sells = [o for o in out2["orders"] if o["side"] == "sell"]
+    assert sells and sells[0]["result"] == "pending_close", out2
+    assert not any(o["side"] == "buy" for o in out2["orders"])  # 위험 경고 종목은 신규 매수 차단

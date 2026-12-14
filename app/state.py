@@ -32,6 +32,7 @@ LOCAL_ONLY_TABLES = ("users", "holdings", "holding_transactions")  # local-refre
 
 # 표 → 월 구분에 쓰는 열
 PARTITIONED = {
+    "alerts": "detected_at",
     "audit_logs": "at",
     "fetch_logs": "requested_at",
     "observations": "requested_at",

@@ -45,11 +45,11 @@
           "nav": "NAV", "settlement": "정산", "ops_error": "운영 오류", "position_review": "포지션 점검"}.get(e.type, e.type) }}</td><td>{{ e.at | kst }}</td>
   <td>
     {% if e.type == "ops_error" %}<span class="chip bad">운영 오류</span> {{ e.payload.reason }}
-    {% elif e.type == "decision" %}매수 {{ e.payload.buys | length }} · 매도 {{ e.payload.sells | length }} · 제외 {{ e.payload.exclusions | length }}
+    {% elif e.type == "decision" %}{% if e.payload.mode == "daily" %}<span class="chip">종가 방식</span> {% endif %}{% if e.payload.kind == "alert" %}<span class="chip">경고 매도</span> {% endif %}매수 {{ e.payload.buys | length }} · 매도 {{ e.payload.sells | length }} · 제외 {{ e.payload.exclusions | length }}
       {% if e.payload.cash_only_reason %} · 현금 유지: {{ e.payload.cash_only_reason }}{% endif %}
-    {% elif e.type == "order" %}{{ "매수" if e.payload.side == "buy" else "매도" }} {{ e.payload.code }} {{ e.payload.quantity }}주 · 즉시 모의체결 정책 · 무효화 {{ e.payload.invalidation_price | krw if e.payload.invalidation_price else "—" }}
+    {% elif e.type == "order" %}{{ "매수" if e.payload.side == "buy" else "매도" }} {{ e.payload.code }} {{ e.payload.quantity }}주 · {{ (e.payload.trade_date ~ " KRX 공식 종가 체결") if e.payload.executionPolicy == "official-close-v1" else "즉시 모의체결 정책" }}{% if e.payload.reason %} · {{ e.payload.reason }}{% endif %} · 무효화 {{ e.payload.invalidation_price | krw if e.payload.invalidation_price else "—" }}
     {% elif e.type == "position_review" %}{% for r in e.payload.reviews %}{{ r.code }}: {{ r.thesis_status }} ({{ r.catalyst_progress }}){% if not loop.last %} · {% endif %}{% endfor %}
-    {% elif e.type == "fill" %}{{ "매수" if e.payload.side == "buy" else "매도" }} {{ e.payload.code }} {{ e.payload.quantity }}주 @ {{ e.payload.fill_price | krw }} (비용 {{ e.payload.cost | krw }}, 관측 #{{ e.payload.observation_id }})
+    {% elif e.type == "fill" %}{{ "매수" if e.payload.side == "buy" else "매도" }} {{ e.payload.code }} {{ e.payload.quantity }}주 @ {{ e.payload.fill_price | krw }} (비용 {{ e.payload.cost | krw }}, {{ ("KRX 공식 종가 #" ~ e.payload.official_price_id) if e.payload.priceType == "official_close" else ("관측 #" ~ e.payload.observation_id) }})
     {% elif e.type in ("expiry", "cancel") %}{{ e.payload.order_id }} — {{ e.payload.reason }}
     {% elif e.type == "lifecycle" %}상태 → {{ e.payload.status }}
     {% elif e.type == "settlement" %}공식 NAV {{ e.payload.official_nav | krw }} · 비용 후 수익률 {{ e.payload.return_after_cost_pct | pct }}

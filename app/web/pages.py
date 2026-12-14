@@ -119,7 +119,10 @@ def company_page(code: str, request: Request, db: Session = Depends(get_db)):  #
     src_ids = {s for r in hist for it in r.items.values() for s in it.get("source_ids", [])}
     src_ids |= {s for h in hyps for s in h.source_ids}
     sources = {s.id: s for s in db.scalars(select(Source).where(Source.id.in_(src_ids)))} if src_ids else {}
-    return page(request, "company.html", inst=inst, hist=hist, hyps=hyps, ev=ev, items=ITEMS, sources=sources)
+    from app.models import Alert
+    alerts = db.scalars(select(Alert).where(Alert.code == code).order_by(Alert.id.desc()).limit(20)).all()
+    return page(request, "company.html", inst=inst, hist=hist, hyps=hyps, ev=ev, items=ITEMS, sources=sources,
+                alerts=alerts)
 
 
 @router.get("/paper", response_class=HTMLResponse)

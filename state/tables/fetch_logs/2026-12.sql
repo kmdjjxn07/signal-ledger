@@ -147,4 +147,13 @@ INSERT INTO "fetch_logs" VALUES(180,'dart','key_accounts:005380:2026:11014','202
 INSERT INTO "fetch_logs" VALUES(181,'dart','key_accounts:005380:2025:11011','2026-12-14 08:01:01.090554','ok',NULL,'',NULL,30);
 INSERT INTO "fetch_logs" VALUES(182,'dart','key_accounts:006400:2026:11014','2026-12-14 08:01:03.037212','ok',NULL,'',NULL,30);
 INSERT INTO "fetch_logs" VALUES(183,'dart','key_accounts:006400:2025:11011','2026-12-14 08:01:04.796692','ok',NULL,'',NULL,30);
+INSERT INTO "fetch_logs" VALUES(184,'krx','stock_daily:KOSPI','2026-12-14 23:31:03.693875','ok',NULL,'','50352e8bda86a908b241a07bf8ddd4e16a41985a2af855dfcdf4051d4c570f86',934);
+INSERT INTO "fetch_logs" VALUES(185,'krx','index_daily:KOSPI','2026-12-14 23:31:46.976934','ok',NULL,'','a21e7fb91e5932f28b0beb28501b590af9e1646fe5d74ec22c85bf5f8dbc0407',1);
+INSERT INTO "fetch_logs" VALUES(186,'krx','stock_daily:KOSDAQ','2026-12-14 23:33:09.845207','ok',NULL,'','f30e6ec4fa22768d53cdf316b24158179ec364dea5e3f9e31dcd2f4b87d125ca',1837);
+INSERT INTO "fetch_logs" VALUES(187,'krx','index_daily:KOSDAQ','2026-12-14 23:33:10.736809','ok',NULL,'','7185678d497ee15702ca52923ccdf1ed5cf1ec282b323d1d767c6b4f368539ee',1);
+INSERT INTO "fetch_logs" VALUES(188,'fred','latest:DGS10','2026-12-14 23:33:11.234301','ok',NULL,'',NULL,0);
+INSERT INTO "fetch_logs" VALUES(189,'fred','latest:DGS2','2026-12-14 23:33:11.553882','ok',NULL,'',NULL,0);
+INSERT INTO "fetch_logs" VALUES(190,'fred','latest:SP500','2026-12-14 23:33:11.938507','ok',NULL,'',NULL,0);
+INSERT INTO "fetch_logs" VALUES(191,'fred','latest:NASDAQCOM','2026-12-14 23:33:12.275014','ok',NULL,'',NULL,0);
+INSERT INTO "fetch_logs" VALUES(192,'fred','latest:DCOILWTICO','2026-12-14 23:33:12.586032','ok',NULL,'',NULL,0);
 COMMIT;

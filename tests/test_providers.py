@@ -225,3 +225,24 @@ def test_kis_error_and_unconfigured(monkeypatch):
     assert r.status.value == "auth_failed"
     monkeypatch.delenv("KIS_APP_KEY")
     assert get_flow_provider().name == "flows-unconfigured"
+
+
+def test_krx_retries_on_timeout(monkeypatch):
+    from datetime import date
+
+    import httpx
+
+    from app.providers.base import HttpClient
+    from app.providers.krx import KrxDailyProvider
+    calls = {"n": 0}
+
+    def handler(req):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise httpx.ReadTimeout("slow", request=req)
+        return httpx.Response(200, json={"OutBlock_1": []})
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    p = KrxDailyProvider(http=HttpClient(transport=httpx.MockTransport(handler)), api_key="k")
+    r = p.stock_daily("KOSPI", date(2026, 12, 11))
+    assert calls["n"] == 3 and r.status.value == "empty"
+    assert KrxDailyProvider(api_key="k").http._timeout >= 45

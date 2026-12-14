@@ -337,6 +337,8 @@ def test_pre_brief_catches_up_previous_official_day(calendar_2026, monkeypatch):
     assert out["result"] == "synced" and calls[0] == date(2026, 11, 23) and len(calls) == 5  # 자료가 하나도 없으면 5거래일까지
     add_instrument(calendar_2026, "IDX:KOSPI", "코스피", market="INDEX")
     add_price(calendar_2026, "IDX:KOSPI", date(2026, 11, 23), 250_000, scale=100)
+    from app.services.market_data import mark_full_day
+    mark_full_day(calendar_2026, date(2026, 11, 23))
     calls.clear()
     assert jobs.catch_up_previous_official(calendar_2026, date(2026, 11, 24))["result"] == "ok" and calls == []
     monkeypatch.delenv("KRX_API_KEY")
@@ -517,6 +519,8 @@ def test_catch_up_fills_multiple_missing_days(calendar_2026, monkeypatch):
     db = calendar_2026
     add_instrument(db, "IDX:KOSPI", "코스피", market="INDEX")
     add_price(db, "IDX:KOSPI", date(2026, 11, 19), 250_000, scale=100)
+    from app.services.market_data import mark_full_day
+    mark_full_day(db, date(2026, 11, 19))
     db.commit()
     calls = []
     monkeypatch.setenv("KRX_API_KEY", "k")
@@ -583,3 +587,18 @@ def test_investor_flows_are_encrypted_in_public_state(calendar_2026, tmp_path):
     write_state(_db_file(), tmp_path / "s", key=KEY)
     body = "\n".join(p.read_text(encoding="utf-8") for p in (tmp_path / "s").rglob("*") if p.is_file())
     assert "123456789" not in body and (tmp_path / "s/tables/investor_flows/all.sql.enc").exists()
+
+
+def test_catch_up_refetches_day_with_index_only(calendar_2026, monkeypatch):
+    """지수만 받고 종목 자료가 시간 초과로 빠진 날은 완료로 보지 않고 다시 받는다(2026-12-14 실제 사례)."""
+    from app import jobs
+    from app.services import market_data
+    db = calendar_2026
+    add_instrument(db, "IDX:KOSPI", "코스피", market="INDEX")
+    add_price(db, "IDX:KOSPI", date(2026, 11, 23), 250_000, scale=100)  # 지수만 있음, 전체 종목 완료 표시 없음
+    db.commit()
+    calls = []
+    monkeypatch.setenv("KRX_API_KEY", "k")
+    monkeypatch.setattr(market_data, "sync_official_daily", lambda sdb, d: calls.append(d) or {"results": {}})
+    jobs.catch_up_previous_official(db, date(2026, 11, 24), lookback=1)
+    assert calls == [date(2026, 11, 23)]

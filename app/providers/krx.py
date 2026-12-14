@@ -69,15 +69,25 @@ def _index_value(text: str) -> int:
 class KrxDailyProvider:
     name = "krx"
 
+    # 전체 종목 일별 자료는 응답이 커서(수천 행) 기본 8초 제한으로는 시간 초과가 난다(2026-12-14 실제 발생).
+    TIMEOUT_SEC = 45.0
+    RETRIES = 2  # 네트워크 오류·시간 초과일 때만 다시 시도
+
     def __init__(self, http: HttpClient | None = None, api_key: str | None = None):
-        self.http = http or HttpClient()
+        self.http = http or HttpClient(timeout=max(self.TIMEOUT_SEC, get_settings().http_timeout_sec))
         self.api_key = api_key if api_key is not None else get_settings().krx_api_key
 
     def _call(self, path: str, d: date) -> ProviderResult:
         if not self.api_key:
             return ProviderResult(PStatus.NOT_CONFIGURED, detail="KRX_API_KEY 미설정")
-        res = self.http.get(BASE + path, params={"basDd": d.strftime("%Y%m%d")},
-                            headers={"AUTH_KEY": self.api_key}, allowed_hosts=HOST)
+        for attempt in range(self.RETRIES + 1):
+            res = self.http.get(BASE + path, params={"basDd": d.strftime("%Y%m%d")},
+                                headers={"AUTH_KEY": self.api_key}, allowed_hosts=HOST)
+            if res.status != PStatus.NETWORK_ERROR:
+                break
+            if attempt < self.RETRIES:
+                import time
+                time.sleep(3 * (attempt + 1))
         if not res.ok:
             return res
         try:

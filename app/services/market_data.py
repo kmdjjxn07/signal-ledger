@@ -111,7 +111,27 @@ def sync_official_daily(db: Session, d: date, provider: KrxDailyProvider | None 
                 counts[outcome] += 1
             log_fetch(db, "krx", op, res, record_count=len(rows), raw_sha=raw_sha)
             summary["results"][op] = {"status": "ok", **counts}
+    if all(isinstance(summary["results"].get(f"stock_daily:{m}"), dict) for m in ("KOSPI", "KOSDAQ")):
+        mark_full_day(db, d)
     return summary
+
+
+FULL_DAYS_KEY = "official_full_days"
+
+
+def mark_full_day(db: Session, d: date) -> None:
+    """그날 KOSPI·KOSDAQ 전체 종목 자료를 모두 받았음을 기록(최근 30일). 공개 상태에는 기록 종목 가격만 남으므로
+    '지수가 있다'만으로는 그날 종목 자료를 다 받았는지 알 수 없다."""
+    from app.services.settings_store import get_setting, put_setting
+    days = set(get_setting(db, FULL_DAYS_KEY).get("days", []))
+    days.add(d.isoformat())
+    put_setting(db, FULL_DAYS_KEY, {"days": sorted(days)[-30:]})
+    db.flush()
+
+
+def is_full_day(db: Session, d: date) -> bool:
+    from app.services.settings_store import get_setting
+    return d.isoformat() in get_setting(db, FULL_DAYS_KEY).get("days", [])
 
 
 def record_observation(db: Session, code: str, res: ProviderResult, requested_at: datetime,

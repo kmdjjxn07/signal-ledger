@@ -82,7 +82,7 @@ def catch_up_previous_official(db: Session, day: date, lookback: int = 5) -> dic
     (KRX 일별 자료는 다음 영업일 아침에야 올라오고, GitHub 실행이 빠지는 날도 있어 빈 날이 생길 수 있다)"""
     from app.config import get_settings
     from app.services.calendar import CalendarUnknown, previous_trading_day
-    from app.services.market_data import latest_official, sync_official_daily
+    from app.services.market_data import is_full_day, latest_official, sync_official_daily
     if not get_settings().krx_api_key:
         return {"result": "skipped", "reason": "KRX_API_KEY 없음"}
     synced, present, d = [], [], day
@@ -95,9 +95,9 @@ def catch_up_previous_official(db: Session, day: date, lookback: int = 5) -> dic
             return {"result": "skipped", "reason": f"캘린더 미확인: {e}"}
         if d is None:
             break
-        if latest_official(db, "IDX:KOSPI", d) is not None:
+        if latest_official(db, "IDX:KOSPI", d) is not None and is_full_day(db, d):
             present.append(d.isoformat())
-            break  # 이 날 자료가 있으면 그 이전은 이미 채워진 것으로 본다
+            break  # 이 날 지수·전체 종목 자료가 있으면 그 이전은 이미 채워진 것으로 본다
         summary = sync_official_daily(db, d)
         synced.append({"date": d.isoformat(), "results": summary["results"]})
     if not synced:

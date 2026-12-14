@@ -27,4 +27,15 @@ INSERT INTO "audit_logs" VALUES(32,'2026-12-12 15:53:06.890807','ai:claude','sou
 INSERT INTO "audit_logs" VALUES(33,'2026-12-12 15:53:08.656030','ai:claude','research.submit','005930','{"status": "\uad00\ucc30 \ubcf4\ub958", "version_id": 1}');
 INSERT INTO "audit_logs" VALUES(34,'2026-12-13 23:31:14.613375','job:pre_brief','briefing.published','pre:2026-12-14:v1','null');
 INSERT INTO "audit_logs" VALUES(35,'2026-12-14 07:02:10.667786','job:close_brief','briefing.withheld','close:2026-12-14:v2','null');
+INSERT INTO "audit_logs" VALUES(36,'2026-12-14 07:58:50.698292','ai:claude','source.add','81','{"grade": "A", "ref": "c20261214-000660-dart3q"}');
+INSERT INTO "audit_logs" VALUES(37,'2026-12-14 07:58:50.699019','ai:claude','source.add','82','{"grade": "A", "ref": "c20261214-000660-ir3q"}');
+INSERT INTO "audit_logs" VALUES(38,'2026-12-14 07:58:50.699508','ai:claude','source.add','83','{"grade": "C", "ref": "c20261214-000660-bizw"}');
+INSERT INTO "audit_logs" VALUES(39,'2026-12-14 07:58:50.699946','ai:claude','source.add','84','{"grade": "C", "ref": "c20261214-000660-tfnews"}');
+INSERT INTO "audit_logs" VALUES(40,'2026-12-14 07:58:50.700420','ai:claude','source.add','85','{"grade": "B", "ref": "c20261214-000660-tfdram"}');
+INSERT INTO "audit_logs" VALUES(41,'2026-12-14 07:58:50.700832','ai:claude','source.add','86','{"grade": "B", "ref": "c20261214-000660-cphbm"}');
+INSERT INTO "audit_logs" VALUES(42,'2026-12-14 07:58:50.701261','ai:claude','source.add','87','{"grade": "C", "ref": "c20261214-000660-jahbm4"}');
+INSERT INTO "audit_logs" VALUES(43,'2026-12-14 07:58:50.701648','ai:claude','source.add','88','{"grade": "C", "ref": "c20261214-000660-bzcp"}');
+INSERT INTO "audit_logs" VALUES(44,'2026-12-14 07:58:50.702045','ai:claude','source.add','89','{"grade": "C", "ref": "c20261214-000660-tikr"}');
+INSERT INTO "audit_logs" VALUES(45,'2026-12-14 07:59:06.285138','ai:claude','source.add','90','{"grade": "C", "ref": "c20261214-000660-pcg"}');
+INSERT INTO "audit_logs" VALUES(46,'2026-12-14 07:59:10.611721','ai:claude','research.submit','000660','{"status": "\uad00\ucc30 \ubcf4\ub958", "version_id": 2}');
 COMMIT;

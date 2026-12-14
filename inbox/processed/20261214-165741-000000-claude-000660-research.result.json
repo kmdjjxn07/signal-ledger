@@ -1,0 +1,20 @@
+{
+  "file": "20261214-165741-000000-claude-000660-research.json",
+  "processed_at": "2026-12-14T16:58:50+09:00",
+  "ok": true,
+  "messages": [
+    "1. source.add: 출처 #81 등록 (ref:c20261214-000660-dart3q)",
+    "2. source.add: 출처 #82 등록 (ref:c20261214-000660-ir3q)",
+    "3. source.add: 출처 #83 등록 (ref:c20261214-000660-bizw)",
+    "4. source.add: 출처 #84 등록 (ref:c20261214-000660-tfnews)",
+    "5. source.add: 출처 #85 등록 (ref:c20261214-000660-tfdram)",
+    "6. source.add: 출처 #86 등록 (ref:c20261214-000660-cphbm)",
+    "7. source.add: 출처 #87 등록 (ref:c20261214-000660-jahbm4)",
+    "8. source.add: 출처 #88 등록 (ref:c20261214-000660-bzcp)",
+    "9. source.add: 출처 #89 등록 (ref:c20261214-000660-tikr)",
+    "10. source.add: 출처 #90 등록 (ref:c20261214-000660-pcg)",
+    "11. research.submit: 심층검증 판 #2 저장: 관찰 보류 — 확인된 항목 7개(8개 이상 필요)"
+  ],
+  "error": null,
+  "author": "AI(Claude)"
+}

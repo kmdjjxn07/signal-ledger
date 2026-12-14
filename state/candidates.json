@@ -8,7 +8,21 @@
    "code": "000660",
    "name": "SK하이닉스",
    "market": "KOSPI",
-   "last_research": null,
+   "last_research": {
+    "date": "2026-12-14",
+    "status": "관찰 보류",
+    "by": "AI(Claude)",
+    "failed_reasons": [
+     "확인된 항목 7개(8개 이상 필요)"
+    ],
+    "next_checks": [
+     "DART 2026년 3분기 분기보고서 본문에서 매출원가·감가상각비·연구개발비 규모 확인(비용구조)",
+     "2027년 1월 말 4분기 실적 발표에서 2027년 시설투자(CAPEX) 규모와 잉여현금흐름·주주환원 집행 확인",
+     "회사 외 독립 출처로 2027년 HBM4 가격·물량 계약 조건 확인",
+     "TrendForce·Counterpoint의 4분기 HBM 점유율 발표로 삼성 추격 속도 확인",
+     "외국인·기관 수급 자료(KRX 투자자별 매매동향) 확인"
+    ]
+   },
    "active_hypothesis": null
   },
   {

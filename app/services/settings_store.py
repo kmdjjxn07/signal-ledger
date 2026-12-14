@@ -40,6 +40,9 @@ DEFAULTS: dict[str, dict] = {
         "max_position_bp": 3500,
         "cost_bps": 15,
         "fill_window_sec": 120,
+        # 규칙 기반 판단(rules-hypothesis-v1, AI 판단기가 없을 때): 손절선 = 직전 공식 종가 -8%, 기대 시나리오 +16%
+        "stop_loss_bp": 800,
+        "reward_bp": 1600,
         "max_loss_bp_of_nav": 100,
         "exploration_min_bp": 1000,
         "exploration_max_bp": 1500,

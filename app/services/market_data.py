@@ -116,9 +116,12 @@ def sync_official_daily(db: Session, d: date, provider: KrxDailyProvider | None 
 
 def record_observation(db: Session, code: str, res: ProviderResult, requested_at: datetime,
                        received_at: datetime) -> Observation:
-    """네이버 등 원본 관측 저장. 적격성은 원본 필드로만 판정한다."""
+    """네이버·KIS 원본 관측 저장. 적격성은 원본 필드와 거래소 캘린더로만 판정한다."""
+    provider = (res.meta or {}).get("provider", "naver")
+    if res.ok and provider == "kis":
+        return _record_kis_observation(db, code, res, requested_at, received_at)
     if not res.ok:
-        obs = Observation(code=code, provider="naver", requested_at=requested_at, received_at=received_at,
+        obs = Observation(code=code, provider=provider, requested_at=requested_at, received_at=received_at,
                           eligible=False, ineligible_reason=f"{res.status.value}: {res.detail}")
         db.add(obs)
         db.flush()
@@ -130,6 +133,31 @@ def record_observation(db: Session, code: str, res: ProviderResult, requested_at
         source_time=kst_to_utc_naive(q.source_time) if q.source_time else None, price=q.price,
         market_status=q.market_status, session_type=str(q.session_type) if q.session_type else None,
         exchange_type=q.exchange_code, eligible=q.eligible, ineligible_reason=q.reason, raw_sha256=raw_sha)
+    db.add(obs)
+    db.flush()
+    return obs
+
+
+def _record_kis_observation(db: Session, code: str, res: ProviderResult, requested_at: datetime,
+                            received_at: datetime) -> Observation:
+    """KIS 현재가(시장구분 J=KRX). 응답에 체결 시각이 없어 수신 시각을 관측 시각으로 쓰고,
+    그 시각이 거래소 캘린더상 KRX 정규장 안일 때만 적격으로 본다."""
+    from app.services.calendar import is_in_regular_session
+    from app.timeutil import to_kst
+    d = res.data or {}
+    raw_sha = store_raw(db, "kis", res.url, res.raw_text or "")
+    in_session = is_in_regular_session(db, to_kst(received_at))
+    reason = None
+    if not d.get("price") or d["price"] <= 0:
+        reason = "현재가 없음"
+    elif d.get("temp_stop") == "Y":
+        reason = "임시 정지 종목"
+    elif not in_session:
+        reason = "KRX 정규장 시간이 아님(또는 캘린더 미확인)"
+    obs = Observation(code=code, provider="kis", requested_at=requested_at, received_at=received_at,
+                      source_time=received_at, price=d.get("price"), market_status="OPEN" if in_session else "CLOSED",
+                      session_type="REGULAR" if in_session else None, exchange_type="KRX", eligible=reason is None,
+                      ineligible_reason=reason, raw_sha256=raw_sha)
     db.add(obs)
     db.flush()
     return obs

@@ -27,7 +27,6 @@ from app.paper.execution import POLICY, Clock, execute_immediate
 from app.paper.ledger import PaperViolation, append_event, replay
 from app.paper.lifecycle import LifecycleError, lock_on_first_decision
 from app.providers.ai import GeminiProvider
-from app.providers.naver import NaverQuoteProvider
 from app.services.calendar import is_in_regular_session
 from app.services.market_data import latest_official_on_or_before
 from app.services.settings_store import get_setting
@@ -57,6 +56,48 @@ AI_SCHEMA = {
     },
     "required": ["compared", "position_reviews"],
 }
+
+
+RULES_ID = "rules-hypothesis-v1"
+
+
+def rule_decide(db: Session, compared: list, st, prices: dict, cfg: dict, quote, now) -> dict:  # noqa: ANN001
+    """규칙 기반 판단(AI 판단기 대체). 같은 입력이면 항상 같은 결론.
+    - 매수: 비교 후보 중 '상승' 활성 가설(점수는 가설 발행 때 기록된 5축 점수 그대로)이 있는 종목.
+      손절선 = 직전 KRX 공식 종가 × (1 - stop_loss_bp), 기대 시나리오 = reward_bp.
+    - 매도: 보유 종목의 가설이 활성이 아니게 됐거나(무효화·판정 종료), 장중 현재가가 손절선 이하일 때."""
+    stop_bp, reward_bp = int(cfg.get("stop_loss_bp", 800)), int(cfg.get("reward_bp", 1600))
+    compared_out = []
+    for c in compared:
+        h = db.scalar(select(Hypothesis).where(Hypothesis.uid == c.thesis_id)) if c.thesis_id else None
+        if h is None or h.direction != "up" or h.status not in ("활성", "중기추적") or not c.official_close:
+            compared_out.append({"code": c.code, "scores": {a: 0 for a in AXES}, "action": "pass"})
+            continue
+        scores = {a: int((h.score_breakdown or {}).get(a, 0)) for a in AXES}
+        inval_price = c.official_close * (10_000 - stop_bp) // 10_000
+        compared_out.append({
+            "code": c.code, "scores": scores, "action": "buy", "catalyst": h.catalyst,
+            "not_priced_reason": h.not_priced_reason, "counter_scenario": h.counter_scenario,
+            "invalidation_condition": f"{h.invalidation} / 또는 {inval_price:,}원(직전 공식 종가 -{stop_bp / 100:g}%) 이하",
+            "invalidation_price": inval_price, "next_check": h.next_check,
+            "event_risk": f"가설 반대 시나리오: {h.counter_scenario}", "reward_scenario_pct": reward_bp / 100,
+            "target_weight_bp": cfg.get("max_position_bp", 3500) if h.quality_tier == "Core" else 0})
+    reviews = []
+    for p in st.held:
+        h = db.scalar(select(Hypothesis).where(Hypothesis.uid == p.thesis_id)) if p.thesis_id else None
+        status, sell, progress = "유지", False, "가설 활성"
+        if h is None or h.status not in ("활성", "중기추적"):
+            status, sell, progress = "무효화", True, f"가설 상태: {h.status if h else '없음'}"
+        else:
+            q = quote.fetch(p.code) if quote is not None else None
+            price = (q.data or {}).get("price") if (q is not None and q.ok and isinstance(q.data, dict)) else None
+            if price and p.invalidation_price and price <= p.invalidation_price:
+                status, sell, progress = "무효화", True, f"장중 현재가 {price:,}원 ≤ 손절선 {p.invalidation_price:,}원"
+        reviews.append({"code": p.code, "thesis_status": status, "catalyst_progress": progress,
+                        "remaining_risks": h.counter_scenario if h else "", "sell": sell})
+    return {"compared": compared_out, "position_reviews": reviews,
+            "cash_only_reason": "" if any(x["action"] == "buy" for x in compared_out)
+            else "상승 방향 활성 가설을 가진 적격 후보 없음(규칙 기반)"}
 
 
 @dataclass
@@ -119,7 +160,10 @@ class Engine:
                  poll_interval: float = 5.0):
         self.db = db
         self.ai = ai or GeminiProvider()
-        self.quote = quote or NaverQuoteProvider()
+        if quote is None:
+            from app.providers.flows import get_quote_provider
+            quote = get_quote_provider()
+        self.quote = quote
         self.clock = clock or Clock()
         self.poll_interval = poll_interval
 
@@ -147,13 +191,11 @@ class Engine:
             return {"result": "skipped", "reason": "운용기간 종료 — 정산 작업 대상"}
 
         cfg = {**get_setting(db, "paper_defaults"), "min_trading_value_krw": 1_000_000_000, "max_sector_bp": 5000}
-        naver_rules = get_setting(db, "naver_validation")
         missing = []
-        if not self.ai.configured:
-            missing.append("AI 판단기 미연결(GEMINI_API_KEY·GEMINI_MODEL)")
+        quote_name = getattr(self.quote, "name", "naver")
         if not getattr(self.quote, "enabled", True):
-            missing.append("장중 원본 시세 미연결(NAVER_QUOTE_ENABLED)")
-        if not naver_rules.get("confirmed_by_owner"):
+            missing.append("장중 원본 시세 미연결(KIS_APP_KEY/KIS_APP_SECRET 또는 NAVER_QUOTE_ENABLED)")
+        if quote_name == "naver" and not get_setting(db, "naver_validation").get("confirmed_by_owner"):
             missing.append("네이버 원본 검증 기준 미확정(probe 후 소유자 확정 필요)")
         if missing:
             return self._ops_error(exp, today, "필수 공급자 미연결: " + "; ".join(missing))
@@ -186,6 +228,12 @@ class Engine:
             "positions": [{"code": p.code, "thesis_id": p.thesis_id, "invalidation_price": p.invalidation_price}
                           for p in st.held],
         }
+        if not self.ai.configured:
+            # AI 판단기가 없으면 규칙 기반: Claude 조사로 발행된 활성 가설 + 위험 규칙으로 결정한다.
+            self.decider_name = RULES_ID
+            data = rule_decide(db, compared, st, prices, cfg, self.quote, now)
+            return self._apply(exp, today, now, data, compared, candidates, st, prices, cfg)
+        self.decider_name = self.ai.model
         res = self.ai.generate_json(
             "후보를 촉매·실제 개선·수급·상대강도·거시 적합성 각 0~2점으로 비교하고, 매수 제안 시 사실 기반 무효화 "
             "조건과 가격, 이벤트 위험, 비용 후 보상 시나리오를 제시하라. 보유 포지션은 가설 상태를 점검하라. "
@@ -273,7 +321,8 @@ class Engine:
             "compared": [c.code for c in compared], "buys": buys, "sells": sells, "rejected": rejected,
             "exclusions": [{"code": c.code, "unmet": c.unmet} for c in candidates if c.unmet],
             "position_reviews": reviews, "cash_only_reason": cash_reason if not buys else None,
-            "ai_model": self.ai.model, **POLICY}, decision_at, actor=ACTOR, idempotency_key=f"decision:{decision_id}")
+            "ai_model": getattr(self, "decider_name", self.ai.model), **POLICY}, decision_at, actor=ACTOR,
+            idempotency_key=f"decision:{decision_id}")
         if reviews:
             append_event(db, exp, "position_review", {"decision_id": decision_id, "reviews": reviews}, decision_at,
                          actor=ACTOR)

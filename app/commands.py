@@ -239,6 +239,10 @@ def h_research(db, p, actor):  # noqa: ANN001, ANN201
                     "source_ids": resolve_source_ids(db, it.get("source_ids"))}
         if is_ai(actor):
             items[k].update(_check_ai_evidence(db, items[k], it.get("evidence")))
+    sector = str(p.get("sector") or "").strip()[:60]
+    inst = db.get(Instrument, code)
+    if sector and inst is not None and not inst.sector:
+        inst.sector = sector  # 업종은 비어 있을 때만 채운다(소유자가 정한 값은 덮어쓰지 않음)
     liquidity = p.get("liquidity_ok")
     if is_ai(actor) or liquidity == "auto":
         liquidity = auto_liquidity(db, code)

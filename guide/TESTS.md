@@ -1,6 +1,6 @@
 # 테스트 목록과 결과
 
-실행: `python -m pytest -q` (2026-11-24, Python 3.13 · Linux) → **80 passed**
+실행: `python -m pytest -q` (2026-11-24, Python 3.13 · Linux) → **91 passed**
 
 모든 테스트는 임시 SQLite에 합성 데이터만 넣고, 네트워크는 가짜 응답(httpx.MockTransport)·가짜 AI·가짜 시계로 대체합니다.
 따라서 '실제 KRX/DART/네이버/Gemini 응답과 호환되는지'는 이 테스트로 증명되지 않습니다(guide/PROVIDERS.md의 probe로 확인).
@@ -127,3 +127,15 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | `test_ai_research_submission_checks_quotes_and_labels` | author=claude 파일은 ai:claude로 기록·'AI 판단' 표시, 운영 명령 거부, 원문에 없는 인용 → 항목 실패, 원문 대조된 인용이 없으면 실패, 공식기관 아닌 곳의 A등급 → B, 유동성은 시스템 판정 |
 | `test_auto_liquidity_uses_official_trading_value` | 유동성 = 직전 KRX 공식 거래대금 10억원 이상 |
 | `test_candidates_list_has_no_numbers` | 공개 후보 목록은 순위·코드·이름만(가격·거래대금 숫자 없음), 내용이 같으면 다시 쓰지 않음 |
+
+## 수급·장중 모의투자(KIS)
+
+| 테스트 | 확인하는 것 |
+|---|---|
+| `test_kis_estimate_and_confirmed_parsing` | 가집계=잠정(KIS_ESTIMATE), 확정=KRX 정규장, 오늘 확정치 없으면 미발표(전일 대체 금지), 토큰 1회 |
+| `test_kis_blocks_order_endpoints` | 주문·계좌 API 경로는 요청 전에 거부 |
+| `test_kis_error_and_unconfigured` | 토큰 만료 등 오류 → 인증 실패, 키 없으면 미설정 |
+| `test_collect_flows_stores_provisional_then_confirmed` | 09:30 전 조회 안 함, 같은 값 재저장 안 함, 잠정·확정 분리 저장 |
+| `test_investor_flows_are_encrypted_in_public_state` | 수급 숫자는 공개 상태에 암호문으로만 |
+| `test_rule_decider_buys_with_kis_quote_and_stops_out` | AI 판단기 없이 활성 가설로 규칙 매수, KIS 현재가로 즉시 체결, 장중 손절선 이탈 시 매도, 해시 체인 정상 |
+| `test_kis_observation_outside_session_is_ineligible` | KIS 관측은 거래소 캘린더상 정규장 안에서만 적격 |

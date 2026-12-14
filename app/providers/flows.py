@@ -32,7 +32,8 @@ HOST = ("openapi.koreainvestment.com",)
 TOKEN_PATH = "/oauth2/tokenP"
 CONFIRMED_PATH = "/uapi/domestic-stock/v1/quotations/inquire-investor"
 ESTIMATE_PATH = "/uapi/domestic-stock/v1/quotations/investor-trend-estimate"
-ALLOWED_PATHS = frozenset({TOKEN_PATH, CONFIRMED_PATH, ESTIMATE_PATH})
+QUOTE_PATH = "/uapi/domestic-stock/v1/quotations/inquire-price"
+ALLOWED_PATHS = frozenset({TOKEN_PATH, CONFIRMED_PATH, ESTIMATE_PATH, QUOTE_PATH})
 
 SCOPE_CONFIRMED = "KRX_REGULAR"
 SCOPE_ESTIMATE = "KIS_ESTIMATE"
@@ -184,6 +185,44 @@ class KisFlowProvider(FlowProvider):
         if not recs:
             return ProviderResult(PStatus.INVALID, detail="확정 수량 필드 없음")
         return ProviderResult(PStatus.OK, data=recs)
+
+
+class KisQuoteProvider(KisFlowProvider):
+    """장중 현재가(FHKST01010100 주식현재가 시세, 시장구분 J=KRX). 모의 체결 관측용.
+    응답에 체결 시각 필드가 없어, 응답을 받은 시각을 관측 시각으로 쓴다(Observation.source_time = 수신 시각)."""
+    name = "kis"
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.app_key and self.app_secret)
+
+    def fetch(self, code: str) -> ProviderResult:
+        if not self.enabled:
+            return ProviderResult(PStatus.NOT_CONFIGURED, detail="KIS_APP_KEY/KIS_APP_SECRET 없음",
+                                  meta={"provider": "kis"})
+        res = self._get(QUOTE_PATH, "FHKST01010100", {"FID_COND_MRKT_DIV_CODE": "J", "FID_INPUT_ISCD": code})
+        if not res.ok:
+            res.meta = {**(res.meta or {}), "provider": "kis"}
+            return res
+        out = res.data.get("output") if isinstance(res.data, dict) else None
+        if not isinstance(out, dict):
+            return ProviderResult(PStatus.INVALID, detail="output(현재가)이 없음", meta={"provider": "kis"})
+        price = _int_or_none(out.get("stck_prpr"))
+        data = {"price": price, "open": _int_or_none(out.get("stck_oprc")), "high": _int_or_none(out.get("stck_hgpr")),
+                "low": _int_or_none(out.get("stck_lwpr")), "volume": _int_or_none(out.get("acml_vol")),
+                "temp_stop": str(out.get("temp_stop_yn") or "").upper(), "status_code": out.get("iscd_stat_cls_code"),
+                "raw_sha256": self._hash(res.data)}
+        return ProviderResult(PStatus.OK, data=data, url=BASE + QUOTE_PATH,
+                              raw_text=json.dumps(res.data, ensure_ascii=False), meta={"provider": "kis"})
+
+
+def get_quote_provider():  # noqa: ANN201
+    """장중 체결 관측 공급자: KIS 키가 있으면 KIS, 없으면 네이버(이용조건 확인 전까지 꺼짐)."""
+    s = get_settings()
+    if s.kis_app_key and s.kis_app_secret:
+        return KisQuoteProvider()
+    from app.providers.naver import NaverQuoteProvider
+    return NaverQuoteProvider()
 
 
 def get_flow_provider() -> FlowProvider:

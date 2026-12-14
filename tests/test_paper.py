@@ -119,13 +119,13 @@ def test_missing_providers_is_ops_error_not_decision(world):
     exp = register(db, "실험", CFG, "owner:t")
     clock = clock_at_10am()
 
-    class NoAI(FakeAI):
-        configured = False
-    out = Engine(db, ai=NoAI({}), quote=FakeQuote(clock, [5]), clock=clock).run_cycle(exp)
+    class OffQuote(FakeQuote):  # 장중 시세 공급자 미연결(KIS 키 없음·네이버 꺼짐)
+        enabled = False
+    out = Engine(db, ai=FakeAI(ai_buy()), quote=OffQuote(clock, [5]), clock=clock).run_cycle(exp)
     assert out["result"] == "ops_error"
     assert db.query(PaperEvent).filter_by(type="decision").count() == 0
     assert exp.config_locked_at is None and exp.status == "첫판단대기"
-    Engine(db, ai=NoAI({}), quote=FakeQuote(clock, [5]), clock=clock).run_cycle(exp)
+    Engine(db, ai=FakeAI(ai_buy()), quote=OffQuote(clock, [5]), clock=clock).run_cycle(exp)
     assert db.query(PaperEvent).filter_by(type="ops_error").count() == 1  # 같은 날 같은 사유는 1회
 
 
@@ -271,3 +271,61 @@ def test_settlement_verified_pending_and_average(world):
     assert out["nav"] == expected_nav
     summary = verified_summary(db)
     assert summary["average_return_pct"] is not None and len(summary["excluded"]) == 1
+
+
+# ---------------------------------------------------------------- KIS 현재가 + 규칙 기반 판단(AI 판단기 없음)
+
+class NoAI:
+    configured = False
+    model = "none"
+
+
+class FakeKisQuote:
+    """KIS 현재가 흉내. 응답 시각 = 수신 시각."""
+    enabled = True
+    name = "kis"
+
+    def __init__(self, clock, price=70_000, lag=0.5):
+        self.clock, self.price, self.lag, self.calls = clock, price, lag, 0
+
+    def fetch(self, code):
+        self.calls += 1
+        self.clock.t += timedelta(seconds=self.lag)
+        return ProviderResult(PStatus.OK, data={"price": self.price, "temp_stop": "N", "raw_sha256": "k" * 64},
+                              raw_text="{}", url="https://openapi.test/", meta={"provider": "kis"})
+
+
+def test_rule_decider_buys_with_kis_quote_and_stops_out(world):
+    db = world
+    exp = register(db, "장중 규칙", CFG, "owner:t")
+    db.commit()
+    clock = clock_at_10am()
+    quote = FakeKisQuote(clock)
+    out = Engine(db, ai=NoAI(), quote=quote, clock=clock, poll_interval=5).run_cycle(exp)
+    db.commit()
+    assert out["result"] == "decided", out
+    assert [o["result"] for o in out["orders"]] == ["filled"], out
+    st = replay(db, exp)
+    assert len(st.held) == 1 and st.held[0].invalidation_price == 70_000 * 9200 // 10_000
+    decision = db.query(PaperEvent).filter_by(experiment_id=exp.id, type="decision").first()
+    assert decision.payload["ai_model"] == "rules-hypothesis-v1"
+    assert verify_chain(db, exp.id)[0]
+    # 다음 주기: 현재가가 손절선 이하로 떨어지면 규칙이 매도
+    clock.t += timedelta(minutes=15)
+    quote.price = 64_000
+    out2 = Engine(db, ai=NoAI(), quote=quote, clock=clock, poll_interval=5).run_cycle(exp)
+    db.commit()
+    assert any(o["side"] == "sell" and o["result"] == "filled" for o in out2["orders"]), out2
+    assert not replay(db, exp).held
+
+
+def test_kis_observation_outside_session_is_ineligible(world):
+    from app.services.market_data import record_observation
+    db = world
+    res = ProviderResult(PStatus.OK, data={"price": 70_000, "temp_stop": "N"}, raw_text="{}", url="https://x.test/",
+                         meta={"provider": "kis"})
+    night = datetime(2026, 11, 24, 12, 0)  # UTC 12:00 = KST 21:00
+    obs = record_observation(db, "005930", res, night, night)
+    assert obs.provider == "kis" and not obs.eligible and "정규장" in obs.ineligible_reason
+    ok = record_observation(db, "005930", res, datetime(2026, 11, 24, 1, 0), datetime(2026, 11, 24, 1, 0, 1))
+    assert ok.eligible and ok.source_time == datetime(2026, 11, 24, 1, 0, 1)

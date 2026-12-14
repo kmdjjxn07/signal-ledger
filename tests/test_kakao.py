@@ -74,3 +74,16 @@ def test_failure_raises_kakao_error(kakao_env, tmp_path):
     with pytest.raises(kakao.KakaoError) as e:
         kakao.send(["x"], "https://e.test/", tmp_path, generate_key(), client=client)
     assert "rest-key" not in str(e.value) and "seed-refresh" not in str(e.value)
+
+
+def test_ci_sends_connection_check_once(kakao_env, tmp_path, monkeypatch, calendar_2026):
+    from app import ci
+    sent = []
+    monkeypatch.setattr(kakao, "send", lambda texts, link, sd, key, client=None: sent.append(texts) or
+                        {"sent": 1, "token_rotated": False})
+    monkeypatch.setattr(ci, "NOTIFY_FILE", tmp_path / "_notify.md")
+    from datetime import datetime, timezone
+    now = datetime(2026, 12, 14, 8, 0, tzinfo=timezone.utc)
+    ci.write_notification([], now)
+    ci.write_notification([], now)
+    assert len(sent) == 1 and "연결" in sent[0][0]

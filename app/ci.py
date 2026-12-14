@@ -308,9 +308,11 @@ def write_notification(inbox_results: list[dict], now: datetime) -> int:
     except Exception as e:  # noqa: BLE001 - 알림 실패가 원장 실행을 막지 않게
         print(f"[알림] 만들지 못함: {type(e).__name__}")
         return 0
+    from app.providers import kakao
+    if kakao.configured():
+        _kakao_first_check(now)
     if not lines:
         return 0
-    from app.providers import kakao
     if kakao.configured():
         from app.notify import site_url
         try:
@@ -322,6 +324,32 @@ def write_notification(inbox_results: list[dict], now: datetime) -> int:
             print(f"[알림] 카카오톡 전송 실패: {e}")
     NOTIFY_FILE.write_text(render(lines, now), encoding="utf-8", newline="\n")
     return len(lines)
+
+
+def _kakao_first_check(now: datetime) -> None:
+    """Secret의 리프레시 토큰이 새로 들어오면(처음 연결·다시 연결) 실행기에서 연결 확인 메시지를 한 번 보낸다."""
+    from app.db import session_scope
+    from app.notify import site_url
+    from app.providers import kakao
+    from app.services.settings_store import get_setting, put_setting
+    seed = kakao._seed(get_settings_cached().kakao_refresh_token)
+    with session_scope() as db:
+        if get_setting(db, "kakao_status").get("confirmed_seed") == seed:
+            return
+    try:
+        kakao.send([f"[시그널 원장] {now.astimezone(KST).strftime('%m/%d %H:%M')} GitHub 실행기에서 카카오톡 알림이 연결됐어요. "
+                    "앞으로 경고·체결·판정 같은 새 일이 생길 때만 보내요."],
+                   site_url() or "https://github.com", STATE_DIR, _state_key())
+    except kakao.KakaoError as e:
+        print(f"[알림] 카카오톡 연결 확인 실패: {e}")
+        return
+    with session_scope() as db:
+        put_setting(db, "kakao_status", {"confirmed_seed": seed, "confirmed_at": now.isoformat(timespec="minutes")})
+
+
+def get_settings_cached():  # noqa: ANN201
+    from app.config import get_settings
+    return get_settings()
 
 
 def daily_financials(now: datetime) -> dict:

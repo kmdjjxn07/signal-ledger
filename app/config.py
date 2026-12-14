@@ -64,6 +64,13 @@ class Settings:
     # 한국투자증권 KIS Developers(수급 조회 전용). 주문 API는 코드에서 차단. 돈 없는 빈 계좌의 키를 권장.
     kis_app_key: str = field(default_factory=lambda: _env("KIS_APP_KEY", "").strip())
     kis_app_secret: str = field(default_factory=lambda: _env("KIS_APP_SECRET", "").strip())
+    # 카카오톡 '나에게 보내기' 알림. REST API 키(+선택: 클라이언트 시크릿), 처음 받은 리프레시 토큰.
+    # 갱신된 리프레시 토큰은 SL_STATE_KEY로 암호화해 state/kakao_token.enc에 둔다(카카오가 1개월 남으면 새로 줌).
+    kakao_rest_api_key: str = field(default_factory=lambda: _env("KAKAO_REST_API_KEY", "").strip())
+    kakao_client_secret: str = field(default_factory=lambda: _env("KAKAO_CLIENT_SECRET", "").strip())
+    kakao_refresh_token: str = field(default_factory=lambda: _env("KAKAO_REFRESH_TOKEN", "").strip())
+    kakao_redirect_uri: str = field(default_factory=lambda: _env(
+        "KAKAO_REDIRECT_URI", "https://kmdjjxn07.github.io/signal-ledger/").strip())
     # 공개 상태 파일 중 공급자 자료(종목·KRX 가격·시세)를 암호화하는 열쇠. GitHub Secrets와 내 .env에만 둔다.
     state_key: str = field(default_factory=lambda: _env("SL_STATE_KEY", "").strip())
     # direct: 화면 입력을 내 DB에 바로 반영 / editor: inbox/ 제출 파일로 저장(공개 원장은 GitHub 실행기만 씀)

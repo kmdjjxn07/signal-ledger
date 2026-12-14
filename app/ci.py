@@ -76,7 +76,8 @@ def _secret_values() -> list[str]:
     from app.config import get_settings
     s = get_settings()
     return [v for v in (s.krx_api_key, s.dart_api_key, s.gemini_api_key, s.fred_api_key, s.state_key,
-                         s.kis_app_key, s.kis_app_secret) if v]
+                         s.kis_app_key, s.kis_app_secret, s.kakao_rest_api_key, s.kakao_client_secret,
+                         s.kakao_refresh_token) if v]
 
 
 def _state_key() -> str | None:
@@ -307,8 +308,19 @@ def write_notification(inbox_results: list[dict], now: datetime) -> int:
     except Exception as e:  # noqa: BLE001 - 알림 실패가 원장 실행을 막지 않게
         print(f"[알림] 만들지 못함: {type(e).__name__}")
         return 0
-    if lines:
-        NOTIFY_FILE.write_text(render(lines, now), encoding="utf-8", newline="\n")
+    if not lines:
+        return 0
+    from app.providers import kakao
+    if kakao.configured():
+        from app.notify import site_url
+        try:
+            out = kakao.send(kakao.pack(lines, f"[시그널 원장] {now.astimezone(KST).strftime('%m/%d %H:%M')}"),
+                             site_url() or "https://github.com", STATE_DIR, _state_key())
+            print(f"[알림] 카카오톡 {out['sent']}건 보냄" + (" (리프레시 토큰 갱신·암호화 저장)" if out["token_rotated"] else ""))
+        except kakao.KakaoError as e:
+            lines.append(f"- 📵 카카오톡 알림 전송 실패: {e} — 토큰이 만료됐으면 guide/KAKAO_알림.md의 '다시 연결'을 하세요.")
+            print(f"[알림] 카카오톡 전송 실패: {e}")
+    NOTIFY_FILE.write_text(render(lines, now), encoding="utf-8", newline="\n")
     return len(lines)
 
 

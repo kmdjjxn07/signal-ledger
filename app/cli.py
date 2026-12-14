@@ -8,6 +8,7 @@
     python -m app.cli probe-krx --date 2026-11-20   KRX 응답 구조 확인(키 값은 출력하지 않음)
     python -m app.cli probe-kis --code 005930       KIS 수급(가집계·확정) 응답 확인
     python -m app.cli probe-dart              DART 키·매핑 확인
+    python -m app.cli kakao-setup             카카오톡 '나에게 보내기' 알림 처음 연결(리프레시 토큰 발급)
     python -m app.cli run-job close           예약 작업 수동 실행
     python -m app.cli export out.json         호환 JSON 내보내기
     python -m app.cli backup | verify-backup <파일> | restore <파일>
@@ -40,6 +41,45 @@ def _init_db() -> None:
           else "PostgreSQL")
 
 
+def _kakao_setup() -> int:
+    """브라우저로 카카오 로그인·동의 → 주소창의 code를 붙여넣기 → 토큰 교환 → 시험 메시지 → 리프레시 토큰 안내."""
+    from urllib.parse import parse_qs, urlencode, urlparse
+
+    from app.config import get_settings
+    from app.providers import kakao
+    s = get_settings()
+    if not s.kakao_rest_api_key:
+        print(".env에 KAKAO_REST_API_KEY=(카카오 개발자 앱의 REST API 키)를 먼저 넣으세요.")
+        return 1
+    url = kakao.AUTHORIZE_URL + "?" + urlencode({"client_id": s.kakao_rest_api_key, "redirect_uri": s.kakao_redirect_uri,
+                                                  "response_type": "code", "scope": "talk_message"})
+    print("1) 아래 주소를 브라우저에 붙여넣어 열고, 카카오 로그인 후 '카카오톡 메시지 전송'에 동의하세요.\n")
+    print("   " + url + "\n")
+    print(f"2) 동의하면 {s.kakao_redirect_uri} 로 이동합니다. 그때 주소창의 전체 주소(…?code=…)를 복사해 아래에 붙여넣으세요.")
+    raw = input("주소: ").strip()
+    code = parse_qs(urlparse(raw).query).get("code", [raw if "=" not in raw and "/" not in raw else ""])[0]
+    if not code:
+        print("주소에서 code를 찾지 못했습니다. ?code= 가 들어 있는 주소 전체를 붙여넣으세요.")
+        return 1
+    try:
+        tok = kakao.exchange_code(code)
+    except kakao.KakaoError as e:
+        print(f"토큰 발급 실패: {e}. 인가 코드는 한 번만·몇 분 안에만 쓸 수 있으니 1)부터 다시 하세요. "
+              "KOE 오류면 리다이렉트 URI·동의항목 설정을 확인하세요.")
+        return 1
+    import httpx
+    obj = {"object_type": "text", "text": "[시그널 원장] 카카오톡 알림 연결 시험입니다.",
+           "link": {"web_url": s.kakao_redirect_uri, "mobile_web_url": s.kakao_redirect_uri}}
+    r = httpx.post(kakao.SEND_URL, data={"template_object": json.dumps(obj, ensure_ascii=False)},
+                   headers={"Authorization": f"Bearer {tok['access_token']}"}, timeout=15)
+    print("3) 시험 메시지:", "보냄 — 카카오톡 '나와의 채팅'을 확인하세요." if r.status_code == 200 else f"실패(HTTP {r.status_code})")
+    print("\n4) 아래 리프레시 토큰을 GitHub 저장소 Settings → Secrets and variables → Actions 에")
+    print("   이름 KAKAO_REFRESH_TOKEN 으로 넣으세요. (채팅 등 다른 곳에 붙여넣지 마세요)\n")
+    print("   " + tok.get("refresh_token", "(없음 — 설정을 확인하세요)") + "\n")
+    print("   KAKAO_REST_API_KEY(그리고 클라이언트 시크릿을 켰다면 KAKAO_CLIENT_SECRET)도 같은 곳에 넣으세요.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911, PLR0912
     p = argparse.ArgumentParser(prog="python -m app.cli")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -53,6 +93,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911, PLR0912
     pk = sub.add_parser("probe-krx")
     pk.add_argument("--date", required=True)
     sub.add_parser("probe-dart")
+    sub.add_parser("kakao-setup")
     pks = sub.add_parser("probe-kis")
     pks.add_argument("--code", default="005930")
     rj = sub.add_parser("run-job")
@@ -65,6 +106,9 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911, PLR0912
     rs = sub.add_parser("restore")
     rs.add_argument("path")
     args = p.parse_args(argv)
+
+    if args.cmd == "kakao-setup":
+        return _kakao_setup()
 
     if args.cmd == "init-db":
         _init_db()

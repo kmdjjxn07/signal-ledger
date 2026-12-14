@@ -1,0 +1,314 @@
+{
+  "author": "claude",
+  "commands": [
+    {
+      "kind": "source.add",
+      "payload": {
+        "url": "https://opendart.fss.or.kr/api/fnlttSinglAcnt.json?corp_code=00164779&bsns_year=2026&reprt_code=11014",
+        "title": "2026 3분기보고서 주요계정",
+        "provider": "금융감독원 DART",
+        "grade": "A",
+        "is_company_claim": true,
+        "origin_key": "dart-20261116001715",
+        "checked_at": "2026-12-14T16:57",
+        "ref": "c20261214-000660-dart3q",
+        "published_at": "2026-11-16T00:00"
+      }
+    },
+    {
+      "kind": "source.add",
+      "payload": {
+        "url": "https://news.skhynix.com/en/q3-2026-business-results/",
+        "title": "SK hynix 3Q26 business results (SK hynix Newsroom)",
+        "provider": "SK hynix Newsroom",
+        "grade": "A",
+        "is_company_claim": true,
+        "origin_key": "skhynix-3q26",
+        "checked_at": "2026-12-14T16:57",
+        "ref": "c20261214-000660-ir3q",
+        "published_at": "2026-10-28T08:00"
+      }
+    },
+    {
+      "kind": "source.add",
+      "payload": {
+        "url": "https://news.bizwatch.co.kr/article/industry/2026/10/28/0011/",
+        "title": "SK하이닉스, 영업이익률 80% '기염'…주주에 100조 푼다",
+        "provider": "비즈니스워치",
+        "grade": "C",
+        "is_company_claim": false,
+        "origin_key": "skhynix-3q26",
+        "checked_at": "2026-12-14T16:57",
+        "ref": "c20261214-000660-bizw",
+        "published_at": "2026-10-28T11:05"
+      }
+    },
+    {
+      "kind": "source.add",
+      "payload": {
+        "url": "https://trendforce.com/news/2026/10/28/news-sk-hynix-3q26-opm-hits-record-80-says-dram-hbm-effectively-sold-out-to-2029-14-lta-customers-signed",
+        "title": "SK hynix 3Q26 OPM hits record 80%, says DRAM/HBM effectively sold out to 2029; 14 LTA customers signed",
+        "provider": "TrendForce News",
+        "grade": "C",
+        "is_company_claim": false,
+        "origin_key": "skhynix-3q26",
+        "checked_at": "2026-12-14T16:57",
+        "ref": "c20261214-000660-tfnews",
+        "published_at": "2026-10-28T00:00"
+      }
+    },
+    {
+      "kind": "source.add",
+      "payload": {
+        "url": "https://www.trendforce.com/presscenter/news/20261201-13333.html",
+        "title": "3Q26 global DRAM industry revenue (TrendForce press release)",
+        "provider": "TrendForce",
+        "grade": "B",
+        "is_company_claim": false,
+        "origin_key": "trendforce-dram-3q26",
+        "checked_at": "2026-12-14T16:57",
+        "ref": "c20261214-000660-tfdram",
+        "published_at": "2026-12-01T00:00"
+      }
+    },
+    {
+      "kind": "source.add",
+      "payload": {
+        "url": "https://counterpointresearch.com/insights/global-dram-and-hbm-market-share",
+        "title": "Global DRAM and HBM Market Share: Quarterly (Q3 2026)",
+        "provider": "Counterpoint Research",
+        "grade": "B",
+        "is_company_claim": false,
+        "origin_key": "counterpoint-hbm-share-3q26",
+        "checked_at": "2026-12-14T16:57",
+        "ref": "c20261214-000660-cphbm",
+        "published_at": "2026-12-10T00:00"
+      }
+    },
+    {
+      "kind": "source.add",
+      "payload": {
+        "url": "https://www.koreajoongangdaily.com/business/sk-hynix-has-won-two-thirds-of-nvidias-next-gen-high-bandwidth-memory-orders-industry-sources/12030483",
+        "title": "SK hynix has won two-thirds of Nvidia's next-gen high-bandwidth memory orders: Industry sources",
+        "provider": "Korea JoongAng Daily",
+        "grade": "C",
+        "is_company_claim": false,
+        "origin_key": "joongang-nvidia-hbm4-202601",
+        "checked_at": "2026-12-14T16:57",
+        "ref": "c20261214-000660-jahbm4",
+        "published_at": "2026-01-28T13:37"
+      }
+    },
+    {
+      "kind": "source.add",
+      "payload": {
+        "url": "https://www.benzinga.com/markets/earnings/26/10/62651339/sk-hynix-soars-record-profit-samsung-hbm-2027-counterpoint-exclusive",
+        "title": "EXCLUSIVE: SK Hynix Soars 11% on Record Profit, But This Expert Says Samsung Will Lead HBM in 2027",
+        "provider": "Benzinga",
+        "grade": "C",
+        "is_company_claim": false,
+        "origin_key": "benzinga-counterpoint-hwang-202610",
+        "checked_at": "2026-12-14T16:57",
+        "ref": "c20261214-000660-bzcp",
+        "published_at": "2026-10-28T21:22"
+      }
+    },
+    {
+      "kind": "source.add",
+      "payload": {
+        "url": "https://www.tikr.com/blog/sk-hynix-soars-5-micron-up-6-on-record-korean-chip-exports-and-hbm-pricing",
+        "title": "SK Hynix Soars 5%, Micron Up 6% on Record Korean Chip Exports and HBM Pricing",
+        "provider": "TIKR",
+        "grade": "C",
+        "is_company_claim": false,
+        "origin_key": "tikr-skhynix-202612",
+        "checked_at": "2026-12-14T16:57",
+        "ref": "c20261214-000660-tikr",
+        "published_at": "2026-12-01T00:00"
+      }
+    },
+    {
+      "kind": "source.add",
+      "payload": {
+        "url": "https://pcgamer.com/hardware/memory/to-meet-tremendous-and-humongous-demand-from-ai-customers-sk-hynix-accelerates-2027-fab-plans-by-three-months-with-an-even-fresher-fab-beginning-wafer-production-next-month/",
+        "title": "SK hynix accelerates 2027 fab plans by three months",
+        "provider": "PC Gamer",
+        "grade": "C",
+        "is_company_claim": false,
+        "origin_key": "skhynix-capex-plan-202601",
+        "checked_at": "2026-12-14T16:57",
+        "ref": "c20261214-000660-pcg",
+        "published_at": "2026-01-15T00:00"
+      }
+    },
+    {
+      "kind": "research.submit",
+      "payload": {
+        "code": "000660",
+        "liquidity_ok": "auto",
+        "sector": "반도체",
+        "red_flags": [],
+        "next_checks": [
+          "DART 2026년 3분기 분기보고서 본문에서 매출원가·감가상각비·연구개발비 규모 확인(비용구조)",
+          "2027년 1월 말 4분기 실적 발표에서 2027년 시설투자(CAPEX) 규모와 잉여현금흐름·주주환원 집행 확인",
+          "회사 외 독립 출처로 2027년 HBM4 가격·물량 계약 조건 확인",
+          "TrendForce·Counterpoint의 4분기 HBM 점유율 발표로 삼성 추격 속도 확인",
+          "외국인·기관 수급 자료(KRX 투자자별 매매동향) 확인"
+        ],
+        "items": {
+          "revenue_model": {
+            "conclusion": "사실: SK하이닉스는 D램(HBM 포함)과 낸드 메모리 반도체를 만들어 서버·PC·스마트폰 업체와 클라우드 기업에 파는 회사다. DART 3분기보고서(2026-11-16 접수)상 3분기 매출은 104.6조원으로 1년 전 같은 분기(24.4조원)의 4배를 넘었다. TrendForce 집계로 3분기 D램 매출은 약 553억 달러로 전 분기보다 43.4% 늘었다. 해석: 매출 대부분이 D램, 특히 AI 서버용 HBM(고대역폭메모리: 여러 D램 칩을 수직으로 쌓아 GPU 옆에 붙이는 고속 메모리)과 서버용 DDR5에서 나오며, 메모리 가격 상승이 매출 급증의 주된 원인이다.",
+            "verified": true,
+            "source_ids": "ref:c20261214-000660-dart3q, ref:c20261214-000660-tfdram, ref:c20261214-000660-ir3q",
+            "evidence": [
+              {
+                "source": "ref:c20261214-000660-dart3q",
+                "quote": "[연결재무제표] 매출액 제 79 기3분기: 104,615,483,000,000원"
+              },
+              {
+                "source": "ref:c20261214-000660-tfdram",
+                "quote": "SK hynix ranked second, with third-quarter revenue rising 43.4% QoQ to nearly $55.34 billion"
+              }
+            ]
+          },
+          "competitors": {
+            "conclusion": "사실: TrendForce 기준 2026년 3분기 D램 매출 순위는 삼성전자(1위, 점유율 37.8%), SK하이닉스(2위, 28.7%), 마이크론(3위, 20.6%)이다. Counterpoint 기준 3분기 HBM 매출 점유율은 SK하이닉스 44%, 삼성 35%(전 분기 31%), 마이크론 21%다. 해석: 범용 D램에서는 삼성이 규모로 앞서고, SK하이닉스는 HBM 비중이 높아 같은 매출에서 수익성이 높은 구조다. 마이크론은 성장 속도가 두 한국 업체보다 느렸다.",
+            "verified": true,
+            "source_ids": "ref:c20261214-000660-tfdram, ref:c20261214-000660-cphbm",
+            "evidence": [
+              {
+                "source": "ref:c20261214-000660-tfdram",
+                "quote": "Micron's revenue increased 10.4% QoQ to $39.75 billion, although its market share declined slightly to 20.6%"
+              },
+              {
+                "source": "ref:c20261214-000660-cphbm",
+                "quote": "Samsung took second place with 35%, up from 31% in the previous quarter"
+              }
+            ]
+          },
+          "edge": {
+            "conclusion": "사실: Counterpoint 집계로 SK하이닉스는 3분기 HBM 시장 1위(44%)이고, 업계 보도에 따르면 엔비디아는 HBM4 물량의 약 3분의 2를 SK하이닉스에 배정했다. DART 기준 3분기 영업이익은 83.3조원으로 매출의 약 80%다. 해석: 장점은 AI 가속기용 HBM의 공급 경험·수율과 최대 고객(엔비디아)과의 긴밀한 공동 개발 관계다. 다만 HBM 점유율이 1년 전보다 낮아지고 있어, 이 장점은 '독점'이 아니라 '선두' 수준으로 보는 것이 맞다.",
+            "verified": true,
+            "source_ids": "ref:c20261214-000660-cphbm, ref:c20261214-000660-jahbm4, ref:c20261214-000660-dart3q",
+            "evidence": [
+              {
+                "source": "ref:c20261214-000660-cphbm",
+                "quote": "SK hynix took first place with 44%"
+              },
+              {
+                "source": "ref:c20261214-000660-jahbm4",
+                "quote": "Nvidia has allocated about two-thirds of its HBM4 volume"
+              },
+              {
+                "source": "ref:c20261214-000660-dart3q",
+                "quote": "[연결재무제표] 영업이익 제 79 기3분기: 83,333,818,000,000원"
+              }
+            ]
+          },
+          "cost_structure": {
+            "conclusion": "사실: DART 3분기보고서상 3분기 매출 104.6조원, 영업이익 83.3조원으로 매출원가와 판매관리비(연구개발비 포함) 합계는 약 21.3조원(매출의 약 20%)이다. 회사 발표를 옮긴 기사에 따르면 상각 전 영업이익(EBITDA)은 87.675조원이므로 분기 감가상각비는 약 4.3조원으로 추산된다(계산값). 회사는 2026년 매출의 약 30%를 시설투자에 쓰겠다고 밝혔다. 해석: 메모리는 공장·장비 감가상각과 연구개발 같은 고정비 비중이 큰 산업이라 가격이 오를 때 이익률이 급격히 오른다. 매출원가·연구개발비의 정확한 구성은 아직 확인하지 못해 미확인으로 둔다.",
+            "verified": false,
+            "source_ids": "ref:c20261214-000660-dart3q, ref:c20261214-000660-bizw, ref:c20261214-000660-pcg",
+            "evidence": [
+              {
+                "source": "ref:c20261214-000660-dart3q",
+                "quote": "[연결재무제표] 영업이익 제 79 기3분기: 83,333,818,000,000원"
+              },
+              {
+                "source": "ref:c20261214-000660-bizw",
+                "quote": "현금 창출력을 보여주는 상각 전 영업이익(EBITDA)도 전 분기 대비 36% 불어난 87조6750억원에 달해 84%의 마진율을 나타냈다"
+              }
+            ]
+          },
+          "cost_durability": {
+            "conclusion": "사실: 회사는 2027·2028년 생산능력의 50% 이상이 장기공급계약(LTA)으로 채워졌다고 밝혔다(TrendForce 보도). DART 3분기말 자본총계는 309.1조원, 부채총계는 82.7조원이다. Counterpoint 황민성 디렉터는 공급사의 가격 결정력이 수년간 유지될 가능성이 높고, 2028년 가격이 30% 떨어져도 공급사 이익률은 80%에서 70%대로 낮아지는 정도라고 분석했다. 해석: 2027년까지는 계약 물량과 순현금 덕분에 현금흐름 지속성이 높다. 위험은 2027년 시설투자 대폭 증가(용인 1기 팹)와 2028년 이후 공급 증가에 따른 가격 하락이며, 2027년 시설투자 규모는 2027년 1월 말 4분기 실적에서 공개될 예정이다.",
+            "verified": true,
+            "source_ids": "ref:c20261214-000660-tfnews, ref:c20261214-000660-dart3q, ref:c20261214-000660-bzcp, ref:c20261214-000660-ir3q",
+            "evidence": [
+              {
+                "source": "ref:c20261214-000660-tfnews",
+                "quote": "existing LTAs already cover more than 50% of its planned production capacity for both 2027 and 2028"
+              },
+              {
+                "source": "ref:c20261214-000660-dart3q",
+                "quote": "[연결재무제표] 자본총계 제 79 기3분기말: 309,087,581,000,000원"
+              },
+              {
+                "source": "ref:c20261214-000660-bzcp",
+                "quote": "Pricing power is highly likely to remain in the hands of suppliers for the next several years"
+              }
+            ]
+          },
+          "customers": {
+            "conclusion": "사실: 고객은 기업(B2B)이다. 회사는 글로벌 빅테크(클라우드 기업 포함) 14곳과 통상 5년 단위 장기계약을 맺었다(전 분기 10곳). TrendForce는 3분기 D램 계약가격 상승의 주된 동력이 북미 클라우드 기업(CSP)의 서버용 메모리(RDIMM) 추가 주문이었다고 분석했다. 해석: 고객이 사는 이유는 AI 서버 증설에 필요한 HBM·고용량 서버 D램을 안정적으로 확보하기 위해서이며, 공급 부족 상황에서 물량 확보 자체가 구매 이유가 되고 있다.",
+            "verified": true,
+            "source_ids": "ref:c20261214-000660-bizw, ref:c20261214-000660-tfdram",
+            "evidence": [
+              {
+                "source": "ref:c20261214-000660-bizw",
+                "quote": "14개 핵심 고객사와 통상 5년 단위의 장기 계약을 맺었으며"
+              },
+              {
+                "source": "ref:c20261214-000660-tfdram",
+                "quote": "North American CSPs placed additional RDIMM orders, becoming the quarter's primary driver of contract price increases"
+              }
+            ]
+          },
+          "market_position": {
+            "conclusion": "사실: 3분기 D램 매출 점유율은 28.7%로 2위(TrendForce), HBM 점유율은 44%로 1위(Counterpoint)다. 업계 보도상 엔비디아 HBM4 물량의 약 3분의 2를 확보했다. 해석: 회사 전략은 HBM 등 고부가 제품에 생산능력을 먼저 배정하고 장기계약으로 물량을 묶는 것이며, 이익률 80%로 실효성은 확인된다. 다만 삼성의 HBM 점유율이 31%→35%로 오르는 등 추격이 빨라 HBM 1위 격차는 줄고 있다.",
+            "verified": true,
+            "source_ids": "ref:c20261214-000660-tfdram, ref:c20261214-000660-cphbm, ref:c20261214-000660-jahbm4",
+            "evidence": [
+              {
+                "source": "ref:c20261214-000660-tfdram",
+                "quote": "SK hynix ranked second, with third-quarter revenue rising 43.4% QoQ to nearly $55.34 billion"
+              },
+              {
+                "source": "ref:c20261214-000660-cphbm",
+                "quote": "SK hynix took first place with 44%"
+              }
+            ]
+          },
+          "switching_cost": {
+            "conclusion": "사실: HBM은 GPU 업체의 품질 인증을 통과해야 공급할 수 있고, SK하이닉스도 HBM4 인증 통과 여부가 수개월간 시장의 주된 걱정이었다(Benzinga·Counterpoint). 삼성은 엔비디아·AMD의 최종 품질 테스트를 통과한 뒤에야 HBM4 공급을 시작했다. SK하이닉스는 14개 핵심 고객과 통상 5년 단위 장기계약을 맺었다. 해석: HBM 고객의 전환비용은 '인증 기간+제품 설계 재검증+장기계약'으로 높은 편이다. 경쟁사 대비 순위 추론: HBM 고객 고착도는 SK하이닉스 ≥ 삼성 > 마이크론으로 보이나, 삼성도 인증을 통과해 2027년에는 우위가 좁아질 수 있다. 범용 D램은 규격 제품이라 전환비용이 낮다.",
+            "verified": true,
+            "source_ids": "ref:c20261214-000660-bzcp, ref:c20261214-000660-jahbm4, ref:c20261214-000660-bizw",
+            "evidence": [
+              {
+                "source": "ref:c20261214-000660-bzcp",
+                "quote": "the main worry was whether SK hynix could qualify HBM4, its newest high-bandwidth memory"
+              },
+              {
+                "source": "ref:c20261214-000660-jahbm4",
+                "quote": "passed final quality tests conducted by Nvidia and AMD"
+              },
+              {
+                "source": "ref:c20261214-000660-bizw",
+                "quote": "14개 핵심 고객사와 통상 5년 단위의 장기 계약을 맺었으며"
+              }
+            ]
+          },
+          "news": {
+            "conclusion": "긍정: 2026-10-28 3분기 실적에서 매출 100조원 첫 돌파와 영업이익률 80%를 기록했고, 2026 회계연도 약 100조원 주주환원(현금배당 30조원 이상, 자사주 매입·소각 60조원 이상) 방침을 밝혔다. 11월 한국 반도체 수출이 630억 달러로 사상 최대를 기록했다(TIKR 보도). 부정: Counterpoint 황민성 디렉터는 삼성이 HBM4부터 SK하이닉스를 추월해 2027년 HBM 선두에 설 것으로 전망했다. 회사도 HBM과 범용 D램의 수익성 격차가 크게 줄 것으로 본다. 2028년 이후 공급 증가에 따른 업황 우려가 남아 있다.",
+            "verified": true,
+            "source_ids": "ref:c20261214-000660-bizw, ref:c20261214-000660-tikr, ref:c20261214-000660-bzcp, ref:c20261214-000660-tfnews",
+            "evidence": [
+              {
+                "source": "ref:c20261214-000660-tikr",
+                "quote": "South Korea’s chip exports jumped 264.9% in November to a record $63.0 billion"
+              },
+              {
+                "source": "ref:c20261214-000660-bzcp",
+                "quote": "to overtake SK hynix starting with HBM4"
+              },
+              {
+                "source": "ref:c20261214-000660-tfnews",
+                "quote": "the company expects the profitability gap between HBM and conventional DRAM to narrow significantly"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -75,6 +75,11 @@ def _job_pre_brief(db: Session, day: date, now: datetime) -> dict:
     db.commit()
     out["close_fills"] = fill_pending_close_orders(db, now)
     db.commit()
+    from app.services.briefings import late_close_brief
+    from app.services.evaluation import evaluate_due
+    out["late_close_brief"] = late_close_brief(db, day)  # 어제 마감 브리핑(어제 오후엔 KRX 자료가 없어 보류됐던 것)
+    out["evaluation"] = evaluate_due(db, day - timedelta(days=1))  # 어제가 판정일인 가설도 오늘 아침 판정
+    db.commit()
     out.update(run_pre_brief(db, day) or {})
     return out
 

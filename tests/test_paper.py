@@ -419,3 +419,23 @@ def test_dart_danger_alert_sells_held_position_same_day(world):
     sells = [o for o in out2["orders"] if o["side"] == "sell"]
     assert sells and sells[0]["result"] == "pending_close", out2
     assert not any(o["side"] == "buy" for o in out2["orders"])  # 위험 경고 종목은 신규 매수 차단
+
+
+def test_notify_lists_paper_order_and_fill(world):
+    from app.notify import collect
+    db = world
+    collect(db)  # 시작 위치
+    exp = register(db, "실험", CFG, "owner:t")
+    db.commit()
+    clock = clock_at_10am()
+
+    class OffQuote(FakeQuote):
+        enabled = False
+    Engine(db, ai=NoAI(), quote=OffQuote(clock, [5]), clock=clock).run_cycle(exp)
+    add_price(db, "005930", TODAY, 71_000)
+    from app.jobs import fill_pending_close_orders
+    fill_pending_close_orders(db, datetime(2026, 11, 24, 23, 40))
+    lines = collect(db)
+    assert any("주문: 매수" in x and "종가 체결 예정" in x for x in lines), lines
+    assert any("체결: 매수" in x and "71,000원" in x for x in lines), lines
+    assert any("실험 상태: 운용중" in x for x in lines)

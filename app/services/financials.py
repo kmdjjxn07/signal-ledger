@@ -1,0 +1,114 @@
+"""
+DART 정기보고서 주요계정(매출액·영업이익·당기순이익·자산·부채·자본) 공개 파일: state/financials/<코드>.json
+
+AI 조사(Claude)가 회사 숫자를 기사 대신 공식 공시에서 바로 읽고 인용하도록 만든다.
+- 각 줄(lines)은 app.providers.dart.render_lines로 만든 글자 그대로다. AI가 이 줄을 인용하고 출처 주소로 source_url을
+  쓰면, GitHub 실행기가 DART에서 같은 자료를 다시 받아 같은 방식으로 대조한다(인증키는 공개 주소에 넣지 않음).
+- filed_date(접수일) 이전에는 그 숫자를 알 수 없었다는 점을 함께 적는다(과거 판단에 소급 사용 금지).
+- 연결재무제표가 있으면 연결, 없으면 별도.
+"""
+from __future__ import annotations
+
+import json
+from datetime import date
+from pathlib import Path
+
+from sqlalchemy.orm import Session
+
+from app.models import Instrument
+from app.providers.base import PStatus
+from app.providers.dart import REPORTS, DartProvider, render_lines
+
+REFRESH_DAYS = 7
+MAX_CALLS_PER_CODE = 5
+
+
+def report_candidates(today: date) -> list[tuple[int, str]]:
+    """최근 것부터: 올해 3분기·반기·1분기, 작년 사업보고서·3분기·반기."""
+    y = today.year
+    return [(y, "11014"), (y, "11012"), (y, "11013"), (y - 1, "11011"), (y - 1, "11014"), (y - 1, "11012")]
+
+
+def _pick_rows(rows: list[dict]) -> tuple[str, list[dict]]:
+    cfs = [r for r in rows if r.get("fs_div") == "CFS"]
+    if cfs:
+        return "연결재무제표", cfs
+    return "재무제표(별도)", [r for r in rows if r.get("fs_div") in ("OFS", None, "")] or rows
+
+
+def _report_entry(year: int, reprt: str, rows: list[dict], url: str) -> dict:
+    fs, chosen = _pick_rows(rows)
+    rcept = next((r.get("rcept_no") for r in chosen if r.get("rcept_no")), None)
+    filed = f"{rcept[:4]}-{rcept[4:6]}-{rcept[6:8]}" if rcept and len(rcept) >= 8 else None
+    return {"report": f"{year} {REPORTS[reprt]}", "bsns_year": year, "reprt_code": reprt, "filed_date": filed,
+            "rcept_no": rcept, "fs": fs, "source_url": url,
+            "dart_url": f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={rcept}" if rcept else None,
+            "lines": render_lines(chosen)}
+
+
+def build_financials(db: Session, code: str, today: date, provider: DartProvider | None = None) -> dict:
+    """{"status": ok/no_corp_code/empty/error, ...}. 가장 최근 보고서 + (그게 사업보고서가 아니면) 직전 사업보고서."""
+    from app.services.market_data import log_fetch
+    inst = db.get(Instrument, code)
+    if inst is None or inst.is_etf or not inst.corp_code:
+        return {"status": "no_corp_code"}
+    prov = provider or DartProvider()
+    reports, calls, latest_found, errors = [], 0, False, []
+    for year, reprt in report_candidates(today):
+        if calls >= MAX_CALLS_PER_CODE:
+            break
+        if latest_found and reprt != "11011":
+            continue  # 최신 보고서를 찾은 뒤에는 직전 사업보고서만 더 찾는다
+        res = prov.key_accounts(inst.corp_code, year, reprt)
+        calls += 1
+        log_fetch(db, "dart", f"key_accounts:{code}:{year}:{reprt}", res, record_count=len(res.data or []) if res.ok else 0)
+        if res.status == PStatus.EMPTY:
+            continue
+        if not res.ok:
+            errors.append(f"{year}/{reprt}: {res.status.value}")
+            if res.status in (PStatus.AUTH_FAILED, PStatus.RATE_LIMITED, PStatus.FORBIDDEN):
+                break
+            continue
+        if not res.data:
+            continue
+        reports.append(_report_entry(year, reprt, res.data, res.url))
+        if latest_found or reprt == "11011":
+            break
+        latest_found = True
+    if not reports:
+        return {"status": "error" if errors else "empty", "errors": errors}
+    return {"status": "ok", "code": code, "name": inst.name,
+            "source": "금융감독원 전자공시(DART) OpenAPI — 단일회사 주요계정",
+            "how_to_cite": "근거로 쓸 때: source.add의 url에 해당 보고서의 source_url(등급 A)을 넣고, quote에 lines의 한 줄을 "
+                           "글자 그대로 넣는다. filed_date(접수일) 전에는 시장이 이 숫자를 몰랐다.",
+            "fetched_on": today.isoformat(), "reports": reports, "errors": errors}
+
+
+def _fresh(path: Path, today: date) -> bool:
+    try:
+        old = json.loads(path.read_text(encoding="utf-8"))
+        return (today - date.fromisoformat(old["fetched_on"])).days < REFRESH_DAYS
+    except (OSError, ValueError, KeyError):
+        return False
+
+
+def write_financials(db: Session, codes: list[str], out_dir: Path, today: date, max_codes: int = 6,
+                     provider: DartProvider | None = None) -> dict:
+    """새로 받을 필요가 있는 종목만(파일 없음 또는 7일 경과) 실행당 최대 max_codes개 갱신한다."""
+    prov = provider or DartProvider()
+    if not prov.api_key:
+        return {"result": "skipped", "reason": "DART_API_KEY 없음"}
+    done, skipped = {}, 0
+    for code in codes:
+        path = out_dir / f"{code}.json"
+        if _fresh(path, today):
+            skipped += 1
+            continue
+        if len(done) >= max_codes:
+            break
+        data = build_financials(db, code, today, prov)
+        done[code] = data["status"]
+        if data["status"] == "ok":
+            out_dir.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    return {"updated": done, "fresh": skipped}

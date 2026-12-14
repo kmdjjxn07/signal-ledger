@@ -273,7 +273,26 @@ def run_pre_brief(db: Session, d: date, actor: str = "job:pre_brief") -> dict:
     return {"result": result, "briefing_id": b.id, "facts": len(facts)}
 
 
-def run_close_brief(db: Session, d: date, actor: str = "job:close_brief") -> dict:
+def late_close_brief(db: Session, today: date) -> dict:
+    """KRX 일별 자료는 보통 다음 영업일 아침에 올라온다. 그래서 장 마감 직후 작업에서는 마감 브리핑이 보류되는 일이
+    많다. 개장 전 작업에서 직전 거래일 자료가 들어왔으면 그날 마감 브리핑을 '다음 날 아침 확인' 표시로 발행한다."""
+    from app.services.calendar import CalendarUnknown, previous_trading_day
+    from app.services.market_data import latest_official
+    try:
+        prev = previous_trading_day(db, today)
+    except CalendarUnknown as e:
+        return {"result": "skipped", "reason": f"캘린더 미확인: {e}"}
+    if prev is None:
+        return {"result": "skipped", "reason": "직전 거래일 없음"}
+    if latest_published(db, "close", prev) is not None:
+        return {"result": "skipped", "reason": f"{prev} 마감 브리핑 이미 발행됨"}
+    if any(latest_official(db, c, prev) is None for c in ("IDX:KOSPI", "IDX:KOSDAQ")):
+        return {"result": "skipped", "reason": f"{prev} KRX 지수 자료 아직 없음"}
+    out = run_close_brief(db, prev, actor="job:close_brief_late", late=True)
+    return {**out, "trading_date": prev.isoformat()}
+
+
+def run_close_brief(db: Session, d: date, actor: str = "job:close_brief", late: bool = False) -> dict:
     info = day_info(db, d)
     if not info.is_trading:
         return {"result": "skipped", "reason": info.reason or "거래일 아님"}
@@ -294,6 +313,8 @@ def run_close_brief(db: Session, d: date, actor: str = "job:close_brief") -> dic
     required_ok = all(s.get("status") == "ok" for s in status if s.get("required"))
     content = {**empty_content(), "facts": facts, "data_status": status, "provenance": "job",
                "checked_at": utcnow().isoformat()}
+    if late:
+        content["late_note"] = "KRX 공식 일별 자료가 다음 영업일 아침에 올라와, 다음 날 개장 전 작업에서 확인·발행했습니다."
     if required_ok:
         ai_out, ai_s = _ai_interpret(facts, "close")
         status.append(ai_s)

@@ -97,3 +97,18 @@ def test_macro_revision_requires_sources_and_preserves_history(db):
     old.reason = "수정 시도"
     with pytest.raises(LedgerViolation):
         db.flush()
+
+
+def test_late_close_brief_published_next_morning(calendar_2026):
+    """어제 마감 작업 때 KRX 자료가 없어 보류된 마감 브리핑을, 오늘 아침 자료가 들어오면 '다음 날 아침 발행'으로 낸다."""
+    from app.services.briefings import late_close_brief
+    db = calendar_2026
+    assert run_close_brief(db, PREV)["result"] == "withheld"  # 어제 16:30: 자료 없음
+    assert late_close_brief(db, D)["result"] == "skipped"     # 오늘 아침에도 아직 없음 → 보류 판을 더 쌓지 않음
+    add_price(db, "IDX:KOSPI", PREV, 265032, scale=100)
+    add_price(db, "IDX:KOSDAQ", PREV, 84510, scale=100)
+    out = late_close_brief(db, D)
+    assert out["result"] == "published" and out["trading_date"] == PREV.isoformat()
+    b = latest_published(db, "close", PREV)
+    assert b.content["late_note"] and b.created_by == "job:close_brief_late"
+    assert late_close_brief(db, D)["result"] == "skipped"     # 한 번만

@@ -17,3 +17,4 @@ holdings*.json
 
 # GitHub Actions가 매번 새로 만드는 공개 사이트(커밋하지 않고 Pages로 바로 배포)
 _site/
+_notify.md

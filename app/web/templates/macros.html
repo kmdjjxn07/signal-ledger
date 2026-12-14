@@ -32,6 +32,7 @@
 
 {% macro briefing_body(b, sources) %}
   {% set c = b.content %}
+  {% if c.late_note %}<p><span class="chip">다음 날 아침 발행</span> <small>{{ c.late_note }}</small></p>{% endif %}
   {% if c.summary %}<p class="summary">{{ c.summary }}</p>{% endif %}
   {% if c.regime %}<p><strong>시장 국면:</strong> {{ c.regime }}</p>{% endif %}
 

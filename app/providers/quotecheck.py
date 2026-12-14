@@ -31,10 +31,29 @@ def normalize(text: str) -> str:
     return _WS_RE.sub("", text).lower()
 
 
+def _dart_key_accounts_fetch(url: str) -> tuple[str, str]:
+    """DART 주요계정 API 출처: 공개 주소에는 인증키가 없으므로 실행기 환경의 키를 붙여 다시 받고,
+    app.providers.dart.render_lines와 같은 글자로 바꿔 대조한다(키·원본 응답은 저장·출력하지 않음)."""
+    from urllib.parse import parse_qs, urlparse
+
+    from app.providers.dart import DartProvider, render_lines
+    q = parse_qs(urlparse(url).query)
+    try:
+        corp, year, reprt = q["corp_code"][0], int(q["bsns_year"][0]), q["reprt_code"][0]
+    except (KeyError, IndexError, ValueError):
+        return "unreachable", ""
+    res = DartProvider().key_accounts(corp, year, reprt)
+    if not res.ok:
+        return "unreachable", ""
+    return "ok", "\n".join(render_lines(res.data))
+
+
 def _default_fetch(url: str) -> tuple[str, str]:
     """(상태, 본문). 상태: ok / restricted / unreachable"""
     if not url.startswith(("https://", "http://")):
         return "unreachable", ""
+    if url.startswith("https://opendart.fss.or.kr/api/fnlttSinglAcnt.json?"):
+        return _dart_key_accounts_fetch(url)
     try:
         with httpx.Client(timeout=12, follow_redirects=True, headers={"User-Agent": USER_AGENT}) as c:
             r = c.get(url)

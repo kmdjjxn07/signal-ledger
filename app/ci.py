@@ -294,6 +294,42 @@ def weekly_dart_sync(now: datetime) -> dict:
         return {"result": "failed" if err else "ok", "updated": n, "error": err}
 
 
+NOTIFY_FILE = ROOT / "_notify.md"
+
+
+def write_notification(inbox_results: list[dict], now: datetime) -> int:
+    """새 알림이 있으면 _notify.md를 쓴다(워크플로가 저장소 이슈로 올림). 알림 수를 돌려준다."""
+    from app.db import session_scope
+    from app.notify import collect, render
+    try:
+        with session_scope() as db:
+            lines = collect(db, inbox_results, now)
+    except Exception as e:  # noqa: BLE001 - 알림 실패가 원장 실행을 막지 않게
+        print(f"[알림] 만들지 못함: {type(e).__name__}")
+        return 0
+    if lines:
+        NOTIFY_FILE.write_text(render(lines, now), encoding="utf-8", newline="\n")
+    return len(lines)
+
+
+def daily_financials(now: datetime) -> dict:
+    """감시 목록·AI 후보 상위 15종목의 DART 주요계정을 state/financials/에 둔다(7일마다 갱신, 실행당 최대 6종목)."""
+    from app.db import session_scope
+    from app.services.financials import write_financials
+    codes = [c["code"] for c in build_watchlist()["codes"]]
+    try:
+        cand = json.loads((RESEARCH_DIR / "candidates.json").read_text(encoding="utf-8")).get("candidates", [])
+    except (OSError, ValueError):
+        cand = []
+    for c in cand[:15]:
+        if c.get("code") not in codes:
+            codes.append(c["code"])
+    if not codes:
+        codes = ["005930"]  # 후보가 아직 없을 때 소유자 요청 종목
+    with session_scope() as db:
+        return write_financials(db, codes, RESEARCH_DIR / "financials", now.date())
+
+
 def tick(now: datetime) -> list[str]:
     from app.db import session_scope
     from app.jobs import due_slots, run_job
@@ -323,9 +359,11 @@ def cmd_run(args: argparse.Namespace) -> int:
     now = datetime.fromisoformat(args.now).astimezone(KST) if args.now else datetime.now(KST)
     db_path = _ci_db_path()
     report: dict = {"now_kst": now.isoformat(timespec="minutes"), **prepare_db(db_path)}
-    report["inbox"] = [{"file": r["file"], "ok": r["ok"]} for r in process_inbox()]
+    inbox_results = process_inbox()
+    report["inbox"] = [{"file": r["file"], "ok": r["ok"]} for r in inbox_results]
     if not args.skip_jobs:
-        for name, fn in (("watch_prices", ensure_watch_prices), ("dart_corp_codes", weekly_dart_sync)):
+        for name, fn in (("watch_prices", ensure_watch_prices), ("dart_corp_codes", weekly_dart_sync),
+                         ("financials", daily_financials)):
             try:
                 report[name] = fn(now)
             except Exception as e:  # noqa: BLE001 - 보조 작업 실패는 기록만 하고 계속
@@ -333,6 +371,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         report["jobs"] = tick(now)
     report["candidates_changed"] = write_candidates()
     report["watchlist_changed"] = write_watchlist()
+    report["notify"] = write_notification(inbox_results, now)
     from app.state import write_state
     report["state"] = write_state(db_path, STATE_DIR, _secret_values(), _state_key())
     from app.site import build_site

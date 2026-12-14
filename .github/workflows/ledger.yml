@@ -28,6 +28,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  issues: write
 
 jobs:
   run:
@@ -76,6 +77,23 @@ jobs:
             done
             echo "커밋을 올리지 못했습니다(다음 실행에서 다시 시도)."
             exit 1
+          fi
+
+      - name: 알림(저장소 이슈)
+        if: hashFiles('_notify.md') != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="시그널 원장 알림 $(TZ=Asia/Seoul date '+%Y-%m-%d')"
+          num=$(gh issue list --state open --limit 30 --json number,title --jq ".[] | select(.title==\"$title\") | .number" | head -n1)
+          if [ -z "$num" ]; then
+            gh issue list --state open --limit 30 --json number,title \
+              --jq '.[] | select(.title | startswith("시그널 원장 알림 ")) | .number' \
+              | xargs -r -n1 gh issue close --reason completed
+            gh issue create --title "$title" --body-file _notify.md
+          else
+            gh issue comment "$num" --body-file _notify.md
           fi
 
       - uses: actions/configure-pages@v5

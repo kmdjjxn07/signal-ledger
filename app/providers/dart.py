@@ -91,3 +91,63 @@ class DartProvider:
                 "url": f"https://dart.fss.or.kr/dsaf001/main.do?rcpNo={it.get('rcept_no')}",
             })
         return ProviderResult(PStatus.OK, data=items, url=res.url, raw_text=res.raw_text)
+
+
+# ---------------------------------------------------------------- 정기보고서 주요계정(재무 숫자)
+
+REPORTS = {"11013": "1분기보고서", "11012": "반기보고서", "11014": "3분기보고서", "11011": "사업보고서"}
+KEY_ACCOUNTS_PATH = "/api/fnlttSinglAcnt.json"
+
+
+def key_accounts_url(corp_code: str, year: int, reprt_code: str) -> str:
+    """공개 출처 주소(인증키 없음). 인용 대조 때 GitHub 실행기가 키를 붙여 직접 다시 받는다."""
+    return f"{BASE}/fnlttSinglAcnt.json?corp_code={corp_code}&bsns_year={year}&reprt_code={reprt_code}"
+
+
+def _amount(v) -> int | None:  # noqa: ANN001
+    s = str(v if v is not None else "").replace(",", "").strip()
+    if s in ("", "-"):
+        return None
+    try:
+        return int(s)
+    except ValueError:
+        return None
+
+
+def render_lines(rows: list[dict]) -> list[str]:
+    """주요계정 응답 → 사람이 읽고 그대로 인용할 수 있는 줄. 인용 대조도 이 함수로 만든 글자와 비교한다."""
+    out = []
+    for r in rows:
+        fs, acc = (r.get("fs_nm") or r.get("fs_div") or "").strip(), (r.get("account_nm") or "").strip()
+        for name_key, amt_key, suffix in (("thstrm_nm", "thstrm_amount", ""), ("thstrm_nm", "thstrm_add_amount", " 누적"),
+                                          ("frmtrm_nm", "frmtrm_amount", ""), ("frmtrm_nm", "frmtrm_add_amount", " 누적")):
+            amt = _amount(r.get(amt_key))
+            name = (r.get(name_key) or "").strip()
+            if amt is None or not name or not acc:
+                continue
+            out.append(f"[{fs}] {acc} {name}{suffix}: {amt:,}원")
+    return out
+
+
+def _key_accounts(self, corp_code: str, year: int, reprt_code: str) -> ProviderResult:
+    if not self.api_key:
+        return ProviderResult(PStatus.NOT_CONFIGURED, detail="DART_API_KEY 미설정")
+    if reprt_code not in REPORTS or len(corp_code) != 8 or not corp_code.isdigit():
+        return ProviderResult(PStatus.INVALID, detail="보고서 코드 또는 고유번호 형식 오류")
+    res = self.http.get(f"{BASE}/fnlttSinglAcnt.json", allowed_hosts=HOST, params={
+        "crtfc_key": self.api_key, "corp_code": corp_code, "bsns_year": str(year), "reprt_code": reprt_code})
+    if not res.ok:
+        return res
+    try:
+        payload = json.loads(res.raw_text or "")
+    except ValueError:
+        return ProviderResult(PStatus.INVALID, detail="JSON이 아닌 응답")
+    code = str(payload.get("status", ""))
+    status = _STATUS_MAP.get(code, PStatus.INVALID)
+    if status != PStatus.OK:
+        return ProviderResult(status, detail=f"DART status {code}: {payload.get('message', '')}")
+    rows = [r for r in payload.get("list", []) if r.get("corp_code") in (None, corp_code)]
+    return ProviderResult(PStatus.OK, data=rows, url=key_accounts_url(corp_code, year, reprt_code))
+
+
+DartProvider.key_accounts = _key_accounts

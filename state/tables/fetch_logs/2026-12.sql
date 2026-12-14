@@ -139,4 +139,12 @@ INSERT INTO "fetch_logs" VALUES(172,'dart','key_accounts:267260:2026:11014','202
 INSERT INTO "fetch_logs" VALUES(173,'dart','key_accounts:267260:2025:11011','2026-12-14 07:59:15.214015','ok',NULL,'',NULL,30);
 INSERT INTO "fetch_logs" VALUES(174,'dart','key_accounts:036930:2026:11014','2026-12-14 07:59:15.881209','ok',NULL,'',NULL,30);
 INSERT INTO "fetch_logs" VALUES(175,'dart','key_accounts:036930:2025:11011','2026-12-14 07:59:16.579092','ok',NULL,'',NULL,30);
+INSERT INTO "fetch_logs" VALUES(176,'dart','key_accounts:125490:2026:11014','2026-12-14 08:00:52.134122','ok',NULL,'',NULL,30);
+INSERT INTO "fetch_logs" VALUES(177,'dart','key_accounts:125490:2025:11011','2026-12-14 08:00:53.869520','ok',NULL,'',NULL,30);
+INSERT INTO "fetch_logs" VALUES(178,'dart','key_accounts:018260:2026:11014','2026-12-14 08:00:55.741106','ok',NULL,'',NULL,30);
+INSERT INTO "fetch_logs" VALUES(179,'dart','key_accounts:018260:2025:11011','2026-12-14 08:00:57.413854','ok',NULL,'',NULL,30);
+INSERT INTO "fetch_logs" VALUES(180,'dart','key_accounts:005380:2026:11014','2026-12-14 08:00:59.346621','ok',NULL,'',NULL,30);
+INSERT INTO "fetch_logs" VALUES(181,'dart','key_accounts:005380:2025:11011','2026-12-14 08:01:01.090554','ok',NULL,'',NULL,30);
+INSERT INTO "fetch_logs" VALUES(182,'dart','key_accounts:006400:2026:11014','2026-12-14 08:01:03.037212','ok',NULL,'',NULL,30);
+INSERT INTO "fetch_logs" VALUES(183,'dart','key_accounts:006400:2025:11011','2026-12-14 08:01:04.796692','ok',NULL,'',NULL,30);
 COMMIT;

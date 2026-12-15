@@ -71,4 +71,5 @@ INSERT INTO "job_runs" VALUES(94,'paper_engine','2026-12-15T14:30','succeeded',1
 INSERT INTO "job_runs" VALUES(95,'intraday_audit','2026-12-15T15:00','succeeded',1,'2026-12-15 06:01:01.093229','2026-12-15 06:01:01.094993','{"experiments": {}, "elapsed_sec": 0.0, "timeout_exceeded": false}',NULL);
 INSERT INTO "job_runs" VALUES(96,'dart_watch','2026-12-15T15:00','succeeded',1,'2026-12-15 06:01:01.098913','2026-12-15 06:01:01.101835','{"checked": 0, "new_alerts": [], "no_corp_code": [], "errors": {}, "elapsed_sec": 0.0, "timeout_exceeded": false}',NULL);
 INSERT INTO "job_runs" VALUES(97,'paper_engine','2026-12-15T15:00','succeeded',1,'2026-12-15 06:01:01.105532','2026-12-15 06:01:01.118846','{"flows": {"result": "skipped", "reason": "KIS \ud0a4 \uc5c6\uc74c"}, "elapsed_sec": 0.0, "timeout_exceeded": false}',NULL);
+INSERT INTO "job_runs" VALUES(98,'dart_watch','2026-12-15T15:30','succeeded',1,'2026-12-15 06:30:48.761086','2026-12-15 06:30:48.765765','{"checked": 0, "new_alerts": [], "no_corp_code": [], "errors": {}, "elapsed_sec": 0.0, "timeout_exceeded": false}',NULL);
 COMMIT;

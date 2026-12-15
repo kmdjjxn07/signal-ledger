@@ -37,6 +37,8 @@
 - 테스트: `.venv/bin/python -m pytest -q` 전부 통과해야 푸시한다. 새 동작에는 테스트를 붙인다.
   DB 구조를 바꾸면 Alembic 마이그레이션을 추가하고 `alembic upgrade head` + `alembic check`로 확인한다.
 - 커밋은 작게, 한국어 메시지. main에 직접 푸시하되 거부되면 `git fetch` → `git rebase origin/main` → 다시 푸시.
+  얕은 복제(`--depth`)에서 rebase하면 공통 조상을 못 찾아 전체 충돌이 난다. 먼저 `git fetch --unshallow origin`.
+  실행기가 30분마다 `state/`를 커밋하므로 push 직전에 다시 fetch·rebase한다.
 - 워크플로(`.github/workflows/ledger.yml`)를 바꾸면 YAML 문법을 확인한다.
 - 운영 점검 자료: GitHub Actions 실행 목록(공개 API), `state/tables/job_runs`, `state/tables/fetch_logs`,
   `inbox/processed/*.result.json`, `state/ledger.sql`의 briefings·alerts·settings.

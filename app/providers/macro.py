@@ -26,6 +26,8 @@ FRED_SERIES = {
     "SP500": "S&P 500 지수(FRED SP500, 종가)",
     "NASDAQCOM": "나스닥 종합지수(FRED NASDAQCOM, 종가)",
     "DCOILWTICO": "WTI 원유 현물가격(달러/배럴, FRED DCOILWTICO)",
+    # 참고용: 서울 외환시장 종가가 아니다(뉴욕 정오 매입 기준, 하루 이상 늦음). 서울 종가 항목은 따로 '미연결'로 남긴다.
+    "DEXKOUS": "원/달러 환율 참고값(뉴욕 정오 매입률, FRED DEXKOUS — 서울 종가 아님)",
 }
 
 

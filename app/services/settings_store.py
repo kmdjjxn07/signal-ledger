@@ -47,6 +47,7 @@ DEFAULTS: dict[str, dict] = {
         # 규칙 기반 판단(rules-hypothesis-v1, AI 판단기가 없을 때): 손절선 = 직전 공식 종가 -8%, 기대 시나리오 +16%
         "stop_loss_bp": 800,
         "reward_bp": 1600,
+        "take_profit_bp": 0,  # 익절 규칙(평균 매수가 대비 이만큼 오르면 매도). 0 = 꺼짐 — 켤지는 소유자 결정
         "max_loss_bp_of_nav": 100,
         "exploration_min_bp": 1000,
         "exploration_max_bp": 1500,

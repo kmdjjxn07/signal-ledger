@@ -439,3 +439,31 @@ def test_notify_lists_paper_order_and_fill(world):
     assert any("주문: 매수" in x and "종가 체결 예정" in x for x in lines), lines
     assert any("체결: 매수" in x and "71,000원" in x for x in lines), lines
     assert any("실험 상태: 운용중" in x for x in lines)
+
+
+def test_take_profit_rule_off_by_default_and_sells_when_enabled(world):
+    from app.paper.execution import fill_close_orders
+    from app.services.settings_store import put_setting
+    db = world
+    exp = register(db, "실험", {**CFG, "duration_trading_days": 10}, "owner:t")
+    db.commit()
+    clock = clock_at_10am()
+
+    class OffQuote(FakeQuote):
+        enabled = False
+    Engine(db, ai=NoAI(), quote=OffQuote(clock, [5]), clock=clock).run_cycle(exp)
+    add_price(db, "005930", TODAY, 70_000)
+    fill_close_orders(db, exp, datetime(2026, 11, 24, 23, 40), get_setting(db, "paper_defaults"), actor="engine")
+    add_price(db, "005930", date(2026, 11, 25), 74_000)  # +5.7%
+    clock.t = datetime(2026, 11, 26, 1, 0)  # 11/26 10:00 KST
+    out = Engine(db, ai=NoAI(), quote=OffQuote(clock, [5]), clock=clock).run_cycle(exp)
+    assert not any(o["side"] == "sell" for o in out.get("orders", []))  # 기본: 익절 꺼짐
+    put_setting(db, "paper_defaults", {**get_setting(db, "paper_defaults"), "take_profit_bp": 500})
+    db.commit()
+    clock.t = datetime(2026, 11, 27, 1, 0)
+    fill_close_orders(db, exp, clock.t, get_setting(db, "paper_defaults"), actor="engine")
+    add_price(db, "005930", date(2026, 11, 26), 80_000)
+    out2 = Engine(db, ai=NoAI(), quote=OffQuote(clock, [5]), clock=clock).run_cycle(exp)
+    assert any(o["side"] == "sell" for o in out2.get("orders", [])), out2
+    dec = [e for e in db.query(PaperEvent).filter_by(experiment_id=exp.id, type="decision")][-1]
+    assert any(r.get("thesis_status") == "목표 도달" for r in dec.payload.get("position_reviews", []))

@@ -105,14 +105,28 @@ def fill_pending_close_orders(db: Session, now: datetime) -> dict:
 
 
 def _job_dart_watch(db: Session, day: date, now: datetime) -> dict:
-    """감시 종목(가설·후보·모의 보유)의 DART 공시를 확인해 위험·주의 공시를 경고로 남긴다."""
+    """감시 종목(가설·후보·모의 보유 + AI 조사 후보 상위 15)의 DART 공시를 확인해 위험·주의 공시를 경고로 남긴다.
+    AI 후보까지 보는 이유: 가설이 생기기 전 5일 안의 경고도 신규 매수 차단에 쓰이므로 미리 쌓아 둔다."""
     from app.paper.ledger import replay
     from app.services.alerts import dart_watch
     from app.services.briefings import watch_codes
     codes = set(watch_codes(db))
     for exp in db.scalars(select(Experiment).where(Experiment.status.in_(["첫판단대기", "운용중"]))):
         codes |= {p.code for p in replay(db, exp).held}
+    codes |= set(ai_candidate_codes(15))
     return dart_watch(db, sorted(codes), day)
+
+
+def ai_candidate_codes(limit: int) -> list[str]:
+    """state/candidates.json(공개 상태의 AI 조사 후보) 상위 종목 코드. 없으면 빈 목록."""
+    import json
+
+    from app.config import ROOT
+    try:
+        data = json.loads((ROOT / "state" / "candidates.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return [c["code"] for c in data.get("candidates", [])[:limit] if c.get("code")]
 
 
 def catch_up_previous_official(db: Session, day: date, lookback: int = 5) -> dict:

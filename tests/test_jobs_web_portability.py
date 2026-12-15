@@ -224,3 +224,16 @@ def test_login_survives_extra_requests_between_form_and_submit(client):
     r = client.post("/login", data={"username": "owner", "password": "correct-horse-battery", "csrf_token": token},
                     follow_redirects=False)
     assert r.status_code == 303
+
+
+def test_ai_candidate_codes_reads_public_candidates(tmp_path, monkeypatch):
+    import json
+
+    from app import jobs
+    monkeypatch.setattr("app.config.ROOT", tmp_path)
+    (tmp_path / "state").mkdir()
+    (tmp_path / "state" / "candidates.json").write_text(json.dumps(
+        {"candidates": [{"code": "000660"}, {"code": "005930"}, {"code": "009150"}]}), encoding="utf-8")
+    assert jobs.ai_candidate_codes(2) == ["000660", "005930"]
+    (tmp_path / "state" / "candidates.json").unlink()
+    assert jobs.ai_candidate_codes(2) == []

@@ -92,6 +92,7 @@ def rule_decide(db: Session, compared: list, st, prices: dict, cfg: dict, quote,
     for p in st.held:
         h = db.scalar(select(Hypothesis).where(Hypothesis.uid == p.thesis_id)) if p.thesis_id else None
         status, sell, progress = "유지", False, "가설 활성"
+        price = None
         if h is None or h.status not in ("활성", "중기추적"):
             status, sell, progress = "무효화", True, f"가설 상태: {h.status if h else '없음'}"
         elif daily:
@@ -103,6 +104,12 @@ def rule_decide(db: Session, compared: list, st, prices: dict, cfg: dict, quote,
             price = (q.data or {}).get("price") if (q is not None and q.ok and isinstance(q.data, dict)) else None
             if price and p.invalidation_price and price <= p.invalidation_price:
                 status, sell, progress = "무효화", True, f"장중 현재가 {price:,}원 ≤ 손절선 {p.invalidation_price:,}원"
+        tp_bp = int(cfg.get("take_profit_bp", 0) or 0)  # 0이면 익절 규칙 꺼짐(기본). 켜는 것은 소유자 결정.
+        if not sell and tp_bp > 0 and price and p.quantity:
+            avg = p.cost_basis / p.quantity
+            if price >= avg * (1 + tp_bp / 10_000):
+                status, sell, progress = "목표 도달", True, (f"{'직전 공식 종가' if daily else '장중 현재가'} {price:,}원 ≥ "
+                                                          f"평균 매수가 {avg:,.0f}원 × (1+{tp_bp / 100:g}%)")
         reviews.append({"code": p.code, "thesis_status": status, "catalyst_progress": progress,
                         "remaining_risks": h.counter_scenario if h else "", "sell": sell})
     return {"compared": compared_out, "position_reviews": reviews,
@@ -367,7 +374,7 @@ class Engine:
         for r in data.get("position_reviews") or []:
             if r.get("code") in held_codes:
                 reviews.append({k: r.get(k) for k in ("code", "thesis_status", "catalyst_progress", "remaining_risks")})
-                if r.get("sell") and r.get("thesis_status") == "무효화":
+                if r.get("sell") and r.get("thesis_status") in ("무효화", "목표 도달"):
                     sells.append({"code": r["code"], "quantity": held_codes[r["code"]].quantity,
                                   "thesis_id": held_codes[r["code"]].thesis_id})
         open_sell = {o["code"] for o in st.open_orders.values() if o.get("side") == "sell"}

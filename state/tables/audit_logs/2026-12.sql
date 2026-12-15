@@ -40,4 +40,5 @@ INSERT INTO "audit_logs" VALUES(45,'2026-12-14 07:59:06.285138','ai:claude','sou
 INSERT INTO "audit_logs" VALUES(46,'2026-12-14 07:59:10.611721','ai:claude','research.submit','000660','{"status": "\uad00\ucc30 \ubcf4\ub958", "version_id": 2}');
 INSERT INTO "audit_logs" VALUES(47,'2026-12-14 23:33:10.765752','job:close_brief_late','briefing.published','close:2026-12-14:v3','null');
 INSERT INTO "audit_logs" VALUES(48,'2026-12-14 23:33:12.589067','job:pre_brief','briefing.published','pre:2026-12-15:v1','null');
+INSERT INTO "audit_logs" VALUES(49,'2026-12-15 07:00:58.973586','job:close_brief','briefing.withheld','close:2026-12-15:v2','null');
 COMMIT;

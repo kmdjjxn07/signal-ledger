@@ -170,4 +170,8 @@ INSERT INTO "fetch_logs" VALUES(203,'dart','key_accounts:356680:2026:11014','202
 INSERT INTO "fetch_logs" VALUES(204,'dart','key_accounts:356680:2025:11011','2026-12-15 00:30:52.590752','ok',NULL,'',NULL,15);
 INSERT INTO "fetch_logs" VALUES(205,'dart','key_accounts:064400:2026:11014','2026-12-15 00:30:54.246771','ok',NULL,'',NULL,30);
 INSERT INTO "fetch_logs" VALUES(206,'dart','key_accounts:064400:2025:11011','2026-12-15 00:30:55.865674','ok',NULL,'',NULL,30);
+INSERT INTO "fetch_logs" VALUES(207,'krx','stock_daily:KOSPI','2026-12-15 07:00:57.952889','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
+INSERT INTO "fetch_logs" VALUES(208,'krx','index_daily:KOSPI','2026-12-15 07:00:58.372511','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
+INSERT INTO "fetch_logs" VALUES(209,'krx','stock_daily:KOSDAQ','2026-12-15 07:00:58.594327','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
+INSERT INTO "fetch_logs" VALUES(210,'krx','index_daily:KOSDAQ','2026-12-15 07:00:58.966220','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
 COMMIT;

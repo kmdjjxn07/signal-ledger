@@ -1,0 +1,221 @@
+{
+ "author": "claude",
+ "commands": [
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://opendart.fss.or.kr/api/fnlttSinglAcnt.json?corp_code=01596425&bsns_year=2026&reprt_code=11014",
+    "title": "2026 3분기보고서 주요계정",
+    "provider": "금융감독원 DART",
+    "grade": "A",
+    "is_company_claim": true,
+    "origin_key": "dart-20261116001068",
+    "checked_at": "2026-12-15T16:57",
+    "published_at": "2026-11-16T00:00",
+    "ref": "c20261215-402340-dart3q"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.mt.co.kr/index.php/en/tech/2026/11/16/2026111616595065120",
+    "title": "SK Square posts 7.9 trillion won Q3 operating profit on strong SK hynix earnings",
+    "provider": "머니투데이(영문)",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "sksq-3q26",
+    "checked_at": "2026-12-15T16:57",
+    "published_at": "2026-11-16T17:14",
+    "ref": "c20261215-402340-mt3q"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://news.bizwatch.co.kr/article/industry/2026/11/03/0045",
+    "title": "[인사이드 스토리]하이닉스발 6.2조 잭팟…SK스퀘어 통 큰 노림수",
+    "provider": "비즈니스워치",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "bizwatch-sksq-202611",
+    "checked_at": "2026-12-15T16:57",
+    "published_at": "2026-11-04T06:50",
+    "ref": "c20261215-402340-bizw"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.newstomato.com/readnews.aspx?no=1304226",
+    "title": "[IB토마토]SK스퀘어, 하이닉스 ADR에 웃지만…지분율 20% 사수 과제",
+    "provider": "뉴스토마토(IB토마토)",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "ibtomato-sksq-adr-202606",
+    "checked_at": "2026-12-15T16:57",
+    "published_at": "2026-06-19T06:00",
+    "ref": "c20261215-402340-ibtadr"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://v.daum.net/v/20260518000249074",
+    "title": "SK스퀘어 “닉스 덕분에 황제주? 천만의 말씀!”",
+    "provider": "한국금융신문",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "fntimes-sksq-202605",
+    "checked_at": "2026-12-15T16:57",
+    "published_at": "2026-05-18T00:02",
+    "ref": "c20261215-402340-fnt"
+   }
+  },
+  {
+   "kind": "research.submit",
+   "payload": {
+    "code": "402340",
+    "liquidity_ok": "auto",
+    "sector": "지주회사(반도체)",
+    "red_flags": [],
+    "next_checks": [
+     "DART 3분기보고서 별도재무제표·현금흐름표에서 SK하이닉스 배당 수령액과 본체 영업·투자 현금흐름 확인(비용·현금흐름 지속성)",
+     "SK하이닉스 ADR 발행 방식(신주/구주) 확정 공시와 SK스퀘어 지분율 변화 확인",
+     "SK㈜ 등 다른 지주·투자회사와 NAV 할인율·주주환원율을 비교한 독립 출처 확보(경쟁기업)",
+     "티맵모빌리티·11번가 등 자회사 고객 구성·점유율과 매각/IPO 진행 상황 확인(고객·전환비용)",
+     "2027년 2월 4분기 실적 발표에서 자사주 소각·배당 집행 내역 확인"
+    ],
+    "items": {
+     "revenue_model": {
+      "conclusion": "사실: SK스퀘어는 SK하이닉스의 최대주주인 투자형 중간지주회사다. DART 3분기보고서(2026-11-16 공시)상 3분기 연결 매출은 약 3,048억원인데 영업이익은 약 7조9,406억원으로, 영업이익 대부분이 SK하이닉스 등 관계회사 이익을 지분율만큼 반영하는 '지분법이익'(3분기 7.9575조원)에서 나온다. 해석: 실제 제품 판매 매출(티맵·11번가 등 자회사)은 작고, 회사 이익과 가치는 사실상 SK하이닉스 실적과 배당에 연동된다. 용어: 지분법이익=지분 20~50% 보유 회사 순이익 중 내 몫을 장부상 이익으로 잡는 것(현금 유입은 배당으로만 발생).",
+      "verified": true,
+      "source_ids": "ref:c20261215-402340-dart3q, ref:c20261215-402340-mt3q, ref:c20261215-402340-bizw",
+      "evidence": [
+       {
+        "source": "ref:c20261215-402340-dart3q",
+        "quote": "[연결재무제표] 매출액 제 6 기3분기: 304,826,000,000원"
+       },
+       {
+        "source": "ref:c20261215-402340-dart3q",
+        "quote": "[연결재무제표] 영업이익 제 6 기3분기: 7,940,641,000,000원"
+       },
+       {
+        "source": "ref:c20261215-402340-mt3q",
+        "quote": "SK Square's equity method earnings for Q3 were 7.9575 trillion won"
+       },
+       {
+        "source": "ref:c20261215-402340-bizw",
+        "quote": "현재 지분 약 20.1%를 쥔 하이닉스의 최대주주입니다."
+       }
+      ]
+     },
+     "competitors": {
+      "conclusion": "비교 대상은 다른 상장 지주·투자회사(예: SK㈜ 등)가 되겠지만, 이번 조사에서 경쟁·비교 기업 2곳과의 차이(NAV 할인율, 주주환원율 비교)를 명시한 독립 출처를 확보하지 못했다. 미확인으로 둔다.",
+      "verified": false,
+      "source_ids": "",
+      "evidence": []
+     },
+     "edge": {
+      "conclusion": "사실: SK스퀘어는 SK하이닉스 지분 약 20%를 보유한 최대주주이며, 공정거래법상 지주회사는 상장 자회사 지분을 20% 이상 보유해야 한다. 해석: 이 지분이 회사의 핵심 자산이자 장점(세계 메모리 선두 기업의 이익·배당에 대한 직접 노출)이다. 다만 SK하이닉스가 신주 발행 방식 ADR을 추진하면 지분율이 20% 안팎으로 낮아질 수 있다는 점은 같은 출처가 지적한 부담이다.",
+      "verified": true,
+      "source_ids": "ref:c20261215-402340-ibtadr, ref:c20261215-402340-bizw",
+      "evidence": [
+       {
+        "source": "ref:c20261215-402340-ibtadr",
+        "quote": "SK스퀘어는 SK하이닉스 지분 20.5%를 보유하고 있다."
+       },
+       {
+        "source": "ref:c20261215-402340-ibtadr",
+        "quote": "현행 공정거래법은 지주회사가 상장 자회사 지분을 20% 이상 보유하도록 규정하고 있다."
+       },
+       {
+        "source": "ref:c20261215-402340-bizw",
+        "quote": "현재 지분 약 20.1%를 쥔 하이닉스의 최대주주입니다."
+       }
+      ]
+     },
+     "cost_structure": {
+      "conclusion": "사실: DART 3분기보고서상 3분기 연결 영업비용은 약 3,217억원으로 같은 기간 매출(약 3,048억원)보다 크다. 즉 지분법이익을 빼면 연결 자회사 사업(플랫폼 등)은 영업 적자 구조다. 언론도 11번가·티맵모빌리티 등 자회사가 본체 현금흐름에 부담이었다고 보도했다. 해석: 비용구조 자체보다 비반도체 자회사의 적자 축소·매각 여부가 비용 측면의 핵심 변수다.",
+      "verified": true,
+      "source_ids": "ref:c20261215-402340-dart3q, ref:c20261215-402340-fnt",
+      "evidence": [
+       {
+        "source": "ref:c20261215-402340-dart3q",
+        "quote": "[연결재무제표] 영업비용 제 6 기3분기: 321,695,000,000원"
+       },
+       {
+        "source": "ref:c20261215-402340-dart3q",
+        "quote": "[연결재무제표] 매출액 제 6 기3분기: 304,826,000,000원"
+       },
+       {
+        "source": "ref:c20261215-402340-fnt",
+        "quote": "그간 11번가, 티맵모빌리티, 원스토어 등 자회사들은 사실 SK스퀘어의 아픈 손가락들이었다."
+       }
+      ]
+     },
+     "cost_durability": {
+      "conclusion": "사실(보도): 회사의 현금 원천은 SK하이닉스 배당이며, 비즈니스워치는 예상 배당수입 6조2,000억원 중 최소 4조3,000억원을 주주에게 환원하고도 약 1조9,000억원이 남는다고 보도했다. 해석: 현금흐름은 SK하이닉스 배당 정책과 메모리 업황에 거의 전적으로 의존해 경기 순환에 취약하다. 별도(본체) 현금흐름표와 배당 수령 실적을 직접 확인하지 못해 미확인으로 둔다.",
+      "verified": false,
+      "source_ids": "ref:c20261215-402340-bizw",
+      "evidence": [
+       {
+        "source": "ref:c20261215-402340-bizw",
+        "quote": "예상 배당수입 6조2000억원 중 최소 환원액 4조3000억원을 제외하더라도 약 1조9000억원의 현금이 남게 되는데요."
+       }
+      ]
+     },
+     "customers": {
+      "conclusion": "SK스퀘어 본체는 지주회사로 직접 고객이 없고, 연결 자회사(티맵모빌리티·11번가 등)는 주로 소비자 대상(B2C) 플랫폼이다. 자회사별 고객 구성과 구매 이유를 확인한 출처가 없어 미확인으로 둔다.",
+      "verified": false,
+      "source_ids": "",
+      "evidence": []
+     },
+     "market_position": {
+      "conclusion": "사실: 시장은 SK스퀘어를 보유자산 가치(NAV) 대비 할인해 평가해 왔으며, 할인율은 2024년 말 65.7%에서 2026년 1분기 46.4%로 낮아졌다(보도). 회사는 2028년까지 NAV 할인율을 30% 이하로 줄이겠다는 목표를 제시했다. 해석: 지주회사의 '시장지위' 지표인 할인율 축소 전략은 주주환원 확대로 일부 실효를 보이고 있으나, 대규모 배당 유입 시 할인율이 다시 커질 수 있다는 분석도 있다.",
+      "verified": true,
+      "source_ids": "ref:c20261215-402340-ibtadr, ref:c20261215-402340-fnt, ref:c20261215-402340-bizw",
+      "evidence": [
+       {
+        "source": "ref:c20261215-402340-ibtadr",
+        "quote": "SK스퀘어의 NAV 할인율은 1분기 기준 46.4%로 지난 2024년 말 65.7% 대비 약 20%포인트 개선됐다."
+       },
+       {
+        "source": "ref:c20261215-402340-fnt",
+        "quote": "지난 3월 말 SK스퀘어 NAV 할인율은 46.4%로, 2024년 말 65.7% 대비 대폭 개선됐다."
+       },
+       {
+        "source": "ref:c20261215-402340-bizw",
+        "quote": "SK스퀘어의 순자산가치 대비 할인율은 기존 46.5%에서 49.4%까지 더 높아질 수 있다"
+       }
+      ]
+     },
+     "switching_cost": {
+      "conclusion": "지주회사 특성상 고객 전환비용 개념이 직접 적용되지 않는다. 자회사(티맵모빌리티·11번가) 서비스의 이용자 전환비용과 경쟁사 대비 순위를 확인한 출처가 없어 미확인으로 둔다.",
+      "verified": false,
+      "source_ids": "",
+      "evidence": []
+     },
+     "news": {
+      "conclusion": "긍정: 3분기 영업이익 7.94조원(지분법이익 급증)과 2028년까지 최소 4.3조원 주주환원 계획 발표(2026-11-16 보도), 경상배당수입 60% 이상 환원으로 정책 상향(2026-11-04 보도). 부정·위험: SK하이닉스가 신주 발행 방식 ADR을 추진하면 지분율이 20% 안팎으로 낮아질 수 있음(2026-06 보도), 비반도체 자회사 IPO·매각 지연.",
+      "verified": true,
+      "source_ids": "ref:c20261215-402340-mt3q, ref:c20261215-402340-bizw, ref:c20261215-402340-ibtadr",
+      "evidence": [
+       {
+        "source": "ref:c20261215-402340-mt3q",
+        "quote": "SK Square also recently announced plans to return at least 4.3 trillion won to shareholders by 2028."
+       },
+       {
+        "source": "ref:c20261215-402340-bizw",
+        "quote": "회사는 2028년까지 경상배당수입의 60% 이상을 주주에게 돌려주기로 방침을 바꿨는데요."
+       },
+       {
+        "source": "ref:c20261215-402340-ibtadr",
+        "quote": "신주 발행 방식으로 진행될 경우 발행주식 수 증가에 따라 SK스퀘어 지분율은 자연스럽게 낮아질 수밖에 없다."
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

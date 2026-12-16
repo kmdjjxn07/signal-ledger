@@ -131,6 +131,7 @@ def company_page(code: str, request: Request, db: Session = Depends(get_db)):  #
     from app.models import Alert
     alerts = db.scalars(select(Alert).where(Alert.code == code).order_by(Alert.id.desc()).limit(20)).all()
     return page(request, "company.html", inst=inst, hist=hist, hyps=hyps, ev=ev, items=ITEMS, sources=sources,
+                threshold=research.PASS_MIN_VERIFIED,
                 alerts=alerts)
 
 

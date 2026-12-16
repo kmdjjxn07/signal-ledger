@@ -226,3 +226,21 @@ def test_hold_reason_stats_counts_unverified_items(db):
     assert rows["revenue_model"]["unverified"] == 0
     assert st["rows"][0]["unverified"] == 1  # 미확인 많은 항목이 위로
     assert hold_reason_stats([])["total"] == 0
+
+
+def test_pass_threshold_is_seven_of_nine_with_core(db):
+    """2026-12-16 소유자 결정: 9항목 중 7개 확인 + 핵심 3항목이면 통과, 6개면 관찰 보류."""
+    add_instrument(db, "005930")
+    items = research_items(db)
+    for k in ("competitors", "news"):  # 핵심이 아닌 2개를 미확인으로
+        items[k]["verified"] = False
+    rv = submit_research(db, "005930", {"items": items, "liquidity_ok": True, "next_checks": ["재확인"]}, "t")
+    assert rv.fully_verified_items == 7 and rv.status == "통과"
+    items["edge"]["verified"] = False
+    rv = submit_research(db, "005930", {"items": items, "liquidity_ok": True, "next_checks": ["재확인"]}, "t")
+    assert rv.fully_verified_items == 6 and rv.status == "관찰 보류"
+    assert "7개 이상 필요" in " ".join(rv.failed_reasons)
+    items["edge"]["verified"] = True
+    items["switching_cost"]["verified"] = False  # 7개여도 핵심 항목이 빠지면 보류
+    rv = submit_research(db, "005930", {"items": items, "liquidity_ok": True, "next_checks": ["재확인"]}, "t")
+    assert rv.status == "관찰 보류" and not rv.core_passed

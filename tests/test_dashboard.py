@@ -32,7 +32,7 @@ def test_research_progress_uses_latest_version_per_code(calendar_2026):
     db.commit()
     p = research_progress(db)
     assert [(r["name"], r["verified"]) for r in p["items"]] == [("테스트전자", 7)]
-    assert p["threshold"] == 8 and p["total_items"] == 9
+    assert p["threshold"] == 7 and p["total_items"] == 9
 
 
 def test_today_page_shows_dashboard(calendar_2026, tmp_path, monkeypatch):

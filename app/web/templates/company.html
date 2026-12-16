@@ -18,7 +18,7 @@
   {% if cur %}
     <p class="muted">판 #{{ cur.id }} · 검증 {{ cur.checked_at | kst }} · 확인 항목 {{ cur.fully_verified_items }}/9 · 핵심 3항목 {{ "통과" if cur.core_passed else "미통과" }}
       · 유동성 {{ "확인" if cur.liquidity_ok else "미확인" }}</p>
-    <div class="mini-progress" style="max-width:520px;margin:0 0 14px">{{ progress_bar(cur.fully_verified_items, 9, 8, inst.name) }}<span class="num">{{ cur.fully_verified_items }}/9 확인</span></div>
+    <div class="mini-progress" style="max-width:520px;margin:0 0 14px">{{ progress_bar(cur.fully_verified_items, 9, threshold, inst.name) }}<span class="num">{{ cur.fully_verified_items }}/9 확인</span></div>
     {% if cur.failed_reasons %}<div class="notice warn">미달: {{ cur.failed_reasons | join(" / ") }}</div>{% endif %}
     {% for key, label in items %}{% set it = cur.items[key] %}
       <details {% if not it.fully_verified %}open{% endif %}>

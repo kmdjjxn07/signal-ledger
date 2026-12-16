@@ -1,7 +1,7 @@
 {
  "rule": "직전 공식 거래일 KRX 거래대금 상위 30종목(ETF·지수·관리종목 등 위험 표시 제외)",
  "data_source": "KRX 통계정보(한국거래소 OPEN API) — 순위만 공개하고 수치는 공개하지 않음",
- "as_of": "2026-12-15",
+ "as_of": "2026-12-16",
  "candidates": [
   {
    "rank": 1,
@@ -74,14 +74,6 @@
   },
   {
    "rank": 4,
-   "code": "005935",
-   "name": "삼성전자우",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 5,
    "code": "009150",
    "name": "삼성전기",
    "market": "KOSPI",
@@ -101,6 +93,14 @@
      "AI 데이터센터 투자 둔화 우려가 MLCC 주문·가격에 실제로 반영되는지 TrendForce 4분기·1분기 MLCC 보고서로 확인"
     ]
    },
+   "active_hypothesis": null
+  },
+  {
+   "rank": 5,
+   "code": "005935",
+   "name": "삼성전자우",
+   "market": "KOSPI",
+   "last_research": null,
    "active_hypothesis": null
   },
   {
@@ -128,30 +128,6 @@
   },
   {
    "rank": 7,
-   "code": "086790",
-   "name": "하나금융지주",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 8,
-   "code": "105560",
-   "name": "KB금융",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 9,
-   "code": "006400",
-   "name": "삼성SDI",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 10,
    "code": "053800",
    "name": "안랩",
    "market": "KOSDAQ",
@@ -159,23 +135,15 @@
    "active_hypothesis": null
   },
   {
-   "rank": 11,
-   "code": "055550",
-   "name": "신한지주",
-   "market": "KOSPI",
+   "rank": 8,
+   "code": "0035S0",
+   "name": "빅웨이브로보틱스",
+   "market": "KOSDAQ",
    "last_research": null,
    "active_hypothesis": null
   },
   {
-   "rank": 12,
-   "code": "012330",
-   "name": "현대모비스",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 13,
+   "rank": 9,
    "code": "277810",
    "name": "레인보우로보틱스",
    "market": "KOSDAQ",
@@ -183,10 +151,42 @@
    "active_hypothesis": null
   },
   {
-   "rank": 14,
-   "code": "0039P0",
-   "name": "매드업",
+   "rank": 10,
+   "code": "105560",
+   "name": "KB금융",
+   "market": "KOSPI",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 11,
+   "code": "006400",
+   "name": "삼성SDI",
+   "market": "KOSPI",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 12,
+   "code": "377300",
+   "name": "카카오페이",
+   "market": "KOSPI",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 13,
+   "code": "100790",
+   "name": "미래에셋벤처투자",
    "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 14,
+   "code": "035420",
+   "name": "NAVER",
+   "market": "KOSPI",
    "last_research": null,
    "active_hypothesis": null
   },
@@ -200,54 +200,6 @@
   },
   {
    "rank": 16,
-   "code": "068270",
-   "name": "셀트리온",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 17,
-   "code": "035420",
-   "name": "NAVER",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 18,
-   "code": "000810",
-   "name": "삼성화재",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 19,
-   "code": "316140",
-   "name": "우리금융지주",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 20,
-   "code": "030530",
-   "name": "원익홀딩스",
-   "market": "KOSDAQ",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 21,
-   "code": "064400",
-   "name": "LG씨엔에스",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 22,
    "code": "437730",
    "name": "삼현",
    "market": "KOSDAQ",
@@ -255,15 +207,7 @@
    "active_hypothesis": null
   },
   {
-   "rank": 23,
-   "code": "052400",
-   "name": "코나아이",
-   "market": "KOSDAQ",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 24,
+   "rank": 17,
    "code": "036930",
    "name": "주성엔지니어링",
    "market": "KOSDAQ",
@@ -271,31 +215,95 @@
    "active_hypothesis": null
   },
   {
-   "rank": 25,
-   "code": "058610",
-   "name": "에스피지",
-   "market": "KOSDAQ",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 26,
-   "code": "003490",
-   "name": "대한항공",
+   "rank": 18,
+   "code": "042700",
+   "name": "한미반도체",
    "market": "KOSPI",
    "last_research": null,
    "active_hypothesis": null
   },
   {
+   "rank": 19,
+   "code": "036540",
+   "name": "SFA반도체",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 20,
+   "code": "448900",
+   "name": "한국피아이엠",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 21,
+   "code": "012330",
+   "name": "현대모비스",
+   "market": "KOSPI",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 22,
+   "code": "263860",
+   "name": "지니언스",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 23,
+   "code": "086790",
+   "name": "하나금융지주",
+   "market": "KOSPI",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 24,
+   "code": "053580",
+   "name": "웹케시",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 25,
+   "code": "055550",
+   "name": "신한지주",
+   "market": "KOSPI",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 26,
+   "code": "345290",
+   "name": "영광와이케이엠씨",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
    "rank": 27,
-   "code": "034730",
-   "name": "SK",
+   "code": "064400",
+   "name": "LG씨엔에스",
    "market": "KOSPI",
    "last_research": null,
    "active_hypothesis": null
   },
   {
    "rank": 28,
+   "code": "012450",
+   "name": "한화에어로스페이스",
+   "market": "KOSPI",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 29,
    "code": "005380",
    "name": "현대차",
    "market": "KOSPI",
@@ -303,17 +311,9 @@
    "active_hypothesis": null
   },
   {
-   "rank": 29,
-   "code": "207940",
-   "name": "삼성바이오로직스",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
    "rank": 30,
-   "code": "010950",
-   "name": "S-Oil",
+   "code": "000150",
+   "name": "두산",
    "market": "KOSPI",
    "last_research": null,
    "active_hypothesis": null

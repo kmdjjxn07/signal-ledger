@@ -1,0 +1,32 @@
+{
+ "rule": "Claude 직접 모의운용(가설과 별개). guide/AI_PAPER_TRADING.md 참고. 시세 수치는 넣지 않음.",
+ "cutoff_kst": "15:20",
+ "experiments": [
+  {
+   "id": 1,
+   "name": "실험1",
+   "status": "첫판단대기",
+   "initial_capital": 1000000,
+   "duration_trading_days": 5,
+   "start_date": null,
+   "end_date": null,
+   "cash": 1000000,
+   "positions": [],
+   "open_orders": [],
+   "last_decision": null
+  },
+  {
+   "id": 2,
+   "name": "실험1",
+   "status": "첫판단대기",
+   "initial_capital": 1000000,
+   "duration_trading_days": 5,
+   "start_date": null,
+   "end_date": null,
+   "cash": 1000000,
+   "positions": [],
+   "open_orders": [],
+   "last_decision": null
+  }
+ ]
+}

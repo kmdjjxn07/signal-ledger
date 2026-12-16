@@ -70,4 +70,6 @@ INSERT INTO "audit_logs" VALUES(75,'2026-12-16 07:52:31.326504','ai:claude','sou
 INSERT INTO "audit_logs" VALUES(76,'2026-12-16 07:52:31.327060','ai:claude','source.add','131','{"grade": "C", "ref": "c20261216-009150-sbs15"}');
 INSERT INTO "audit_logs" VALUES(77,'2026-12-16 07:52:51.646476','ai:claude','source.add','132','{"grade": "C", "ref": "c20261216-009150-dd0925"}');
 INSERT INTO "audit_logs" VALUES(78,'2026-12-16 07:52:56.950240','ai:claude','research.submit','009150','{"status": "\uad00\ucc30 \ubcf4\ub958", "version_id": 5}');
+INSERT INTO "audit_logs" VALUES(79,'2026-12-16 10:14:29.252297','owner:inbox','experiment.register','1','{"initial_capital": 1000000, "duration_trading_days": 5, "max_positions": 20, "max_position_bp": 10000, "cost_bps": 0, "cost_model": "krx-real-2026"}');
+INSERT INTO "audit_logs" VALUES(80,'2026-12-16 10:14:29.255417','owner:inbox','experiment.register','2','{"initial_capital": 1000000, "duration_trading_days": 5, "max_positions": 20, "max_position_bp": 10000, "cost_bps": 0, "cost_model": "krx-real-2026"}');
 COMMIT;

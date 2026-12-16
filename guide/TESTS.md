@@ -1,6 +1,8 @@
 # 테스트 목록과 결과
 
-실행: `python -m pytest -q` (2026-11-24, Python 3.13 · Linux) → **91 passed**
+실행: `python -m pytest -q` (2026-12-16, Python 3 · Linux) → **129 passed, 1 skipped** (테스트 130개)
+
+(2026-11-24 첫 작성 때는 91개. 그 뒤 추가된 테스트는 맨 아래 '2026-12 추가' 절에 모았습니다.)
 
 모든 테스트는 임시 SQLite에 합성 데이터만 넣고, 네트워크는 가짜 응답(httpx.MockTransport)·가짜 AI·가짜 시계로 대체합니다.
 따라서 '실제 KRX/DART/네이버/Gemini 응답과 호환되는지'는 이 테스트로 증명되지 않습니다(guide/PROVIDERS.md의 probe로 확인).
@@ -139,3 +141,54 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | `test_investor_flows_are_encrypted_in_public_state` | 수급 숫자는 공개 상태에 암호문으로만 |
 | `test_rule_decider_buys_with_kis_quote_and_stops_out` | AI 판단기 없이 활성 가설로 규칙 매수, KIS 현재가로 즉시 체결, 기본값은 손절선 이탈해도 보유 유지·설정으로 켜면 매도, 해시 체인 정상 |
 | `test_kis_observation_outside_session_is_ineligible` | KIS 관측은 거래소 캘린더상 정규장 안에서만 적격 |
+
+## 2026-12 추가 (12/14~12/16 기능)
+
+| 파일 | 테스트 | 확인하는 것 |
+|---|---|---|
+| test_claude_trader.py | `test_handler_registered` | `paper.decision` 명령이 등록돼 있음 |
+| | `test_paper_decision_only_from_claude_file` | Claude 직접 운용 주문은 author=claude 제출 파일로만 |
+| | `test_owner_cannot_submit_paper_decision` | 소유자 파일로는 `paper.decision`을 낼 수 없음 |
+| | `test_claude_buys_without_hypothesis_and_fills_at_close` | 가설 없이 Claude 판단으로 매수, 그날 KRX 공식 종가로 체결 |
+| | `test_sell_fraction_and_one_decision_per_day` | 매도=보유 비율, 하루 한 번만 판단 |
+| | `test_full_buy_allowed_and_cash_never_negative` | 풀매수 허용, 현금은 절대 음수가 되지 않음 |
+| | `test_rejects_after_cutoff_holiday_and_bad_payload` | 15:20 이후·휴장일·잘못된 내용은 거부 |
+| | `test_engine_owned_new_experiment_is_claimed_and_skipped_by_engine` | 첫 판단 전 실험은 Claude가 넘겨받고 규칙 엔진은 건드리지 않음 |
+| | `test_portfolio_snapshot_for_scheduled_task` | 예약 작업용 `state/paper_claude.json`(현금·보유·대기 주문) |
+| test_paper.py | `test_real_cost_model_commission_and_sell_tax` | 수수료 0.0140527%(매수·매도) + 매도세 0.20%, 원 미만 절사 |
+| | `test_register_without_limits_uses_auto_and_real_cost` | 종목 수·비중 제한 없이 등록, 실제 비용 모델 사용 |
+| | `test_single_candidate_can_take_most_of_cash_in_daily_mode` | 후보 1개면 한 종목에 몰아서 매수(한도 없음) |
+| | `test_add_on_buy_when_price_falls_ten_percent` | 가격 손절 없음, 10% 하락 시 남은 현금 절반으로 추가매수 |
+| | `test_take_profit_rule_off_by_default_and_sells_when_enabled` | 익절 규칙 기본 꺼짐, 켜면 매도 |
+| | `test_without_intraday_quote_engine_runs_daily_close_mode` | 장중 시세 없으면 종가 방식(daily)으로 운영 |
+| | `test_daily_close_order_expires_when_day_has_no_close` | 그날 종가가 없으면 주문 만료(추측 체결 없음) |
+| | `test_dart_danger_alert_sells_held_position_same_day` | 장중 DART 위험 공시 → 그날 종가 매도 |
+| | `test_gather_candidates_flow_optional_and_alert_blocks` | 수급은 선택, 경고 종목은 매수 후보에서 제외 |
+| | `test_notify_lists_paper_order_and_fill` | 알림에 모의 주문·체결이 적힘 |
+| test_research_hypotheses.py | `test_pass_threshold_is_seven_of_nine_with_core` | 9항목 중 7개 + 핵심 3항목이면 통과, 6개면 관찰 보류 |
+| | `test_hold_reason_stats_counts_unverified_items` | 관찰 보류 원인 통계(항목별 미확인 횟수·이유) |
+| test_briefings_macro.py | `test_late_close_brief_published_next_morning` | 보류된 마감 브리핑을 다음 날 아침 자료가 오면 발행 |
+| test_public_mode.py | `test_catch_up_fills_multiple_missing_days` | 빠진 여러 거래일 KRX 자료를 한꺼번에 받음 |
+| | `test_catch_up_refetches_day_with_index_only` | 지수만 받고 종목이 빠진 날은 다시 받음(12/14 실제 사례) |
+| | `test_pre_brief_catches_up_previous_official_day` | 개장 전 작업이 직전 거래일 미발표 자료를 다시 받음 |
+| | `test_auto_liquidity_fetches_previous_day_for_new_code` | 새 종목도 직전 거래일 공식 거래대금으로 유동성 판정 |
+| | `test_auto_liquidity_walks_back_when_previous_day_unpublished` | 직전일 미발표면 그 전 거래일로 판정 |
+| | `test_candidates_not_overwritten_without_full_market_data` | 전체 시장 자료 없는 실행에서는 후보 목록을 덮어쓰지 않음 |
+| | `test_ai_alert_raise_checks_quote_and_downgrades_unverified` | AI 뉴스 경고: 원문 대조, 못 받으면 '주의'로 낮춤, 없는 인용은 거절 |
+| test_jobs_web_portability.py | `test_ai_candidate_codes_reads_public_candidates` | DART 감시에 AI 후보 상위 종목 포함 |
+| test_providers.py | `test_krx_retries_on_timeout` | KRX 시간 초과 시 재시도 |
+| test_financials.py | `test_build_and_write_financials` | DART 주요계정으로 `state/financials/<코드>.json` 작성 |
+| | `test_render_lines_formats_amounts` | 금액을 읽기 쉬운 단위로 표시 |
+| | `test_quote_check_against_dart_api_source` | AI가 인용한 재무 숫자를 DART 원자료와 대조 |
+| test_dashboard.py | `test_today_page_shows_dashboard` | 첫 화면 요약 카드·일정·후보·진행 막대 |
+| | `test_index_cards_change_and_trading_value` | 코스피·코스닥 카드의 등락·거래대금 |
+| | `test_research_progress_uses_latest_version_per_code` | 심층검증 진행 막대는 종목별 최신 판 기준 |
+| test_kakao.py | `test_pack_respects_200_chars_and_strips_markdown` | 카카오 메시지 200자 제한·마크다운 제거 |
+| | `test_send_refreshes_and_stores_rotated_token_encrypted` | 토큰 갱신, 새 토큰은 암호화 저장 |
+| | `test_new_secret_overrides_stored_token` | 새 비밀값이 저장된 토큰보다 우선 |
+| | `test_failure_raises_kakao_error` | 전송 실패는 오류로 보고 |
+| | `test_ci_sends_connection_check_once` | 연결 확인 메시지는 한 번만 |
+| test_notify.py | `test_notify_starts_from_now_then_reports_new` | 알림은 켠 시점부터, 이후 새 일만 보고 |
+| test_workflow.py | `test_workflow_never_has_order_paths` | 워크플로에 주문 경로 없음 |
+| | `test_pages_deploy_retries_once_on_failure` | 공개 사이트 배포 실패 시 한 번 더 시도 |
+

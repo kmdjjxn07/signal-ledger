@@ -1,0 +1,402 @@
+{
+ "author": "claude",
+ "commands": [
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://opendart.fss.or.kr/api/fnlttSinglAcnt.json?corp_code=00126371&bsns_year=2026&reprt_code=11014",
+    "title": "2026 3분기보고서 주요계정",
+    "provider": "금융감독원 DART",
+    "grade": "A",
+    "is_company_claim": true,
+    "origin_key": "dart-20261116001915",
+    "checked_at": "2026-12-16T16:50",
+    "published_at": "2026-11-16T00:00",
+    "ref": "c20261216-009150-dart3q"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://m.samsungsem.com/kr/newsroom/news/view.do?id=10627",
+    "title": "삼성전기 2026년 3분기 경영실적 (보도자료)",
+    "provider": "삼성전기 뉴스룸",
+    "grade": "A",
+    "is_company_claim": true,
+    "origin_key": "samsungsem-3q26",
+    "checked_at": "2026-12-16T16:50",
+    "published_at": "2026-10-28T00:00",
+    "ref": "c20261216-009150-ir3q"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://zdnet.co.kr/view/?no=20261028162307",
+    "title": "삼성전기 \"2027년 역대 최대 실적 예상\" (3분기 컨퍼런스콜 보도)",
+    "provider": "지디넷코리아",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "samsungsem-3q26",
+    "checked_at": "2026-12-16T16:50",
+    "published_at": "2026-10-28T17:03",
+    "ref": "c20261216-009150-zdcc"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.trendforce.com/news/2026/09/11/news-samsung-electro-mechanics-mlcc-revenue-seen-topping-krw-8t-in-2027-murata-eol-may-reshape-market/",
+    "title": "Samsung Electro-Mechanics MLCC Revenue Seen Topping KRW 8T in 2027; Murata EOL May Reshape Market",
+    "provider": "TrendForce",
+    "grade": "B",
+    "is_company_claim": false,
+    "origin_key": "trendforce-20260911",
+    "checked_at": "2026-12-16T16:50",
+    "published_at": "2026-09-11T00:00",
+    "ref": "c20261216-009150-tf0911"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.trendforce.com/presscenter/news/20260728-13155.html",
+    "title": "AI demand pushes Japan-Korea MLCC shipments to five-year high (press release)",
+    "provider": "TrendForce",
+    "grade": "B",
+    "is_company_claim": false,
+    "origin_key": "trendforce-20260728",
+    "checked_at": "2026-12-16T16:50",
+    "published_at": "2026-07-28T00:00",
+    "ref": "c20261216-009150-tf0728"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.hankyung.com/article/202602236957Y",
+    "title": "업계 1위 무라타, 가격 인상 검토…\"내년까지 공급 타이트\"",
+    "provider": "한국경제",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "hankyung-20260223",
+    "checked_at": "2026-12-16T16:50",
+    "published_at": "2026-02-23T06:07",
+    "ref": "c20261216-009150-hk0223"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.hankyung.com/article/2026060101171",
+    "title": "반도체 기판 시장 '삼전닉스'처럼 뜨겁다",
+    "provider": "한국경제",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "hankyung-20260601",
+    "checked_at": "2026-12-16T16:50",
+    "published_at": "2026-06-01T16:12",
+    "ref": "c20261216-009150-hk0601"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.inews24.com/view/2013273",
+    "title": "삼성전기, AI 부품 장기계약 4조원 '육박'⋯내년부터 공급 본격화",
+    "provider": "아이뉴스24",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "inews24-20261009",
+    "checked_at": "2026-12-16T16:50",
+    "published_at": "2026-10-09T07:00",
+    "ref": "c20261216-009150-inlta"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.koreaherald.com/article/10650807",
+    "title": "A strong No. 2 in AI-grade MLCCs, but physics still caps returns",
+    "provider": "The Korea Herald",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "koreaherald-20260107",
+    "checked_at": "2026-12-16T16:50",
+    "published_at": "2026-01-07T00:00",
+    "ref": "c20261216-009150-khmlcc"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.mt.co.kr/en/industry/2026/12/02/2026120214001652082",
+    "title": "AI servers absorb MLCC supply, leaving consumer electronics makers struggling",
+    "provider": "머니투데이(영문)",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "mt-20261202",
+    "checked_at": "2026-12-16T16:50",
+    "published_at": "2026-12-02T17:30",
+    "ref": "c20261216-009150-mt1202"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://evertiq.com/design/2026-09-29-ai-demand-squeezes-consumer-mlccs-opening-doors-for-chinese-suppliers",
+    "title": "AI demand squeezes consumer MLCCs, opening doors for Chinese suppliers",
+    "provider": "Evertiq",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "evertiq-20260929",
+    "checked_at": "2026-12-16T16:50",
+    "published_at": "2026-09-29T00:00",
+    "ref": "c20261216-009150-evq0929"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.fnnews.com/news/202612050601137429",
+    "title": "황제주 복귀→주가 와르르…'6일 천하' 삼성전기의 몰락[종목현미경]",
+    "provider": "파이낸셜뉴스(뉴스1)",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "news1-20261205",
+    "checked_at": "2026-12-16T16:50",
+    "published_at": "2026-12-05T06:01",
+    "ref": "c20261216-009150-fn1205"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://biz.sbs.co.kr/amp/article/20000320572",
+    "title": "삼성전기, AI 패키지기판·MLCC에 15조 투자",
+    "provider": "SBS Biz",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "samsungsem-invest-20260703",
+    "checked_at": "2026-12-16T16:50",
+    "published_at": "2026-07-03T14:53",
+    "ref": "c20261216-009150-sbs15"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.ddaily.co.kr/page/view/2026092313310699525",
+    "title": "AI 서버발 MLCC 수요 급증…삼성전기·무라타 고부가 제품 확대 [반도체레이다]",
+    "provider": "디지털데일리",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "ddaily-20260925",
+    "checked_at": "2026-12-16T16:50",
+    "published_at": "2026-09-25T09:00",
+    "ref": "c20261216-009150-dd0925"
+   }
+  },
+  {
+   "kind": "research.submit",
+   "payload": {
+    "code": "009150",
+    "liquidity_ok": "auto",
+    "sector": "전자부품",
+    "red_flags": [],
+    "next_checks": [
+     "DART 2026년 3분기 분기보고서 본문에서 매출원가·감가상각비·연구개발비 규모와 사업부별 비중 확인(비용구조)",
+     "DART 3분기 분기보고서 현금흐름표에서 영업활동현금흐름과 시설투자(CAPEX) 비교, 잉여현금흐름·차입금 변화 확인(비용·현금흐름 지속성)",
+     "2027년 1월 4분기 실적 발표에서 2027년 시설투자 계획과 장기공급계약 매출 반영 시작 여부 확인",
+     "FC-BGA 시장 점유율(이비덴·유니마이크론 등 대비)을 독립 조사기관 자료로 확인",
+     "AI 데이터센터 투자 둔화 우려가 MLCC 주문·가격에 실제로 반영되는지 TrendForce 4분기·1분기 MLCC 보고서로 확인"
+    ],
+    "items": {
+     "revenue_model": {
+      "conclusion": "사실: 삼성전기는 전자부품을 만들어 기업에 파는 회사로, 사업부는 컴포넌트(MLCC 등), 패키지솔루션(반도체 기판, FC-BGA), 광학솔루션(카메라 모듈) 세 개다. 2026년 3분기 매출 3조 7,633억 원 중 컴포넌트가 1조 8,830억 원으로 절반가량이고, 패키지솔루션 9,390억 원, 광학 9,413억 원이다(회사 발표, 2026-10-28). MLCC(적층세라믹커패시터)는 전기를 잠깐 저장했다 내보내 회로 전압을 안정시키는 작은 부품이고, FC-BGA는 고성능 반도체 칩을 기판에 연결하는 패키지 기판이다. 해석: AI 서버용 MLCC는 일반 제품보다 몇 배 비싸고 많이 들어가므로, 이익 증가의 중심은 AI 데이터센터용 MLCC와 기판이다.",
+      "verified": true,
+      "source_ids": "ref:c20261216-009150-ir3q, ref:c20261216-009150-hk0223, ref:c20261216-009150-dart3q",
+      "evidence": [
+       {
+        "source": "ref:c20261216-009150-ir3q",
+        "quote": "컴포넌트 사업부의 3분기 매출은 전년 동기 대비 36%, 전 분기 대비 14% 증가한 1조 8,830억 원을 기록했습니다."
+       },
+       {
+        "source": "ref:c20261216-009150-ir3q",
+        "quote": "패키지솔루션 사업부의 3분기 매출은 전년 동기 및 전 분기보다 각각 58%, 22% 증가한 9,390억 원을 기록했습니다."
+       },
+       {
+        "source": "ref:c20261216-009150-hk0223",
+        "quote": "AI용 MLCC는 모바일·IT용 제품보다 기술 난도가 높지만, 가격은 최소 3배 이상 비싸고 탑재량도 월등히 많아 업체들 사이에서 실적을 좌우할 핵심 제품군으로 부상하고 있다."
+       },
+       {
+        "source": "ref:c20261216-009150-dart3q",
+        "quote": "[연결재무제표] 매출액 제 54 기3분기: 3,763,277,979,377원"
+       }
+      ]
+     },
+     "competitors": {
+      "conclusion": "사실: MLCC에서는 일본 무라타가 세계 점유율 약 40%로 1위이고 삼성전기는 약 20~25%로 2위다(Korea Herald). 2026년 6월 월간 출하량도 무라타 1,400억 개, 삼성전기 980억 개로 무라타가 앞선다(TrendForce). 다이요유덴이 3위권이다. 기판(FC-BGA)에서는 일본 이비덴 등이 경쟁사다. 차이: 무라타는 규모·제품 폭에서 앞서고 범용 제품 일부 단종(EOL)으로 고부가 쪽에 집중하는 중이며, 삼성전기는 AI 서버용 고용량 MLCC에서 무라타와 1~2위를 다툰다. 해석: 범용 시장 점유율은 무라타에 크게 뒤지지만 AI용 고사양에서는 격차가 작다.",
+      "verified": true,
+      "source_ids": "ref:c20261216-009150-khmlcc, ref:c20261216-009150-tf0728, ref:c20261216-009150-hk0601, ref:c20261216-009150-tf0911",
+      "evidence": [
+       {
+        "source": "ref:c20261216-009150-khmlcc",
+        "quote": "Murata, which holds about 40 percent of global share, remains the dominant player."
+       },
+       {
+        "source": "ref:c20261216-009150-tf0728",
+        "quote": "According to TrendForce, single-month shipments surged to 140 billion pieces for Murata, 98 billion pieces for SEMCO"
+       },
+       {
+        "source": "ref:c20261216-009150-hk0601",
+        "quote": "이외에 일본 이비덴과 DNP 등도 유리기판 개발에 속도를 내고 있다."
+       },
+       {
+        "source": "ref:c20261216-009150-tf0911",
+        "quote": "Murata is shifting from larger, lower-capacitance products toward smaller, higher-capacitance, higher-margin MLCCs"
+       }
+      ]
+     },
+     "edge": {
+      "conclusion": "사실: 삼성전기는 AI 서버용 MLCC 시장에서 2025년 약 40% 점유율로 무라타와 1~2위를 다퉜다(한국경제). 엔비디아는 삼성전기와의 협력을 패키지 기판에서 MLCC까지 넓혔다(머니투데이). 2026년 5월~10월 6일 공개된 장기공급계약(LTA)은 6건, 약 3조 9,490억 원이며 공급은 2027년부터다(아이뉴스24). 해석: MLCC와 AI용 패키지 기판을 함께 공급할 수 있는 점이 장점이고, 지금처럼 공급이 부족한 시기에는 장기계약으로 2027년 물량을 미리 확보했다는 의미가 있다. 다만 계약 금액이 실제 이익으로 얼마나 이어질지는 아직 확인 전이다.",
+      "verified": true,
+      "source_ids": "ref:c20261216-009150-hk0601, ref:c20261216-009150-mt1202, ref:c20261216-009150-inlta",
+      "evidence": [
+       {
+        "source": "ref:c20261216-009150-hk0601",
+        "quote": "삼성전기는 AI 서버용 MLCC 시장에서 지난해 40%에 이르는 점유율을 확보해 일본 무라타와 1~2위를 다퉜다."
+       },
+       {
+        "source": "ref:c20261216-009150-mt1202",
+        "quote": "Nvidia expanded its cooperation with Samsung Electro-Mechanics beyond semiconductor package substrates"
+       },
+       {
+        "source": "ref:c20261216-009150-inlta",
+        "quote": "지난 5월부터 이달 6일까지 공개된 실리콘 캐패시터와 AI 서버용 MLCC·인덕터 LTA는 6건, 약 3조9490억원 규모다."
+       }
+      ]
+     },
+     "cost_structure": {
+      "conclusion": "사실: 2026년 3분기 연결 매출 3조 7,633억 원, 영업이익 6,910억 원으로 영업이익률은 약 18%다(DART, 2026-11-16 접수). MLCC 원가는 비싼 세라믹 분말·초평탄 필름·정밀 소성 공정에서 나오고, 고사양 제품은 초기 수율이 10% 아래에서 시작할 수 있어 불량 비용이 크다(Korea Herald). 미확인: 매출원가·감가상각비·연구개발비 규모와 사업부별 비중은 이번에 확인하지 못했다. 해석: 장치산업이라 고정비 비중이 높고 가동률이 이익을 크게 좌우할 것으로 보이나, 숫자로 확인되지 않아 미확인으로 둔다.",
+      "verified": false,
+      "source_ids": "ref:c20261216-009150-dart3q, ref:c20261216-009150-khmlcc",
+      "evidence": [
+       {
+        "source": "ref:c20261216-009150-dart3q",
+        "quote": "[연결재무제표] 영업이익 제 54 기3분기: 690,956,897,032원"
+       },
+       {
+        "source": "ref:c20261216-009150-khmlcc",
+        "quote": "Yields can start below 10 (percent)."
+       }
+      ]
+     },
+     "cost_durability": {
+      "conclusion": "사실: 회사는 2026년 1월~2040년 말 부산 사업장 중심으로 AI 서버용 패키지기판·MLCC에 약 15조 원을 투자한다고 공시했다(SBS Biz). 컨퍼런스콜에서는 2027년 MLCC 매출의 절반 이상이 장기공급계약에서 나올 것이라고 밝혔다(회사 발언 보도). 미확인: 영업활동현금흐름과 시설투자(CAPEX)를 비교한 잉여현금흐름, 차입 변화는 확인하지 못했다. 해석: 장기계약은 매출 지속성을 높이지만, 대규모 투자가 계속되므로 현금흐름이 투자를 감당하는지는 현금흐름표로 확인해야 한다.",
+      "verified": false,
+      "source_ids": "ref:c20261216-009150-sbs15, ref:c20261216-009150-zdcc",
+      "evidence": [
+       {
+        "source": "ref:c20261216-009150-sbs15",
+        "quote": "투자 기간은 올해 1월부터 2040년 말까지입니다."
+       },
+       {
+        "source": "ref:c20261216-009150-zdcc",
+        "quote": "내년 MLCC 매출 절반 이상이 장기공급계약에 나올 것"
+       }
+      ]
+     },
+     "customers": {
+      "conclusion": "사실: B2B 사업이다. 주요 수요처는 AI 데이터센터 서버를 만드는 GPU·ASIC 업체와 클라우드 사업자(구글 TPU, AWS 트레이니엄 등 자체 칩), 전장(자동차) 업체, 스마트폰 업체다. 업계는 GPU/ASIC당 필요한 MLCC 용량이 매년 2배씩 는다고 보며(회사 발표), AMD는 차세대 MI450 보드에서 47μF급 MLCC를 보드당 1,440개에서 1만 544개로 늘렸다(디지털데일리). 해석: 고객이 사는 이유는 AI 칩의 전력이 커지면서 전압 안정용 고용량 MLCC가 대량으로 필요하고, 이를 안정적으로 대량 공급할 수 있는 업체가 소수이기 때문이다.",
+      "verified": true,
+      "source_ids": "ref:c20261216-009150-ir3q, ref:c20261216-009150-tf0728, ref:c20261216-009150-dd0925",
+      "evidence": [
+       {
+        "source": "ref:c20261216-009150-ir3q",
+        "quote": "GPU/ASIC당 필요한 MLCC 정전용량이 매년 2배씩 증가하는 현상을"
+       },
+       {
+        "source": "ref:c20261216-009150-tf0728",
+        "quote": "CSPs are maintaining strong procurement momentum for in-house ASIC platforms, such as Google's TPU and AWS's Trainium."
+       },
+       {
+        "source": "ref:c20261216-009150-dd0925",
+        "quote": "AMD는 차세대 MI450 검증 과정에서 일부 알루미늄·탄탈 캐패시터를 MLCC로 대체하면서 47마이크로패럿(μF)급 제품 탑재량을 보드당 1440개에서 1만544개로 늘렸다."
+       }
+      ]
+     },
+     "market_position": {
+      "conclusion": "사실: MLCC 세계 2위(약 20~25%). 전략은 범용 제품 가격을 올리고 생산을 고사양(AI·전장)으로 옮기는 것이다. 2026년 4분기 소비자용 X5R MLCC는 평균 25~30% 인상이 예상됐고(TrendForce), 상반기 MLCC 평균판매가격은 전년 대비 13.9% 올랐다. 실효성: 3분기 영업이익 6,910억 원으로 전년 동기(2,603억 원) 대비 크게 늘었다(DART). 해석: 공급 부족 국면에서 가격 인상·고부가 전환 전략은 지금까지 숫자로 효과가 나타났다. 다만 범용 시장은 중국 업체에 내주는 구조라, 수요가 꺾이면 점유율 방어가 과제다.",
+      "verified": true,
+      "source_ids": "ref:c20261216-009150-tf0911, ref:c20261216-009150-tf0728, ref:c20261216-009150-dart3q",
+      "evidence": [
+       {
+        "source": "ref:c20261216-009150-tf0911",
+        "quote": "MLCC average selling price rose 13.9% year over year in 1H26"
+       },
+       {
+        "source": "ref:c20261216-009150-tf0911",
+        "quote": "consumer-grade X5R MLCCs expected to increase by an average of 25% to 30%"
+       },
+       {
+        "source": "ref:c20261216-009150-tf0728",
+        "quote": "accelerate the shift of their production capacity from consumer-grade X5R to high-end X6S and X7R specifications"
+       },
+       {
+        "source": "ref:c20261216-009150-dart3q",
+        "quote": "[연결재무제표] 영업이익 제 53 기3분기: 260,277,272,715원"
+       }
+      ]
+     },
+     "switching_cost": {
+      "conclusion": "사실: 서버 고객은 무라타·삼성전기 같은 1군(티어1) MLCC 공급사 의존도가 80% 이상이다(한국경제). 하이퍼스케일러에게는 믿을 수 있는 2번째 공급처 인증이 전략적으로 필요하다는 분석이 있다(Korea Herald). 반면 중국 업체는 고사양 수율·생산능력 한계로 AI 서버용 진입이 제한되지만(Evertiq), PC 업체들은 소비자용에서 중국산 MLCC를 시험 중이다(머니투데이). 해석: AI 서버·전장용은 인증과 수율 장벽 때문에 공급처를 바꾸기 어려워 전환비용이 높고, 범용 소비자용은 낮다. 경쟁사 대비 순위 추론: AI용 고객 고착도는 무라타 ≥ 삼성전기 > 다이요유덴 > 중국 업체로 본다.",
+      "verified": true,
+      "source_ids": "ref:c20261216-009150-hk0223, ref:c20261216-009150-khmlcc, ref:c20261216-009150-evq0929, ref:c20261216-009150-mt1202",
+      "evidence": [
+       {
+        "source": "ref:c20261216-009150-hk0223",
+        "quote": "서버 고객사들은 티어1(무라타, 삼성전기 등) MLCC 공급사의 의존도가 80% 이상으로 높다"
+       },
+       {
+        "source": "ref:c20261216-009150-khmlcc",
+        "quote": "Second-source qualification becomes a strategic requirement."
+       },
+       {
+        "source": "ref:c20261216-009150-evq0929",
+        "quote": "as they remain constrained by high-end yields and production capacity"
+       },
+       {
+        "source": "ref:c20261216-009150-mt1202",
+        "quote": "Major PC manufacturers, including Dell, HP and Asus, are reportedly testing products from Chinese MLCC makers"
+       }
+      ]
+     },
+     "news": {
+      "conclusion": "긍정: 3분기 매출·영업이익이 분기 최대였고(2026-10-28), 회사는 2027년 1분기부터 매 분기 큰 폭 성장으로 연간 최대 실적을 예상했다. MLCC 납기가 약 40주로 늘어 가격 협상력이 높아졌다는 보도도 있다(머니투데이, 2026-12-02). 부정: 2026년 12월 초 오픈AI 매출 부진 소식에 데이터센터 투자 둔화 우려가 번지며 주가가 급락했다(뉴스1, 2026-12-05). 무라타의 범용 제품 단종은 삼성전기 범용 제품군에도 영향을 줄 수 있다. 해석: 단기 변수는 AI 데이터센터 투자 속도와 장기계약의 실제 매출 반영이다.",
+      "verified": true,
+      "source_ids": "ref:c20261216-009150-ir3q, ref:c20261216-009150-mt1202, ref:c20261216-009150-fn1205",
+      "evidence": [
+       {
+        "source": "ref:c20261216-009150-ir3q",
+        "quote": "삼성전기는 지난 3분기에 연결기준으로 매출 3조 7,633억 원, 영업이익 6,910억 원을 기록했다고 28일 발표했습니다."
+       },
+       {
+        "source": "ref:c20261216-009150-mt1202",
+        "quote": "MLCC lead times, or the period between placing an order and receiving a product, have reached about 40 weeks"
+       },
+       {
+        "source": "ref:c20261216-009150-fn1205",
+        "quote": "인공지능(AI) 서버용 부품 공급난에 오르던 주가는 오픈AI의 매출 부진 소식이 전해지자 데이터센터 투자 둔화 우려에 하락으로 돌아섰다."
+       },
+       {
+        "source": "ref:c20261216-009150-fn1205",
+        "quote": "주가 반등의 변수는 장기공급계약이 실제 매출과 이익에 얼마나 기여하느냐다."
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

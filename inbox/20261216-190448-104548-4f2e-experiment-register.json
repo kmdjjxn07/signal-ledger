@@ -1,0 +1,13 @@
+{
+  "commands": [
+    {
+      "kind": "experiment.register",
+      "payload": {
+        "name": "실험1",
+        "initial_capital": "1000000",
+        "duration_trading_days": "5"
+      }
+    }
+  ],
+  "submitted_at": "2026-12-16T19:04:48+09:00"
+}

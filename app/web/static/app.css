@@ -120,6 +120,34 @@ main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
 .mini-progress .bar-fill { height: 8px; }
 .mini-progress .bar-mark { top: -3px; height: 14px; }
 
+.bar-fill.w0 { width: 0.0%; }
+.bar-fill.w1 { width: 11.11%; }
+.bar-fill.w2 { width: 22.22%; }
+.bar-fill.w3 { width: 33.33%; }
+.bar-fill.w4 { width: 44.44%; }
+.bar-fill.w5 { width: 55.56%; }
+.bar-fill.w6 { width: 66.67%; }
+.bar-fill.w7 { width: 77.78%; }
+.bar-fill.w8 { width: 88.89%; }
+.bar-fill.w9 { width: 100.0%; }
+.bar-mark.m0 { left: 0.0%; }
+.bar-mark.m1 { left: 11.11%; }
+.bar-mark.m2 { left: 22.22%; }
+.bar-mark.m3 { left: 33.33%; }
+.bar-mark.m4 { left: 44.44%; }
+.bar-mark.m5 { left: 55.56%; }
+.bar-mark.m6 { left: 66.67%; }
+.bar-mark.m7 { left: 77.78%; }
+.bar-mark.m8 { left: 88.89%; }
+.bar-mark.m9 { left: 100.0%; }
+.mini-progress.wide { max-width: 520px; margin: 0 0 14px; }
+td.col-progress { min-width: 140px; }
+.h-tight { margin: 0 0 12px; }
+.h-chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.m0 { margin: 0; }
+.note { margin: 14px 0 0; font-size: 12.5px; }
+.lead-sm { margin: 0 0 10px; font-size: 14px; color: var(--ink-2); }
+
 /* 일정·순위 목록 */
 .timeline, .rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 11px; font-size: 14px; }
 .timeline li { display: flex; gap: 14px; }

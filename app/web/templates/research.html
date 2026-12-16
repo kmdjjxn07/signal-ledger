@@ -81,7 +81,7 @@
   <tr><th>판</th><th>종목</th><th>상태</th><th>확인 항목</th><th>미달 이유</th><th>검증</th></tr>
   {% for r in recent %}<tr><td>#{{ r.id }}{% if r.is_current_candidate %} <span class="chip ok">현재 후보</span>{% endif %}</td>
     <td><a href="/research/{{ r.code }}">{{ names.get(r.code, r.code) }}</a><br><small class="mono">{{ r.code }}</small></td><td>{{ status_chip(r.status) }}</td>
-    <td style="min-width:140px"><div class="mini-progress">{{ progress_bar(r.fully_verified_items, 9, threshold, names.get(r.code, r.code)) }}<span class="num">{{ r.fully_verified_items }}/9</span></div></td>
+    <td class="col-progress"><div class="mini-progress">{{ progress_bar(r.fully_verified_items, 9, threshold, names.get(r.code, r.code)) }}<span class="num">{{ r.fully_verified_items }}/9</span></div></td>
     <td><small>{{ r.failed_reasons | join(" · ") }}</small></td><td>{{ r.checked_at | kst }}</td></tr>{% endfor %}
 </table></div></div>
 {% else %}<div class="empty">작성된 심층검증이 없습니다.</div>{% endif %}

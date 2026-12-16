@@ -52,3 +52,4 @@ def test_today_page_shows_dashboard(calendar_2026, tmp_path, monkeypatch):
     assert "코스닥" in html and "확인 안 됨" in html
     assert "테스트전자" in html and "미조사" in html
     assert "심층검증 진행" in html
+    assert "style=\"" not in html  # 로컬 화면 CSP(style-src self)가 인라인 스타일을 막음

@@ -75,5 +75,6 @@
 
 
 {% macro progress_bar(verified, total=9, threshold=8, label="") -%}
-  <div class="bar-track" role="img" aria-label="{{ label }} {{ total }}항목 중 {{ verified }}개 확인 (기준 {{ threshold }}개)"><div class="bar-fill" style="width: {{ (100 * verified / total) | round(1) }}%"></div><div class="bar-mark" style="left: {{ (100 * threshold / total) | round(1) }}%"></div></div>
+  {#- 로컬 화면은 CSP로 인라인 style을 막으므로 9분위 클래스로 그린다(항목 수는 9개 고정) -#}
+  <div class="bar-track" role="img" aria-label="{{ label }} {{ total }}항목 중 {{ verified }}개 확인 (기준 {{ threshold }}개)"><div class="bar-fill w{{ verified }}"></div><div class="bar-mark m{{ threshold }}"></div></div>
 {%- endmacro %}

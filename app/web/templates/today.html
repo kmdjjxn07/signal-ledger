@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import briefing_body, status_chip %}
+{% from "macros.html" import briefing_body, status_chip, progress_bar %}
 {% block title %}오늘의 브리핑 · 시그널 원장{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -95,10 +95,10 @@
 
   <aside class="aside" aria-label="오늘 요약">
     <section class="card" aria-labelledby="sched-h">
-      <h2 id="sched-h" style="margin:0 0 14px">오늘 일정</h2>
+      <h2 id="sched-h" class="h-tight">오늘 일정</h2>
       {% if dash.schedule %}
       <ul class="timeline">{% for t, label in dash.schedule %}<li><span class="t">{{ t }}</span><span>{{ label }}</span></li>{% endfor %}</ul>
-      {% else %}<p class="muted" style="margin:0">{% if info.status == "trading" %}예약된 작업이 없습니다.{% else %}오늘은 거래일이 아니라 예약 작업이 쉬어요.{% endif %}</p>{% endif %}
+      {% else %}<p class="muted m0">{% if info.status == "trading" %}예약된 작업이 없습니다.{% else %}오늘은 거래일이 아니라 예약 작업이 쉬어요.{% endif %}</p>{% endif %}
     </section>
 
     <section class="card" aria-labelledby="cand-h">
@@ -110,13 +110,13 @@
           <span class="r">{% if c.last_research %}{{ c.last_research.status }}{% else %}미조사{% endif %}</span></li>
         {% endfor %}
       </ol>
-      <p class="muted" style="margin:12px 0 0;font-size:12.5px">{{ dash.candidates.as_of }} 기준 순위만 공개(수치 비공개).</p>
-      {% else %}<p class="muted" style="margin:0">후보 목록이 아직 없습니다.</p>{% endif %}
+      <p class="muted note">{{ dash.candidates.as_of }} 기준 순위만 공개(수치 비공개).</p>
+      {% else %}<p class="muted m0">후보 목록이 아직 없습니다.</p>{% endif %}
     </section>
 
     <section class="card" aria-labelledby="bp-h">
-      <h2 id="bp-h" style="margin:0 0 6px">큰 그림</h2>
-      <p style="margin:0 0 10px;font-size:14px;color:var(--ink-2)">금리·환율·업황처럼 몇 달 단위로 보는 거시 전망 기록이에요.</p>
+      <h2 id="bp-h" class="h-tight">큰 그림</h2>
+      <p class="lead-sm">금리·환율·업황처럼 몇 달 단위로 보는 거시 전망 기록이에요.</p>
       <a href="/big-picture">Big Picture 보기 →</a>
     </section>
   </aside>
@@ -132,12 +132,12 @@
     {% for r in dash.progress["items"] %}
     <div class="progress-row">
       <a class="name" href="/research/{{ r.code }}">{{ r.name }}</a>
-      <div class="bar-track" role="img" aria-label="{{ r.name }} {{ dash.progress.total_items }}항목 중 {{ r.verified }}개 확인"><div class="bar-fill" style="width: {{ r.pct }}%"></div><div class="bar-mark" style="left: {{ dash.progress.threshold_pct }}%"></div></div>
+      {{ progress_bar(r.verified, dash.progress.total_items, dash.progress.threshold, r.name) }}
       <span class="count">{{ r.verified }}/{{ dash.progress.total_items }}</span>
     </div>
     {% endfor %}
   </div>
-  <p class="muted" style="margin:16px 0 0;font-size:13px">막대는 확인된 항목 수, 검은 눈금은 발행 기준({{ dash.progress.threshold }}개)이에요. 종목 이름을 누르면 항목별 근거를 볼 수 있어요.</p>
+  <p class="muted note">막대는 확인된 항목 수, 검은 눈금은 발행 기준({{ dash.progress.threshold }}개)이에요. 종목 이름을 누르면 항목별 근거를 볼 수 있어요.</p>
   {% else %}<div class="empty">아직 심층검증 기록이 없습니다.</div>{% endif %}
 </section>
 

@@ -455,8 +455,9 @@ def h_experiment_register(db, p, actor):  # noqa: ANN001, ANN201
     if not 1 <= len(name) <= 100:
         raise CommandError("실험 이름(1~100자)이 필요합니다.")
     p = {**p, "name": name}
-    cfg = {k: _int(p.get(k), k) for k in ("initial_capital", "duration_trading_days", "max_positions",
-                                          "max_position_bp", "cost_bps")}
+    # 최대 보유 종목·종목당 비중·거래비용은 소유자가 정하지 않는다(2026-12-16). 예전 제출 파일에 있으면 그대로 받는다.
+    cfg = {k: _int(p.get(k), k) for k in ("initial_capital", "duration_trading_days")}
+    cfg |= {k: _int(p.get(k), k) for k in ("max_positions", "max_position_bp", "cost_bps") if p.get(k) not in (None, "")}
     try:
         exp = register(db, str(p.get("name") or ""), cfg, actor)
     except LifecycleError as e:

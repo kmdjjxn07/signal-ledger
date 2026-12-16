@@ -87,7 +87,7 @@ def export_compat(db: Session) -> dict:
         runs.append({"id": exp.id, "name": exp.name, "status": exp.status, "executionOwner": exp.execution_owner,
                      "config": {"initialCapital": exp.initial_capital, "durationTradingDays": exp.duration_trading_days,
                                 "maxPositions": exp.max_positions, "maxPositionPct": exp.max_position_bp / 100,
-                                "costBps": exp.cost_bps, "benchmark": exp.benchmark},
+                                "costBps": exp.cost_bps, "costModel": exp.cost_model, "benchmark": exp.benchmark},
                      "startDate": exp.start_date.isoformat() if exp.start_date else None,
                      "endDate": exp.end_date.isoformat() if exp.end_date else None,
                      "events": [{"seq": e.seq, "type": e.type, "at": e.at.isoformat(), "payload": e.payload,

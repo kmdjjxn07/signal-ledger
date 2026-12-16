@@ -23,6 +23,33 @@ def trade_cost(notional_krw: int, cost_bps: int) -> int:
     return ceil_div(notional_krw * cost_bps, 10000)
 
 
+# 실제 거래비용(2026-12-16 소유자 결정으로 고정). 실험에 cost_model="krx-real-2026"으로 기록된다.
+#  - 매매 수수료: 한국투자증권 뱅키스 온라인 국내주식 0.0140527% (매수·매도 모두)
+#  - 증권거래세: 매도 시 0.20% (2026-01-01 양도분부터 코스피 0.05% + 농어촌특별세 0.15%, 코스닥 0.20%)
+#  - 원 미만 절사(증권사·세금 계산 관행)
+REAL_COST_MODEL = "krx-real-2026"
+REAL_COMMISSION_PPB = 140_527      # 0.0140527% = 140,527 / 10^9
+REAL_SELL_TAX_PPB = 2_000_000      # 0.20% = 2,000,000 / 10^9
+
+
+def real_trade_cost(notional_krw: int, side: str) -> int:
+    if notional_krw < 0:
+        raise ValueError("음수 금액은 허용하지 않습니다")
+    if side not in ("buy", "sell"):
+        raise ValueError("side는 buy 또는 sell")
+    cost = notional_krw * REAL_COMMISSION_PPB // 1_000_000_000
+    if side == "sell":
+        cost += notional_krw * REAL_SELL_TAX_PPB // 1_000_000_000
+    return cost
+
+
+def experiment_cost(exp, side: str, notional_krw: int) -> int:  # noqa: ANN001
+    """실험에 기록된 비용 방식대로 계산. 예전 실험(flat-bps-v1)은 등록 때 정한 bp를 그대로 쓴다."""
+    if getattr(exp, "cost_model", None) == REAL_COST_MODEL:
+        return real_trade_cost(notional_krw, side)
+    return trade_cost(notional_krw, exp.cost_bps)
+
+
 def pct_change(new: int, base: int, places: int = 2) -> Decimal:
     """(new/base - 1) × 100 을 Decimal로 계산."""
     if base <= 0:

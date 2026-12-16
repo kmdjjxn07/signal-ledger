@@ -63,16 +63,23 @@ AI_SCHEMA = {
 }
 
 
-RULES_ID = "rules-hypothesis-v1"
+RULES_ID = "rules-hypothesis-v2"  # v2(2026-12-16): 가격 손절 없음·하락 시 추가매수·현금 일부 남김
 
 
 def rule_decide(db: Session, compared: list, st, prices: dict, cfg: dict, quote, now, daily: bool = False) -> dict:  # noqa: ANN001
     """규칙 기반 판단(AI 판단기 대체). 같은 입력이면 항상 같은 결론.
     - 매수: 비교 후보 중 '상승' 활성 가설(점수는 가설 발행 때 기록된 5축 점수 그대로)이 있는 종목.
       손절선 = 직전 KRX 공식 종가 × (1 - stop_loss_bp), 기대 시나리오 = reward_bp.
-    - 매도: 보유 종목의 가설이 활성이 아니게 됐거나(무효화·판정 종료), 가격이 손절선 이하일 때
-      (intraday: 장중 현재가 / daily: 직전 KRX 공식 종가). 위험 경고 매도는 _apply에서 공통으로 처리."""
+    - 매도: 보유 종목의 가설이 활성이 아니게 됐을 때(사실 기반 무효화·판정 종료). 위험 경고 매도는 _apply에서 공통 처리.
+      가격 손절(직전 종가·현재가가 손절선 이하)은 price_stop_enabled일 때만(2026-12-16부터 기본 꺼짐: 성과는 종료일 수익률로만 본다).
+      손절선 가격은 기록용 참고값으로만 남는다.
+    - 추가매수: 이미 가진 종목의 가설이 살아 있고 직전 공식 종가가 평균 매수가보다 add_on_drop_bp 이상 낮으면
+      남은 현금의 add_on_cash_bp만큼 더 산다. 평균 매수가가 내려가므로 다시 그만큼 더 떨어져야 다음 추가매수.
+    - 처음 매수: 종목당 상한 없이, initial_deploy_bp(자산 대비)를 보유 종목 수 + 오늘 새 Core 후보 수로 똑같이 나눈다."""
     stop_bp, reward_bp = int(cfg.get("stop_loss_bp", 800)), int(cfg.get("reward_bp", 1600))
+    price_stop = bool(cfg.get("price_stop_enabled", False))
+    held = {p.code: p for p in st.held}
+    nav = st.nav(prices)
     compared_out = []
     for c in compared:
         h = db.scalar(select(Hypothesis).where(Hypothesis.uid == c.thesis_id)) if c.thesis_id else None
@@ -81,13 +88,31 @@ def rule_decide(db: Session, compared: list, st, prices: dict, cfg: dict, quote,
             continue
         scores = {a: int((h.score_breakdown or {}).get(a, 0)) for a in AXES}
         inval_price = c.official_close * (10_000 - stop_bp) // 10_000
+        add_on_bp = 0
+        if c.code in held:
+            p = held[c.code]
+            drop_bp = int(cfg.get("add_on_drop_bp", 1000))
+            avg = p.cost_basis / p.quantity if p.quantity else 0
+            if not (avg and c.official_close <= avg * (10_000 - drop_bp) / 10_000 and nav and st.cash > 0):
+                compared_out.append({"code": c.code, "scores": scores, "action": "pass"})  # 보유 유지
+                continue
+            add_on_bp = max(1, st.cash * int(cfg.get("add_on_cash_bp", 5000)) // nav)
         compared_out.append({
             "code": c.code, "scores": scores, "action": "buy", "catalyst": h.catalyst,
             "not_priced_reason": h.not_priced_reason, "counter_scenario": h.counter_scenario,
             "invalidation_condition": f"{h.invalidation} / 또는 {inval_price:,}원(직전 공식 종가 -{stop_bp / 100:g}%) 이하",
             "invalidation_price": inval_price, "next_check": h.next_check,
             "event_risk": f"가설 반대 시나리오: {h.counter_scenario}", "reward_scenario_pct": reward_bp / 100,
-            "target_weight_bp": cfg.get("max_position_bp", 3500) if h.quality_tier == "Core" else 0})
+            "target_weight_bp": add_on_bp, "core": h.quality_tier == "Core" and not add_on_bp,
+            "add_on": bool(add_on_bp)})
+    # 비중(2026-12-16 소유자 결정): 종목당 상한 없이, 이미 가진 종목과 오늘 살 Core 후보 수로 자산을 똑같이 나눈다.
+    # 후보가 1개뿐이고 보유가 없으면 그 종목에 전부(현금·손실 한도·업종 한도 검사는 그대로 적용). 탐색 후보는 0 → 탐색 비중 범위.
+    core_buys = [c for c in compared_out if c["action"] == "buy" and c.pop("core", False)]
+    for c in compared_out:
+        c.pop("core", None)
+    deploy_bp = int(cfg.get("initial_deploy_bp", 7000))
+    for c in core_buys:
+        c["target_weight_bp"] = deploy_bp // (len(core_buys) + len(st.held))
     reviews = []
     for p in st.held:
         h = db.scalar(select(Hypothesis).where(Hypothesis.uid == p.thesis_id)) if p.thesis_id else None
@@ -97,12 +122,12 @@ def rule_decide(db: Session, compared: list, st, prices: dict, cfg: dict, quote,
             status, sell, progress = "무효화", True, f"가설 상태: {h.status if h else '없음'}"
         elif daily:
             price = prices.get(p.code)
-            if price and p.invalidation_price and price <= p.invalidation_price:
+            if price_stop and price and p.invalidation_price and price <= p.invalidation_price:
                 status, sell, progress = "무효화", True, f"직전 공식 종가 {price:,}원 ≤ 손절선 {p.invalidation_price:,}원"
         else:
             q = quote.fetch(p.code) if quote is not None else None
             price = (q.data or {}).get("price") if (q is not None and q.ok and isinstance(q.data, dict)) else None
-            if price and p.invalidation_price and price <= p.invalidation_price:
+            if price_stop and price and p.invalidation_price and price <= p.invalidation_price:
                 status, sell, progress = "무효화", True, f"장중 현재가 {price:,}원 ≤ 손절선 {p.invalidation_price:,}원"
         tp_bp = int(cfg.get("take_profit_bp", 0) or 0)  # 0이면 익절 규칙 꺼짐(기본). 켜는 것은 소유자 결정.
         if not sell and tp_bp > 0 and price and p.quantity:
@@ -220,7 +245,7 @@ class Engine:
         if exp.end_date and today > exp.end_date:
             return {"result": "skipped", "reason": "운용기간 종료 — 정산 작업 대상"}
 
-        cfg = {**get_setting(db, "paper_defaults"), "min_trading_value_krw": 1_000_000_000, "max_sector_bp": 5000}
+        cfg = {**get_setting(db, "paper_defaults"), "min_trading_value_krw": 1_000_000_000}
         daily = self.mode == "daily"
         if daily:
             fills = fill_close_orders(db, exp, now, cfg, actor=ACTOR)  # 지난 종가 주문 정리(아침 작업이 못 했을 때)
@@ -343,7 +368,8 @@ class Engine:
                 reasons.append("무효화 가격이 올바르지 않음")
             if not isinstance(prop.get("reward_scenario_pct"), (int, float)):
                 reasons.append("비용 후 보상 시나리오 누락")
-            exploration = total < 7
+            add_on = bool(prop.get("add_on")) and code in {p.code for p in st.held}
+            exploration = total < 7 and not add_on  # 추가매수는 탐색 비중 범위를 적용하지 않음
             if reasons:
                 rejected.append({"code": code, "reason": "; ".join(reasons)})
                 continue
@@ -351,7 +377,12 @@ class Engine:
             if exploration:
                 target = min(max(target, cfg["exploration_min_bp"]), cfg["exploration_max_bp"])
             target = min(target, exp.max_position_bp)
-            qty = risk.size_buy(exp, st, c.official_close, inval, target, prices, cfg)
+            # 종가 체결(daily)은 체결 가격이 판단 때 본 직전 종가보다 오를 수 있다. 비중·현금이 꽉 차게 사면
+            # 조금만 올라도 체결 때 재검증에서 취소되므로, 그만큼 높은 가격을 가정해 수량을 잡는다.
+            size_price = c.official_close
+            if daily:
+                size_price = c.official_close * (10_000 + int(cfg.get("close_fill_buffer_bp", 500))) // 10_000
+            qty = risk.size_buy(exp, st, size_price, inval, target, prices, cfg)
             if qty <= 0:
                 rejected.append({"code": code, "reason": "비중·손실설계(NAV 1%)·현금 조건을 만족하는 정수 수량 없음"})
                 continue

@@ -36,16 +36,18 @@
 {% if not static_site %}
 <section class="card">
   <h2>새 실험 등록</h2>
-  <p class="muted">아래 값은 새 서비스의 제안 기본값입니다(과거 설정 복원 아님). 첫 실제 판단 후에는 바꿀 수 없고, 그 판단 거래일이 시작일이 됩니다.</p>
+  <p class="muted">가상 자본과 운용 기간만 정합니다. 첫 실제 판단 후에는 바꿀 수 없고, 그 판단 거래일이 시작일이 됩니다.</p>
+  <ul class="muted">
+    <li>보유 종목 수·종목당 비중은 정하지 않습니다. 그날 살 만한 가설 종목 수에 맞춰 나눠 삽니다(1종목이면 한 종목에 몰아서).</li>
+    <li>거래비용은 실제 값으로 고정: 수수료 0.0140527%(한국투자증권 온라인, 매수·매도) + 매도 시 증권거래세 0.20%.</li>
+    <li>20거래일처럼 다음 해로 넘어가는 기간은 그해 거래소 휴장일이 공식 등록된 뒤에 시작할 수 있습니다.</li>
+  </ul>
   <form class="stack" method="post" action="/admin/experiments">
     <input type="hidden" name="csrf_token" value="{{ csrf }}">
     <label>이름 <input name="name" required maxlength="100"></label>
     <div class="grid">
       <label>가상 자본(원) <input name="initial_capital" inputmode="numeric" value="1000000" required></label>
       <label>운용 기간(거래일) <input name="duration_trading_days" inputmode="numeric" value="5" required></label>
-      <label>최대 보유 종목 <input name="max_positions" inputmode="numeric" value="3" required></label>
-      <label>종목당 최대 비중(bp, 3500 = 35%) <input name="max_position_bp" inputmode="numeric" value="3500" required></label>
-      <label>거래별 비용(bp, 15 = 0.15%) <input name="cost_bps" inputmode="numeric" value="15" required></label>
     </div>
     <button type="submit">등록</button>
   </form>

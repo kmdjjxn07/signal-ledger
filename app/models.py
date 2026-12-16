@@ -363,7 +363,8 @@ class LegacyRecord(Base):
 
 # ---------------------------------------------------------------- 모의운용
 
-EXPERIMENT_CONFIG_FIELDS = {"initial_capital", "duration_trading_days", "max_positions", "max_position_bp", "cost_bps"}
+EXPERIMENT_CONFIG_FIELDS = {"initial_capital", "duration_trading_days", "max_positions", "max_position_bp", "cost_bps",
+                            "cost_model"}
 
 
 class Experiment(Base):
@@ -375,6 +376,8 @@ class Experiment(Base):
     max_positions: Mapped[int] = mapped_column(Integer)
     max_position_bp: Mapped[int] = mapped_column(Integer)
     cost_bps: Mapped[int] = mapped_column(Integer)
+    # 거래비용 방식: flat-bps-v1(매수·매도 같은 bp, 예전 실험) / krx-real-2026(실제 수수료·세금 고정, 2026-12-16~)
+    cost_model: Mapped[str] = mapped_column(String(30), default="flat-bps-v1", server_default="flat-bps-v1")
     benchmark: Mapped[str] = mapped_column(String(20), default="IDX:KOSPI")
     # 등록 / 첫판단대기 / 운용중 / 정산대기 / 검증완료 / 폐기
     status: Mapped[str] = mapped_column(String(20), default="등록")

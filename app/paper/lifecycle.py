@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Experiment
-from app.money import pct_change, trade_cost
+from app.money import REAL_COST_MODEL, experiment_cost, pct_change
 from app.paper.ledger import append_event, events, replay, verify_chain
 from app.services.audit import audit
 from app.services.calendar import CalendarUnknown, add_trading_days
@@ -35,18 +35,32 @@ class LifecycleError(Exception):
     pass
 
 
+REQUIRED = ("initial_capital", "duration_trading_days")
+# 2026-12-16 소유자 결정: 최대 보유 종목 수·종목당 최대 비중은 정하지 않는다(상황에 맞게 나눠 삼).
+# 값을 주지 않으면 '제한 없음'(상한값)으로 기록한다. 거래비용도 주지 않으면 실제 수수료·세금(krx-real-2026)으로 고정.
+AUTO = {"max_positions": LIMITS["max_positions"][1], "max_position_bp": LIMITS["max_position_bp"][1]}
+
+
 def register(db: Session, name: str, config: dict, actor: str) -> Experiment:
+    config = dict(config)
+    for k, v in AUTO.items():
+        if config.get(k) in (None, ""):
+            config[k] = v
+    cost_model = "flat-bps-v1"
+    if config.get("cost_bps") in (None, ""):
+        config["cost_bps"], cost_model = 0, REAL_COST_MODEL
     for k, (lo, hi) in LIMITS.items():
         v = config.get(k)
         if not isinstance(v, int) or not (lo <= v <= hi):
             raise LifecycleError(f"{k}는 {lo}~{hi} 사이 정수여야 합니다.")
     exp = Experiment(name=name.strip() or "이름 없는 실험", status="첫판단대기", execution_owner="engine",
-                     **{k: config[k] for k in LIMITS})
+                     cost_model=cost_model, **{k: config[k] for k in LIMITS})
     db.add(exp)
     db.flush()
-    append_event(db, exp, "lifecycle", {"status": "첫판단대기", "config": {k: config[k] for k in LIMITS},
+    recorded = {**{k: config[k] for k in LIMITS}, "cost_model": cost_model}
+    append_event(db, exp, "lifecycle", {"status": "첫판단대기", "config": recorded,
                                         "note": "등록. 시작일은 첫 실제 판단 거래일로 고정됨"}, utcnow(), actor=actor)
-    audit(db, actor, "experiment.register", str(exp.id), {k: config[k] for k in LIMITS})
+    audit(db, actor, "experiment.register", str(exp.id), recorded)
     return exp
 
 
@@ -111,7 +125,7 @@ def try_verify(db: Session, exp: Experiment, actor: str) -> dict:
             problems.append(f"{p.code} 수량이 음수입니다.")
     for f in events(db, exp.id, "fill"):
         pl = f.payload
-        if pl["cost"] != trade_cost(pl["quantity"] * pl["fill_price"], exp.cost_bps):
+        if pl["cost"] != experiment_cost(exp, pl["side"], pl["quantity"] * pl["fill_price"]):
             problems.append(f"fill seq {f.seq}: 비용 재계산 불일치")
     prices, missing = {}, []
     for p in st.held:

@@ -137,5 +137,5 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | `test_kis_error_and_unconfigured` | 토큰 만료 등 오류 → 인증 실패, 키 없으면 미설정 |
 | `test_collect_flows_stores_provisional_then_confirmed` | 09:30 전 조회 안 함, 같은 값 재저장 안 함, 잠정·확정 분리 저장 |
 | `test_investor_flows_are_encrypted_in_public_state` | 수급 숫자는 공개 상태에 암호문으로만 |
-| `test_rule_decider_buys_with_kis_quote_and_stops_out` | AI 판단기 없이 활성 가설로 규칙 매수, KIS 현재가로 즉시 체결, 장중 손절선 이탈 시 매도, 해시 체인 정상 |
+| `test_rule_decider_buys_with_kis_quote_and_stops_out` | AI 판단기 없이 활성 가설로 규칙 매수, KIS 현재가로 즉시 체결, 기본값은 손절선 이탈해도 보유 유지·설정으로 켜면 매도, 해시 체인 정상 |
 | `test_kis_observation_outside_session_is_ineligible` | KIS 관측은 거래소 캘린더상 정규장 안에서만 적격 |

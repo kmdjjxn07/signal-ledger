@@ -40,15 +40,22 @@ DEFAULTS: dict[str, dict] = {
     "paper_defaults": {
         "initial_capital": 1_000_000,
         "duration_trading_days": 5,
-        "max_positions": 3,
-        "max_position_bp": 3500,
-        "cost_bps": 15,
+        # 최대 보유 종목·종목당 비중·거래비용은 실험마다 자동(제한 없음·실제 수수료 고정, 2026-12-16 소유자 결정)
         "fill_window_sec": 120,
         # 규칙 기반 판단(rules-hypothesis-v1, AI 판단기가 없을 때): 손절선 = 직전 공식 종가 -8%, 기대 시나리오 +16%
         "stop_loss_bp": 800,
         "reward_bp": 1600,
         "take_profit_bp": 0,  # 익절 규칙(평균 매수가 대비 이만큼 오르면 매도). 0 = 꺼짐 — 켤지는 소유자 결정
-        "max_loss_bp_of_nav": 100,
+        # 2026-12-16 소유자 결정: 손실 한도·업종 한도 없이 손절선(stop_loss_bp)만 둔다 → 한 종목 풀매수 가능.
+        # (예전 값: 손실 한도 NAV 1% = 100, 업종 합계 50% = 5000)
+        "max_loss_bp_of_nav": 10_000,  # 한 번 매수에서 손절선까지 갔을 때 손실(비용 포함) 한도, NAV 대비
+        "max_sector_bp": 10_000,       # 같은 업종 합계 비중 한도
+        # 2026-12-16 소유자 결정: 가격 손절 없음(성과는 종료일 수익률로만), 떨어지면 추가매수.
+        "price_stop_enabled": False,  # True면 예전처럼 손절선(stop_loss_bp) 아래에서 매도
+        "add_on_drop_bp": 1000,       # 평균 매수가보다 10% 이상 낮으면 추가매수
+        "add_on_cash_bp": 5000,       # 추가매수 때 남은 현금의 50%를 씀
+        "initial_deploy_bp": 7000,    # 처음 살 때 자산의 70%까지(나머지는 추가매수용 현금)
+        "close_fill_buffer_bp": 500,  # 종가 체결 수량을 잡을 때 가정하는 가격 상승 여유(5%)
         "exploration_min_bp": 1000,
         "exploration_max_bp": 1500,
     },

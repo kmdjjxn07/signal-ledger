@@ -88,7 +88,7 @@ def fill_pending_close_orders(db: Session, now: datetime) -> dict:
     """종가 체결 주문(daily 모드)을 KRX 공식 종가가 들어온 만큼 체결한다."""
     from app.paper.execution import fill_close_orders
     from app.services.settings_store import get_setting as _gs
-    cfg = {**_gs(db, "paper_defaults"), "min_trading_value_krw": 1_000_000_000, "max_sector_bp": 5000}
+    cfg = {**_gs(db, "paper_defaults"), "min_trading_value_krw": 1_000_000_000}
     out = {}
     for exp in db.scalars(select(Experiment).where(Experiment.status.in_(["운용중"]),
                                                    Experiment.execution_owner == "engine")):

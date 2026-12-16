@@ -240,6 +240,9 @@ def test_window_expiry_no_carry_over(world):
 
 def test_revalidation_at_fill_price_cancels(world):
     db = world
+    # 손실 한도는 2026-12-16부터 기본값이 '없음'이지만, 설정으로 켜면 체결가 기준으로 다시 검사한다.
+    put_setting(db, "paper_defaults", {**get_setting(db, "paper_defaults"), "max_loss_bp_of_nav": 100})
+    db.commit()
     exp = register(db, "실험", CFG, "owner:t")
     clock = clock_at_10am()
     out = Engine(db, ai=FakeAI(ai_buy()), quote=FakeQuote(clock, [3], price="70,500"), clock=clock).run_cycle(exp)
@@ -357,11 +360,19 @@ def test_rule_decider_buys_with_kis_quote_and_stops_out(world):
     st = replay(db, exp)
     assert len(st.held) == 1 and st.held[0].invalidation_price == 70_000 * 9200 // 10_000
     decision = db.query(PaperEvent).filter_by(experiment_id=exp.id, type="decision").first()
-    assert decision.payload["ai_model"] == "rules-hypothesis-v1"
+    assert decision.payload["ai_model"] == "rules-hypothesis-v2"
     assert verify_chain(db, exp.id)[0]
-    # 다음 주기: 현재가가 손절선 이하로 떨어지면 규칙이 매도
+    # 다음 주기: 현재가가 손절선 아래로 떨어져도 기본값(가격 손절 없음)이면 팔지 않는다(2026-12-16 소유자 결정)
     clock.t += timedelta(minutes=15)
     quote.price = 64_000
+    out_hold = Engine(db, ai=NoAI(), quote=quote, clock=clock, poll_interval=5).run_cycle(exp)
+    db.commit()
+    assert not any(o["side"] == "sell" for o in out_hold.get("orders", [])), out_hold
+    assert replay(db, exp).held
+    # 설정으로 가격 손절을 켜면 예전처럼 매도
+    put_setting(db, "paper_defaults", {**get_setting(db, "paper_defaults"), "price_stop_enabled": True})
+    db.commit()
+    clock.t += timedelta(minutes=15)
     out2 = Engine(db, ai=NoAI(), quote=quote, clock=clock, poll_interval=5).run_cycle(exp)
     db.commit()
     assert any(o["side"] == "sell" and o["result"] == "filled" for o in out2["orders"]), out2
@@ -467,3 +478,76 @@ def test_take_profit_rule_off_by_default_and_sells_when_enabled(world):
     assert any(o["side"] == "sell" for o in out2.get("orders", [])), out2
     dec = [e for e in db.query(PaperEvent).filter_by(experiment_id=exp.id, type="decision")][-1]
     assert any(r.get("thesis_status") == "목표 도달" for r in dec.payload.get("position_reviews", []))
+
+
+def test_real_cost_model_commission_and_sell_tax():
+    """2026-12-16 소유자 결정: 수수료 0.0140527%(매수·매도) + 매도 증권거래세 0.20%, 원 미만 절사."""
+    from app.money import real_trade_cost
+    assert real_trade_cost(1_000_000, "buy") == 140          # 1,000,000 × 0.0140527% = 140.527 → 140
+    assert real_trade_cost(1_000_000, "sell") == 140 + 2_000  # + 0.20% 거래세
+    assert real_trade_cost(0, "sell") == 0
+
+
+def test_register_without_limits_uses_auto_and_real_cost(world):
+    db = world
+    exp = register(db, "자동", {"initial_capital": 1_000_000, "duration_trading_days": 5}, "owner:t")
+    assert exp.cost_model == "krx-real-2026" and exp.cost_bps == 0
+    assert exp.max_positions == 20 and exp.max_position_bp == 10_000  # 제한 없음
+    legacy = register(db, "예전", CFG, "owner:t")
+    assert legacy.cost_model == "flat-bps-v1" and legacy.cost_bps == 15
+
+
+def test_single_candidate_can_take_most_of_cash_in_daily_mode(world):
+    """후보 1개·보유 없음이면 한 종목에 몰아서 산다(손절선만, 손실·업종 한도 없음). 종가가 조금 올라도 체결된다."""
+    db = world
+    exp = register(db, "풀매수", {"initial_capital": 1_000_000, "duration_trading_days": 3}, "owner:t")
+    db.commit()
+    clock = clock_at_10am()
+
+    class OffQuote(FakeQuote):
+        enabled = False
+    out = Engine(db, ai=NoAI(), quote=OffQuote(clock, [5]), clock=clock).run_cycle(exp)
+    db.commit()
+    assert out["result"] == "decided", out
+    order = db.query(PaperEvent).filter_by(experiment_id=exp.id, type="order").one().payload
+    from app.jobs import fill_pending_close_orders
+    add_price(db, "005930", TODAY, 72_000)  # 직전 종가보다 약 3% 상승
+    db.commit()
+    res = fill_pending_close_orders(db, datetime(2026, 11, 24, 23, 40))[str(exp.id)]
+    assert res[0]["result"] == "filled", res
+    fill = db.query(PaperEvent).filter_by(experiment_id=exp.id, type="fill").one().payload
+    invested = order["quantity"] * 72_000
+    assert 600_000 < invested <= 700_000, invested  # 자산의 70%(나머지는 추가매수용). 예전 규칙이면 약 12%만 샀음
+    assert fill["cost"] == invested * 140_527 // 1_000_000_000  # 매수: 수수료만
+    st = replay(db, exp)
+    assert st.cash == 1_000_000 - invested - fill["cost"] and st.cash >= 0
+
+
+def test_add_on_buy_when_price_falls_ten_percent(world):
+    """가격 손절 없음: 평균 매수가보다 10% 이상 떨어지고 가설이 살아 있으면 남은 현금의 절반으로 추가매수."""
+    from app.jobs import fill_pending_close_orders
+    db = world
+    exp = register(db, "물타기", {"initial_capital": 1_000_000, "duration_trading_days": 5}, "owner:t")
+    db.commit()
+
+    class OffQuote(FakeQuote):
+        enabled = False
+    clock = clock_at_10am()
+    Engine(db, ai=NoAI(), quote=OffQuote(clock, [5]), clock=clock).run_cycle(exp)
+    add_price(db, "005930", TODAY, 72_000)
+    db.commit()
+    fill_pending_close_orders(db, datetime(2026, 11, 24, 23, 40))
+    st = replay(db, exp)
+    first_qty, cash_after_first = st.held[0].quantity, st.cash
+    # 11/25 종가가 평균 매수가(72,000)보다 12.5% 낮음 → 11/26 판단에서 추가매수, 매도 없음
+    add_price(db, "005930", date(2026, 11, 25), 63_000)
+    db.commit()
+    clock2 = FakeClock(datetime(2026, 11, 26, 1, 0, 0))
+    out = Engine(db, ai=NoAI(), quote=OffQuote(clock2, [5]), clock=clock2).run_cycle(exp)
+    db.commit()
+    assert out["result"] == "decided", out
+    assert [o["side"] for o in out["orders"]] == ["buy"], out
+    order = db.query(PaperEvent).filter_by(experiment_id=exp.id, type="order").order_by(PaperEvent.seq.desc()).first()
+    spend = order.payload["quantity"] * 63_000
+    assert cash_after_first * 0.35 < spend <= cash_after_first * 0.5, (spend, cash_after_first)
+    assert first_qty > 0

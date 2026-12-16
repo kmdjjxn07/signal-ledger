@@ -12,9 +12,9 @@
     <dl class="kv">
       <dt>가상 자본</dt><dd>{{ exp.initial_capital | krw }}</dd>
       <dt>운용 기간</dt><dd>{{ exp.duration_trading_days }}거래일</dd>
-      <dt>최대 보유</dt><dd>{{ exp.max_positions }}종목</dd>
-      <dt>종목당 최대</dt><dd>{{ exp.max_position_bp / 100 }}%</dd>
-      <dt>거래비용</dt><dd>{{ exp.cost_bps }}bp</dd>
+      <dt>최대 보유</dt><dd>{% if exp.max_positions >= 20 %}제한 없음{% else %}{{ exp.max_positions }}종목{% endif %}</dd>
+      <dt>종목당 최대</dt><dd>{% if exp.max_position_bp >= 10000 %}제한 없음(상황에 맞게 나눠 삼){% else %}{{ exp.max_position_bp / 100 }}%{% endif %}</dd>
+      <dt>거래비용</dt><dd>{% if exp.cost_model == "krx-real-2026" %}실제 값 고정: 수수료 0.0140527% + 매도세 0.20%{% else %}매수·매도 각 {{ exp.cost_bps }}bp{% endif %}</dd>
       <dt>시작일</dt><dd>{{ exp.start_date or "첫 실제 판단 거래일(미정)" }}</dd>
       <dt>종료일</dt><dd>{{ exp.end_date or "—" }}</dd>
     </dl></section>

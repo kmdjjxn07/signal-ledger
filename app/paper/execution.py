@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 
 from app.models import Experiment, Observation
-from app.money import trade_cost
+from app.money import experiment_cost
 from app.paper import risk
 from app.paper.ledger import PaperViolation, append_event, replay
 from app.providers.base import ProviderResult
@@ -85,7 +85,7 @@ def execute_immediate(db: Session, exp: Experiment, order: dict, fetch: Callable
     fill = {
         "order_id": order["order_id"], "code": order["code"], "side": order["side"],
         "quantity": order["quantity"], "fill_price": chosen.price,
-        "cost": trade_cost(order["quantity"] * chosen.price, exp.cost_bps),
+        "cost": experiment_cost(exp, order["side"], order["quantity"] * chosen.price),
         "observation_id": chosen.id, "observedAt": observed_at.isoformat(), "filledAt": observed_at.isoformat(),
         "sourceGrade": "B", "executionEvidenceVersion": "source-krx-observation-v1", "priceType": "immediate",
         "raw_sha256": chosen.raw_sha256, **POLICY,
@@ -163,7 +163,7 @@ def fill_close_orders(db: Session, exp: Experiment, now: datetime, cfg: dict, *,
         close_at = datetime.combine(t, _t(15, 30), tzinfo=KST)
         fill = {
             "order_id": oid, "code": order["code"], "side": order["side"], "quantity": order["quantity"],
-            "fill_price": row.close, "cost": trade_cost(order["quantity"] * row.close, exp.cost_bps),
+            "fill_price": row.close, "cost": experiment_cost(exp, order["side"], order["quantity"] * row.close),
             "official_price_id": row.id, "observedAt": close_at.isoformat(), "filledAt": close_at.isoformat(),
             "recordedAt": now.isoformat(), "sourceGrade": "A", "executionEvidenceVersion": "krx-official-close-v1",
             "priceType": "official_close", "raw_sha256": row.raw_sha256, **CLOSE_POLICY,

@@ -350,8 +350,7 @@ async def macro_save(request: Request, db: Session = Depends(get_db)):  # noqa: 
 @router.post("/experiments", dependencies=W)
 async def experiment_register(request: Request, db: Session = Depends(get_db)):  # noqa: ANN201
     f = await request.form()
-    payload = {k: str(f.get(k, "")) for k in ("name", "initial_capital", "duration_trading_days", "max_positions",
-                                              "max_position_bp", "cost_bps")}
+    payload = {k: str(f.get(k, "")) for k in ("name", "initial_capital", "duration_trading_days")}
     return await submit(request, db, "experiment.register", payload, "/paper")
 
 

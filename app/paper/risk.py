@@ -2,7 +2,8 @@
 위험 검증기(서버 코드). AI 제안과 무관하게 이 검증을 통과해야만 주문·체결된다.
 
 검증 항목: 정수 수량, 현금(비용 포함), 최대 보유 종목 수, 종목당 최대 비중, 섹터 집중,
-탐색 비중(NAV 10~15%, 동시에 최대 1개), 무효화 손실+왕복 비용 ≤ NAV 1%, 차입·공매도 금지.
+탐색 비중(NAV 10~15%, 동시에 최대 1개), 무효화 손실+비용 ≤ NAV 한도, 차입·공매도 금지.
+(2026-12-16부터 새 실험은 종목 수·비중 제한 없음, 손실·섹터 한도 기본값 100% — 사실상 현금·차입 금지만 남음)
 NAV는 장중 참고가가 아니라 '검증 시점에 쓰는 가격'으로 계산하며, 이 값은 설계 점검용이지
 공식 NAV가 아니다(공식 NAV는 정산 시 KRX 종가로 계산).
 """
@@ -11,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from app.models import Experiment
-from app.money import trade_cost
+from app.money import experiment_cost
 from app.paper.ledger import State
 
 
@@ -42,7 +43,7 @@ def check_buy(exp: Experiment, st: State, plan: BuyPlan, prices: dict[str, int],
         v.append("보유 종목 가격이 없어 NAV를 계산할 수 없습니다.")
         return v
     notional = plan.quantity * plan.price
-    buy_cost = trade_cost(notional, exp.cost_bps)
+    buy_cost = experiment_cost(exp, "buy", notional)
     if notional + buy_cost > st.cash:
         v.append(f"현금 부족(필요 {notional + buy_cost:,}원, 보유 {st.cash:,}원). 차입 금지.")
     held_codes = {p.code for p in st.held}
@@ -63,7 +64,7 @@ def check_buy(exp: Experiment, st: State, plan: BuyPlan, prices: dict[str, int],
         lo, hi = cfg["exploration_min_bp"], cfg["exploration_max_bp"]
         if not (nav * lo <= after_value * 10000 <= nav * hi):
             v.append(f"탐색 비중은 NAV {lo / 100:.0f}~{hi / 100:.0f}% 범위여야 합니다.")
-    sell_cost_at_stop = trade_cost(plan.quantity * plan.invalidation_price, exp.cost_bps)
+    sell_cost_at_stop = experiment_cost(exp, "sell", plan.quantity * plan.invalidation_price)
     loss = (plan.price - plan.invalidation_price) * plan.quantity + buy_cost + sell_cost_at_stop
     if loss * 10000 > nav * cfg["max_loss_bp_of_nav"]:
         v.append(f"무효화 손실+비용 {loss:,}원이 NAV {cfg['max_loss_bp_of_nav'] / 100:.1f}%를 넘습니다.")
@@ -81,9 +82,9 @@ def size_buy(exp: Experiment, st: State, ref_price: int, invalidation_price: int
     budget = nav * cfg["max_loss_bp_of_nav"] // 10000
     qty = min(by_weight, budget // per_share_risk)
     while qty > 0:
-        loss = (per_share_risk * qty + trade_cost(qty * ref_price, exp.cost_bps)
-                + trade_cost(qty * invalidation_price, exp.cost_bps))
-        cash_need = qty * ref_price + trade_cost(qty * ref_price, exp.cost_bps)
+        loss = (per_share_risk * qty + experiment_cost(exp, "buy", qty * ref_price)
+                + experiment_cost(exp, "sell", qty * invalidation_price))
+        cash_need = qty * ref_price + experiment_cost(exp, "buy", qty * ref_price)
         if loss * 10000 <= nav * cfg["max_loss_bp_of_nav"] and cash_need <= st.cash:
             return int(qty)
         qty -= 1

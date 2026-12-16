@@ -108,6 +108,7 @@ def test_all_pages_render_and_secrets_hidden(client):
         assert r.headers["x-frame-options"] == "DENY" and "default-src 'self'" in r.headers["content-security-policy"]
     assert "SUPER-SECRET-KRX" not in client.get("/api/export").text
     assert "설정됨" in client.get("/admin").text
+    assert "관찰 보류 원인 통계" in client.get("/research").text
     assert csrf
 
 

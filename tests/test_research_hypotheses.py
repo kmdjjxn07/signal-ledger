@@ -205,3 +205,24 @@ def test_evaluation_events_append_only(calendar_2026):
     ev.outcome = "miss"
     with pytest.raises(LedgerViolation):
         db.flush()
+
+
+def test_hold_reason_stats_counts_unverified_items(db):
+    from app.services.research import hold_reason_stats
+    add_instrument(db, "005930")
+    items = research_items(db)
+    items["switching_cost"]["verified"] = False
+    items["news"] = {"conclusion": "", "verified": False, "source_ids": []}
+    one = add_source(db, "A")
+    items["cost_durability"]["source_ids"] = [one.id]
+    rv = submit_research(db, "005930", {"items": items, "liquidity_ok": True, "next_checks": ["주석 확인"]}, "t")
+    passed = _passed_research(db, "000660")
+    st = hold_reason_stats([rv, passed])
+    assert st["total"] == 2 and st["held"] == 1
+    rows = {r["key"]: r for r in st["rows"]}
+    assert rows["switching_cost"]["not_verified"] == 1 and rows["switching_cost"]["core"]
+    assert rows["news"]["no_conclusion"] == 1
+    assert rows["cost_durability"]["few_sources"] == 1 and rows["cost_durability"]["rate"] == 50
+    assert rows["revenue_model"]["unverified"] == 0
+    assert st["rows"][0]["unverified"] == 1  # 미확인 많은 항목이 위로
+    assert hold_reason_stats([])["total"] == 0

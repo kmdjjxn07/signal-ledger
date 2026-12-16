@@ -71,6 +71,18 @@
 </table></div>
 {% else %}<div class="empty">작성된 심층검증이 없습니다.</div>{% endif %}
 
+<h2>관찰 보류 원인 통계 <small class="muted">— 전체 심층검증 판 기준</small></h2>
+{% if hold_stats.total %}
+<p class="muted"><small>지금까지 {{ hold_stats.total }}판 중 {{ hold_stats.held }}판이 관찰 보류입니다. 항목마다 '확인됨'이 되지 못한 횟수와 이유를 셉니다.
+  이유는 한 항목에 하나만(조사 없음 → 확인 못 함 → 근거 부족 순서) 셉니다. 통과 기준을 바꾸는 표가 아니라, 조사 지침을 고칠 근거입니다.</small></p>
+<div class="table-wrap"><table>
+  <tr><th>항목</th><th>미확인</th>{% for c, label in hold_stats.categories %}<th>{{ label }}</th>{% endfor %}</tr>
+  {% for r in hold_stats.rows %}<tr><td>{{ r.label }}{% if r.core %} <span class="chip">핵심</span>{% endif %}</td>
+    <td class="num">{{ r.unverified }}/{{ hold_stats.total }} ({{ r.rate }}%)</td>
+    {% for c, label in hold_stats.categories %}<td class="num">{{ r[c] }}</td>{% endfor %}</tr>{% endfor %}
+</table></div>
+{% else %}<div class="empty">집계할 심층검증 판이 없습니다.</div>{% endif %}
+
 {% if legacy_rel %}
 <h2>과거 상대성과 기록 (legacyRelative) <small class="muted">— 신규 통계에 포함하지 않음</small></h2>
 <details><summary>{{ legacy_rel | length }}건 보기</summary>

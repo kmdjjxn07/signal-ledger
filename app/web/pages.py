@@ -104,8 +104,9 @@ def research_page(request: Request, db: Session = Depends(get_db)):  # noqa: ANN
     stats = evaluation.statistics(db, today)
     legacy_rel = db.scalars(select(LegacyRecord).where(LegacyRecord.kind == "legacyRelative")).all()
     ev = {h.id: {hz: evaluation.current_event(db, h.id, hz) for hz in ("short", "medium")} for h in hyps}
+    hold_stats = research.hold_reason_stats(db.scalars(select(ResearchVersion)).all())
     return page(request, "research.html", cand=cand, recent=recent, hyps=hyps, stats=stats, ev=ev,
-                legacy_rel=legacy_rel, today=today, item_label=ITEM_LABEL)
+                legacy_rel=legacy_rel, today=today, item_label=ITEM_LABEL, hold_stats=hold_stats)
 
 
 @router.get("/research/{code}", response_class=HTMLResponse)

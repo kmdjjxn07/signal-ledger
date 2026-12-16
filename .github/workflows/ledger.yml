@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 25
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -105,5 +105,16 @@ jobs:
         with:
           path: _site
 
+      # 업로드 직후 GitHub 쪽에서 산출물이 아직 안 보이는 일이 가끔 있어("No artifacts named github-pages"),
+      # 첫 배포가 실패하면 잠시 기다렸다가 한 번 더 시도합니다. 두 번 다 실패하면 실행이 실패로 표시됩니다.
       - id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: 배포 재시도 대기
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+
+      - id: deploy_retry
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4

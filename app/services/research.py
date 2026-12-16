@@ -117,3 +117,40 @@ def latest_for_code(db: Session, code: str) -> ResearchVersion | None:
 def history_for_code(db: Session, code: str) -> list[ResearchVersion]:
     return list(db.scalars(select(ResearchVersion).where(ResearchVersion.code == code)
                            .order_by(ResearchVersion.id.desc())))
+
+
+HOLD_CATEGORIES = (("no_conclusion", "조사 내용 없음"), ("not_verified", "작성자가 확인 못 함"),
+                   ("few_sources", "독립 근거 2개 미만"))
+
+
+def _item_category(it: dict) -> str | None:
+    if it.get("fully_verified"):
+        return None
+    if not (it.get("conclusion") or "").strip():
+        return "no_conclusion"
+    if not it.get("verified"):
+        return "not_verified"
+    return "few_sources"
+
+
+def hold_reason_stats(versions: list) -> dict:
+    """심층검증 판들에서 항목별 미확인 빈도와 이유를 집계한다(가이드 개선 근거용, 기준은 바꾸지 않음).
+
+    versions: ResearchVersion 목록(또는 items·status 속성을 가진 객체).
+    """
+    per_item = {key: {"key": key, "label": label, "unverified": 0, "core": key in CORE_ITEMS,
+                      **{c: 0 for c, _ in HOLD_CATEGORIES}} for key, label in ITEMS}
+    total = held = 0
+    for v in versions:
+        total += 1
+        held += v.status != "통과"
+        items = v.items or {}
+        for key, _ in ITEMS:
+            cat = _item_category(items.get(key) or {})
+            if cat:
+                per_item[key]["unverified"] += 1
+                per_item[key][cat] += 1
+    rows = sorted(per_item.values(), key=lambda r: (-r["unverified"], [k for k, _ in ITEMS].index(r["key"])))
+    for r in rows:
+        r["rate"] = round(r["unverified"] * 100 / total) if total else None
+    return {"total": total, "held": held, "rows": rows, "categories": list(HOLD_CATEGORIES)}

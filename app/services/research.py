@@ -31,6 +31,7 @@ ITEMS: list[tuple[str, str]] = [
 ]
 ITEM_LABEL = dict(ITEMS)
 CORE_ITEMS = ("revenue_model", "cost_durability", "switching_cost")
+PASS_MIN_VERIFIED = 8  # 통과에 필요한 확인 항목 수(9개 중)
 
 
 class ResearchError(Exception):
@@ -74,8 +75,8 @@ def submit_research(db: Session, code: str, payload: dict, actor: str) -> Resear
     failed: list[str] = []
     if ev["investigated"] < 9:
         failed.append(f"9항목 중 {ev['investigated']}개만 조사됨")
-    if ev["fully_verified"] < 8:
-        failed.append(f"확인된 항목 {ev['fully_verified']}개(8개 이상 필요)")
+    if ev["fully_verified"] < PASS_MIN_VERIFIED:
+        failed.append(f"확인된 항목 {ev['fully_verified']}개({PASS_MIN_VERIFIED}개 이상 필요)")
     core_ok = all(ev["items"][k]["fully_verified"] for k in CORE_ITEMS)
     if not core_ok:
         failed.append("핵심 항목 미통과: " + ", ".join(ITEM_LABEL[k] for k in CORE_ITEMS

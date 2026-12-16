@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}쉬운 용어 사전 · 시그널 원장{% endblock %}
 {% block content %}
-<h1>쉬운 용어 사전</h1>
+<div class="page-head"><div><p class="eyebrow">처음 보는 말 풀이</p><h1>쉬운 용어 사전</h1></div></div>
 <div class="card"><dl class="kv">
 {% for t, d in terms %}<dt><strong>{{ t }}</strong></dt><dd>{{ d }}</dd>{% endfor %}
 </dl></div>

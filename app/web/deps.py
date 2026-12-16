@@ -54,7 +54,14 @@ def _signed(v: Decimal | str | None) -> str:
     return fmt_pct(Decimal(str(v)))
 
 
-templates.env.filters.update({"kst": fmt_kst, "krw": fmt_krw, "pct": _signed, "idx": _fmt_index, "price": _price,
+def _date_long(d: date | None) -> str:
+    """2026-12-16 → '2026년 12월 16일 수요일'."""
+    if d is None:
+        return "—"
+    return f"{d.year}년 {d.month}월 {d.day}일 {'월화수목금토일'[d.weekday()]}요일"
+
+
+templates.env.filters.update({"date_long": _date_long, "kst": fmt_kst, "krw": fmt_krw, "pct": _signed, "idx": _fmt_index, "price": _price,
                               "status_ko": _status_ko, "d": _date, "to_kst": to_kst})
 
 

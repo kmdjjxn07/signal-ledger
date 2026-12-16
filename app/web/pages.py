@@ -17,7 +17,7 @@ from app.paper.lifecycle import verified_summary
 from app.providers.dart import DartProvider
 from app.providers.naver import NaverQuoteProvider
 from app.security import COOKIE_NAME, end_session
-from app.services import evaluation, holdings as holdings_svc, macro_outlook, research
+from app.services import dashboard, evaluation, holdings as holdings_svc, macro_outlook, research
 from app.services.briefings import KIND_LABEL, STATUS_LABEL, archive, latest_any, latest_published
 from app.services.calendar import day_info, previous_trading_day
 from app.services.market_data import latest_official, log_fetch, record_observation
@@ -64,7 +64,11 @@ def today_page(request: Request, db: Session = Depends(get_db)):  # noqa: ANN201
     close = latest_published(db, "close", today)
     close_any = latest_any(db, "close", today)
     last_close = latest_published(db, "close")
-    return page(request, "today.html", today=today, info=info, pre=pre, pre_any=pre_any, close=close,
+    dash = {"indexes": dashboard.index_cards(db, today), "paper": dashboard.paper_card(db),
+            "alerts": dashboard.alert_card(db, today), "progress": dashboard.research_progress(db),
+            "candidates": dashboard.candidates(), "schedule": dashboard.schedule(db, info.status == "trading"),
+            "last_run": dashboard.last_run(db)}
+    return page(request, "today.html", today=today, info=info, pre=pre, pre_any=pre_any, close=close, dash=dash,
                 close_any=close_any, last_close=last_close if (last_close and last_close != close) else None,
                 kind_label=KIND_LABEL, status_label=STATUS_LABEL, sources=_source_map(db, [pre, pre_any, close,
                                                                                          close_any, last_close]))
@@ -105,7 +109,11 @@ def research_page(request: Request, db: Session = Depends(get_db)):  # noqa: ANN
     legacy_rel = db.scalars(select(LegacyRecord).where(LegacyRecord.kind == "legacyRelative")).all()
     ev = {h.id: {hz: evaluation.current_event(db, h.id, hz) for hz in ("short", "medium")} for h in hyps}
     hold_stats = research.hold_reason_stats(db.scalars(select(ResearchVersion)).all())
-    return page(request, "research.html", cand=cand, recent=recent, hyps=hyps, stats=stats, ev=ev,
+    codes = {r.code for r in recent} | ({cand.code} if cand else set())
+    names = {i.code: i.name for i in db.scalars(select(Instrument).where(Instrument.code.in_(codes)))} if codes else {}
+    active = [h for h in hyps if h.status in ("활성", "중기추적")]
+    return page(request, "research.html", cand=cand, recent=recent, hyps=hyps, stats=stats, ev=ev, names=names,
+                active_count=len(active), threshold=research.PASS_MIN_VERIFIED,
                 legacy_rel=legacy_rel, today=today, item_label=ITEM_LABEL, hold_stats=hold_stats)
 
 

@@ -40,8 +40,8 @@
   {% if c.facts %}
   <ul class="facts">
     {% for f in c.facts %}
-    <li>{{ f.text }}{% if f.value %}: <span class="fact-value">{{ f.value }}</span>{% endif %}
-      {% if f.detail %}<small> ({{ f.detail }})</small>{% endif %}
+    <li><div class="fact-row"><span>{{ f.text }}</span>{% if f.value %}<span class="fact-value">{{ f.value }}</span>{% endif %}</div>
+      {% if f.detail %}<small>{{ f.detail }}</small>{% endif %}
       <details><summary>출처</summary>{{ source_line(sources.get(f.source_id)) }}</details></li>
     {% endfor %}
   </ul>
@@ -72,3 +72,8 @@
   </details>
   {% endif %}
 {% endmacro %}
+
+
+{% macro progress_bar(verified, total=9, threshold=8, label="") -%}
+  <div class="bar-track" role="img" aria-label="{{ label }} {{ total }}항목 중 {{ verified }}개 확인 (기준 {{ threshold }}개)"><div class="bar-fill" style="width: {{ (100 * verified / total) | round(1) }}%"></div><div class="bar-mark" style="left: {{ (100 * threshold / total) | round(1) }}%"></div></div>
+{%- endmacro %}

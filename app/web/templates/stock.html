@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{{ inst.name }} · 종목 · 시그널 원장{% endblock %}
 {% block content %}
-<div class="page-head"><div><h1>{{ inst.name }} <small class="mono muted">{{ inst.code }}</small></h1>
+<div class="page-head"><div><p class="eyebrow"><a href="/search">종목</a> › 공식 가격·공시</p><h1>{{ inst.name }} <small class="mono muted">{{ inst.code }}</small></h1>
   <div class="muted">{{ inst.market or "" }} · {{ "ETF" if inst.is_etf else "기업" }}{% if inst.corp_code %} · DART {{ inst.corp_code }}{% endif %}</div></div>
-  {% if not inst.is_etf %}<a class="btn secondary" href="/research/{{ inst.code }}">Research 보기</a>{% endif %}</div>
+  {% if not inst.is_etf %}<a class="btn secondary" href="/research/{{ inst.code }}">심층검증 보기</a>{% endif %}</div>
 
 {% if not static_site %}<section class="card quote-box" data-quote-code="{{ inst.code }}" data-state="idle">
   <h2>참고 시세 <span class="grade">B</span> <small class="muted">공식 평가 아님</small></h2>

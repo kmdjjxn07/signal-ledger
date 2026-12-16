@@ -1,23 +1,37 @@
 {% extends "base.html" %}
-{% from "macros.html" import status_chip, outcome, direction %}
-{% block title %}Research & Theses · 시그널 원장{% endblock %}
+{% from "macros.html" import status_chip, outcome, direction, progress_bar %}
+{% block title %}연구·가설 · 시그널 원장{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Research &amp; Theses</h1>
+<div class="page-head">
+  <div><p class="eyebrow">Research &amp; Theses · 심층검증 → 가설 → 판정</p><h1>연구·가설</h1></div>
   <div><a class="btn secondary" href="/admin/research/new">심층검증 작성</a> <a class="btn" href="/admin/hypothesis/new">가설 발행</a></div></div>
 <p class="disclaimer">가설은 반증 가능한 기록입니다. 품질점수는 성공확률이 아닙니다. 가격변동은 비용·배당 전이며 실제 체결수익과 다릅니다.</p>
 
+{% set sa = stats["short"]["all"] %}{% set ma = stats["medium"]["all"] %}
+<div class="kpis">
+  <section class="kpi"><p class="label">현재 심층검증 후보</p>
+    {% if cand %}<p class="value text"><a href="/research/{{ cand.code }}">{{ names.get(cand.code, cand.code) }}</a></p><p class="sub">확인 {{ cand.fully_verified_items }}/9 · 통과</p>
+    {% else %}<p class="value text">통과 후보 없음</p><p class="sub">기준: 9항목 중 {{ threshold }}개 확인</p>{% endif %}</section>
+  <section class="kpi"><p class="label">진행 중인 가설</p>
+    <p class="value">{{ active_count }}<span class="unit"> 건</span></p><p class="sub">지금까지 발행 {{ hyps | length }}건</p></section>
+  <section class="kpi"><p class="label">단기 적중률</p>
+    {% if sa.hit_rate is none %}<p class="value text">표본 없음</p>{% else %}<p class="value">{{ sa.hit_rate }}<span class="unit">%</span></p>{% endif %}
+    <p class="sub">판정 표본 {{ sa.sample }}/20{% if sa.tracking %} · 추적 중{% endif %}</p></section>
+  <section class="kpi"><p class="label">중기 적중률</p>
+    {% if ma.hit_rate is none %}<p class="value text">표본 없음</p>{% else %}<p class="value">{{ ma.hit_rate }}<span class="unit">%</span></p>{% endif %}
+    <p class="sub">판정 표본 {{ ma.sample }}/20{% if ma.tracking %} · 추적 중{% endif %}</p></section>
+</div>
+
+{% if cand %}
 <section class="card">
   <h2>현재 심층검증 후보</h2>
-  {% if cand %}
-    <p><a href="/research/{{ cand.code }}"><strong>{{ cand.code }}</strong></a> {{ status_chip(cand.status) }}{% if cand.created_by.startswith("ai:") %} <span class="chip">AI 판단</span>{% endif %}
-      · 확인 항목 {{ cand.fully_verified_items }}/9 · 핵심 통과 {{ "예" if cand.core_passed else "아니오" }} · 검증 {{ cand.checked_at | kst }}</p>
-  {% else %}
-    <div class="empty">현재 통과한 후보가 없습니다(관찰 보류). 근거를 채우지 못한 기업을 억지로 추천하지 않습니다.</div>
-  {% endif %}
+  <p><a href="/research/{{ cand.code }}"><strong>{{ names.get(cand.code, cand.code) }}</strong></a> <small class="mono">{{ cand.code }}</small> {{ status_chip(cand.status) }}{% if cand.created_by.startswith("ai:") %} <span class="chip">AI 판단</span>{% endif %}
+    · 확인 항목 {{ cand.fully_verified_items }}/9 · 핵심 통과 {{ "예" if cand.core_passed else "아니오" }} · 검증 {{ cand.checked_at | kst }}</p>
 </section>
+{% endif %}
 
 <section class="card">
-  <h2>가설 성과 <small class="muted">absolute-price-v1 · {{ today.isoformat() }} 기준</small></h2>
+  <h2>가설 성과 상세 <small class="muted">absolute-price-v1 · {{ today.isoformat() }} 기준</small></h2>
   <div class="grid">
   {% for hz, label in (("short", "단기"), ("medium", "중기")) %}
     {% set a = stats[hz]["all"] %}
@@ -44,7 +58,7 @@
 
 <h2>투자 가설</h2>
 {% if hyps %}
-<div class="table-wrap"><table>
+<div class="card table-card"><div class="table-wrap"><table>
   <tr><th>ID</th><th>종목</th><th>방향</th><th>등급·점수</th><th>기준가</th><th>단기</th><th>중기</th><th>상태</th></tr>
   {% for h in hyps %}
   <tr>
@@ -58,29 +72,30 @@
     <td>{{ status_chip(h.status) }}</td>
   </tr>
   {% endfor %}
-</table></div>
+</table></div></div>
 {% else %}<div class="empty">발행된 가설이 없습니다. 심층검증 통과 → 발행 gate 통과 순서로만 발행됩니다.</div>{% endif %}
 
 <h2>최근 심층검증 판</h2>
 {% if recent %}
-<div class="table-wrap"><table>
+<div class="card table-card"><div class="table-wrap"><table>
   <tr><th>판</th><th>종목</th><th>상태</th><th>확인 항목</th><th>미달 이유</th><th>검증</th></tr>
   {% for r in recent %}<tr><td>#{{ r.id }}{% if r.is_current_candidate %} <span class="chip ok">현재 후보</span>{% endif %}</td>
-    <td><a href="/research/{{ r.code }}">{{ r.code }}</a></td><td>{{ status_chip(r.status) }}</td><td>{{ r.fully_verified_items }}/9</td>
+    <td><a href="/research/{{ r.code }}">{{ names.get(r.code, r.code) }}</a><br><small class="mono">{{ r.code }}</small></td><td>{{ status_chip(r.status) }}</td>
+    <td style="min-width:140px"><div class="mini-progress">{{ progress_bar(r.fully_verified_items, 9, threshold, names.get(r.code, r.code)) }}<span class="num">{{ r.fully_verified_items }}/9</span></div></td>
     <td><small>{{ r.failed_reasons | join(" · ") }}</small></td><td>{{ r.checked_at | kst }}</td></tr>{% endfor %}
-</table></div>
+</table></div></div>
 {% else %}<div class="empty">작성된 심층검증이 없습니다.</div>{% endif %}
 
 <h2>관찰 보류 원인 통계 <small class="muted">— 전체 심층검증 판 기준</small></h2>
 {% if hold_stats.total %}
 <p class="muted"><small>지금까지 {{ hold_stats.total }}판 중 {{ hold_stats.held }}판이 관찰 보류입니다. 항목마다 '확인됨'이 되지 못한 횟수와 이유를 셉니다.
   이유는 한 항목에 하나만(조사 없음 → 확인 못 함 → 근거 부족 순서) 셉니다. 통과 기준을 바꾸는 표가 아니라, 조사 지침을 고칠 근거입니다.</small></p>
-<div class="table-wrap"><table>
+<div class="card table-card"><div class="table-wrap"><table>
   <tr><th>항목</th><th>미확인</th>{% for c, label in hold_stats.categories %}<th>{{ label }}</th>{% endfor %}</tr>
   {% for r in hold_stats.rows %}<tr><td>{{ r.label }}{% if r.core %} <span class="chip">핵심</span>{% endif %}</td>
     <td class="num">{{ r.unverified }}/{{ hold_stats.total }} ({{ r.rate }}%)</td>
     {% for c, label in hold_stats.categories %}<td class="num">{{ r[c] }}</td>{% endfor %}</tr>{% endfor %}
-</table></div>
+</table></div></div>
 {% else %}<div class="empty">집계할 심층검증 판이 없습니다.</div>{% endif %}
 
 {% if legacy_rel %}

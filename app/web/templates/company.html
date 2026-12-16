@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% from "macros.html" import status_chip, outcome, direction, source_line %}
+{% from "macros.html" import status_chip, outcome, direction, source_line, progress_bar %}
 {% block title %}{{ inst.name }} · Research · 시그널 원장{% endblock %}
 {% block content %}
 <div class="page-head">
-  <div><h1>{{ inst.name }} <small class="mono muted">{{ inst.code }}</small></h1>
+  <div><p class="eyebrow"><a href="/research">연구·가설</a> › 종목 심층검증</p><h1>{{ inst.name }} <small class="mono muted">{{ inst.code }}</small></h1>
     <div class="muted">{{ inst.market or "" }}{% if inst.sector %} · {{ inst.sector }}{% else %} · 업종 미입력{% endif %}
       {% if inst.managed_issue %} <span class="chip bad">관리종목·거래정지 위험 표시</span>{% endif %}
       {% if inst.is_etf %} <span class="chip">ETF — 기업 9항목 미적용</span>{% endif %}</div></div>
@@ -14,10 +14,11 @@
 
 {% set cur = hist[0] if hist else none %}
 <section class="card">
-  <h2>현재 심층검증 {% if cur %}{{ status_chip(cur.status) }}{% if cur.created_by.startswith("ai:") %} <span class="chip">AI 판단(Claude)</span>{% endif %}{% endif %}</h2>
+  <h2 style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">현재 심층검증 {% if cur %}{{ status_chip(cur.status) }}{% if cur.created_by.startswith("ai:") %} <span class="chip">AI 판단(Claude)</span>{% endif %}{% endif %}</h2>
   {% if cur %}
     <p class="muted">판 #{{ cur.id }} · 검증 {{ cur.checked_at | kst }} · 확인 항목 {{ cur.fully_verified_items }}/9 · 핵심 3항목 {{ "통과" if cur.core_passed else "미통과" }}
       · 유동성 {{ "확인" if cur.liquidity_ok else "미확인" }}</p>
+    <div class="mini-progress" style="max-width:520px;margin:0 0 14px">{{ progress_bar(cur.fully_verified_items, 9, 8, inst.name) }}<span class="num">{{ cur.fully_verified_items }}/9 확인</span></div>
     {% if cur.failed_reasons %}<div class="notice warn">미달: {{ cur.failed_reasons | join(" / ") }}</div>{% endif %}
     {% for key, label in items %}{% set it = cur.items[key] %}
       <details {% if not it.fully_verified %}open{% endif %}>

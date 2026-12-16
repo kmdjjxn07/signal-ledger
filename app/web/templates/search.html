@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% block title %}종목 검색 · 시그널 원장{% endblock %}
+{% block title %}종목 · 시그널 원장{% endblock %}
 {% block content %}
-<h1>종목 검색</h1>
+<div class="page-head"><div><p class="eyebrow">공식 가격·공시·심층검증 기록</p><h1>종목</h1></div>
+  {% if not static_site %}<a class="btn secondary" href="/holdings">내 보유종목</a>{% endif %}</div>
 {% if static_site %}
 <p class="muted">공개 사이트에는 기록(심층검증·가설·모의운용)이 있는 종목만 실려 있습니다. 전체 종목 검색과 실시간 참고 시세는 소유자 화면에서만 됩니다.</p>
 {% else %}

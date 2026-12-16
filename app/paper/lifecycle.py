@@ -53,11 +53,12 @@ def register(db: Session, name: str, config: dict, actor: str) -> Experiment:
         v = config.get(k)
         if not isinstance(v, int) or not (lo <= v <= hi):
             raise LifecycleError(f"{k}는 {lo}~{hi} 사이 정수여야 합니다.")
-    exp = Experiment(name=name.strip() or "이름 없는 실험", status="첫판단대기", execution_owner="engine",
+    exp = Experiment(name=name.strip() or "이름 없는 실험", status="첫판단대기",
+                     execution_owner="claude" if cost_model == REAL_COST_MODEL else "engine",
                      cost_model=cost_model, **{k: config[k] for k in LIMITS})
     db.add(exp)
     db.flush()
-    recorded = {**{k: config[k] for k in LIMITS}, "cost_model": cost_model}
+    recorded = {**{k: config[k] for k in LIMITS}, "cost_model": cost_model, "execution_owner": exp.execution_owner}
     append_event(db, exp, "lifecycle", {"status": "첫판단대기", "config": recorded,
                                         "note": "등록. 시작일은 첫 실제 판단 거래일로 고정됨"}, utcnow(), actor=actor)
     audit(db, actor, "experiment.register", str(exp.id), recorded)

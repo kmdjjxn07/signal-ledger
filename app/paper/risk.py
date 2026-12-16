@@ -21,7 +21,7 @@ class BuyPlan:
     code: str
     quantity: int
     price: int
-    invalidation_price: int
+    invalidation_price: int | None  # None = Claude 직접 운용(가격 손절 없음 → 손실설계 검사 생략)
     sector: str | None
     exploration: bool
 
@@ -34,7 +34,7 @@ def check_buy(exp: Experiment, st: State, plan: BuyPlan, prices: dict[str, int],
     if plan.price <= 0:
         v.append("가격이 올바르지 않습니다.")
         return v
-    if not (0 < plan.invalidation_price < plan.price):
+    if plan.invalidation_price is not None and not (0 < plan.invalidation_price < plan.price):
         v.append("매수 무효화 가격은 0보다 크고 매수가보다 낮아야 합니다.")
         return v
     marks = {**prices, plan.code: plan.price}
@@ -64,11 +64,24 @@ def check_buy(exp: Experiment, st: State, plan: BuyPlan, prices: dict[str, int],
         lo, hi = cfg["exploration_min_bp"], cfg["exploration_max_bp"]
         if not (nav * lo <= after_value * 10000 <= nav * hi):
             v.append(f"탐색 비중은 NAV {lo / 100:.0f}~{hi / 100:.0f}% 범위여야 합니다.")
+    if plan.invalidation_price is None:
+        return v
     sell_cost_at_stop = experiment_cost(exp, "sell", plan.quantity * plan.invalidation_price)
     loss = (plan.price - plan.invalidation_price) * plan.quantity + buy_cost + sell_cost_at_stop
     if loss * 10000 > nav * cfg["max_loss_bp_of_nav"]:
         v.append(f"무효화 손실+비용 {loss:,}원이 NAV {cfg['max_loss_bp_of_nav'] / 100:.1f}%를 넘습니다.")
     return v
+
+
+def max_affordable_qty(exp: Experiment, cash: int, budget: int, price: int) -> int:
+    """금액 주문: 예산(budget)과 현금 안에서 비용 포함으로 살 수 있는 최대 정수 수량."""
+    limit = min(cash, budget)
+    if price <= 0 or limit <= 0:
+        return 0
+    qty = limit // price
+    while qty > 0 and qty * price + experiment_cost(exp, "buy", qty * price) > cash:
+        qty -= 1
+    return int(qty)
 
 
 def size_buy(exp: Experiment, st: State, ref_price: int, invalidation_price: int, target_bp: int,

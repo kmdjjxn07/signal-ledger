@@ -12,7 +12,7 @@
     <p class="sub">검증 완료 {{ summary.verified | length }}건 · 수익·손실 모두 포함</p></section>
   <section class="kpi"><p class="label">진행 중인 실험</p>
     <p class="value">{{ running | length }}<span class="unit"> 건</span></p>
-    <p class="sub">{% if running %}<a href="/paper/{{ running[0].id }}">{{ running[0].name }}</a> · {{ running[0].status }}{% else %}상승 가설이 생기면 첫 판단이 시작돼요{% endif %}</p></section>
+    <p class="sub">{% if running %}<a href="/paper/{{ running[0].id }}">{{ running[0].name }}</a> · {{ running[0].status }}{% else %}Claude의 첫 판단(평일 장중)부터 시작돼요{% endif %}</p></section>
   <section class="kpi"><p class="label">전체 실험</p>
     <p class="value">{{ exps | length }}<span class="unit"> 건</span></p>
     <p class="sub">평균에서 제외 {{ summary.excluded | length }}건</p></section>
@@ -38,7 +38,8 @@
   <h2>새 실험 등록</h2>
   <p class="muted">가상 자본과 운용 기간만 정합니다. 첫 실제 판단 후에는 바꿀 수 없고, 그 판단 거래일이 시작일이 됩니다.</p>
   <ul class="muted">
-    <li>보유 종목 수·종목당 비중은 정하지 않습니다. 그날 살 만한 가설 종목 수에 맞춰 나눠 삽니다(1종목이면 한 종목에 몰아서).</li>
+    <li>모의투자는 가설 검증과 별개로 <b>Claude의 투자 실력</b>을 재는 장치입니다. 종목·비중·현금 비율·추가매수·매도는 Claude가 매 거래일 직접 정하고, 그날 KRX 공식 종가로 체결합니다.</li>
+    <li>성과는 운용 종료일 공식 종가 기준 비용 후 수익률로만 봅니다. 가격 손절은 없습니다.</li>
     <li>거래비용은 실제 값으로 고정: 수수료 0.0140527%(한국투자증권 온라인, 매수·매도) + 매도 시 증권거래세 0.20%.</li>
     <li>20거래일처럼 다음 해로 넘어가는 기간은 그해 거래소 휴장일이 공식 등록된 뒤에 시작할 수 있습니다.</li>
   </ul>

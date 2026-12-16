@@ -147,13 +147,22 @@ def fill_close_orders(db: Session, exp: Experiment, now: datetime, cfg: dict, *,
             if r:
                 prices[p.code] = r.close
         prices[order["code"]] = row.close
+        qty = order.get("quantity")
+        if order["side"] == "buy" and qty is None:  # 금액 주문(Claude 직접 운용): 종가로 살 수 있는 만큼
+            qty = risk.max_affordable_qty(exp, st.cash, int(order["amount_krw"]), row.close)
+            if qty <= 0:
+                append_event(db, exp, "cancel", {"order_id": oid, "reason": f"금액 {order['amount_krw']:,}원·현금 "
+                             f"{st.cash:,}원으로 종가 {row.close:,}원 1주를 살 수 없음", "official_price_id": row.id},
+                             now, actor=actor, idempotency_key=f"end:{oid}")
+                out.append({"order_id": oid, "result": "cancelled"})
+                continue
         if order["side"] == "buy":
             violations = risk.check_buy(exp, st, risk.BuyPlan(
-                code=order["code"], quantity=order["quantity"], price=row.close,
-                invalidation_price=order["invalidation_price"], sector=order.get("sector"),
+                code=order["code"], quantity=qty, price=row.close,
+                invalidation_price=order.get("invalidation_price"), sector=order.get("sector"),
                 exploration=order.get("exploration", False)), prices, cfg)
         else:
-            violations = risk.check_sell(st, order["code"], order["quantity"])
+            violations = risk.check_sell(st, order["code"], qty)
         if violations:
             append_event(db, exp, "cancel", {"order_id": oid, "reason": "종가 기준 위험 재검증 실패: " + "; ".join(violations),
                                              "official_price_id": row.id}, now, actor=actor,
@@ -162,8 +171,8 @@ def fill_close_orders(db: Session, exp: Experiment, now: datetime, cfg: dict, *,
             continue
         close_at = datetime.combine(t, _t(15, 30), tzinfo=KST)
         fill = {
-            "order_id": oid, "code": order["code"], "side": order["side"], "quantity": order["quantity"],
-            "fill_price": row.close, "cost": experiment_cost(exp, order["side"], order["quantity"] * row.close),
+            "order_id": oid, "code": order["code"], "side": order["side"], "quantity": qty,
+            "fill_price": row.close, "cost": experiment_cost(exp, order["side"], qty * row.close),
             "official_price_id": row.id, "observedAt": close_at.isoformat(), "filledAt": close_at.isoformat(),
             "recordedAt": now.isoformat(), "sourceGrade": "A", "executionEvidenceVersion": "krx-official-close-v1",
             "priceType": "official_close", "raw_sha256": row.raw_sha256, **CLOSE_POLICY,

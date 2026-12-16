@@ -493,14 +493,16 @@ def test_register_without_limits_uses_auto_and_real_cost(world):
     exp = register(db, "자동", {"initial_capital": 1_000_000, "duration_trading_days": 5}, "owner:t")
     assert exp.cost_model == "krx-real-2026" and exp.cost_bps == 0
     assert exp.max_positions == 20 and exp.max_position_bp == 10_000  # 제한 없음
+    assert exp.execution_owner == "claude"  # 모의투자는 가설과 별개로 Claude가 직접 운용
     legacy = register(db, "예전", CFG, "owner:t")
-    assert legacy.cost_model == "flat-bps-v1" and legacy.cost_bps == 15
+    assert legacy.cost_model == "flat-bps-v1" and legacy.cost_bps == 15 and legacy.execution_owner == "engine"
 
 
 def test_single_candidate_can_take_most_of_cash_in_daily_mode(world):
     """후보 1개·보유 없음이면 한 종목에 몰아서 산다(손절선만, 손실·업종 한도 없음). 종가가 조금 올라도 체결된다."""
     db = world
     exp = register(db, "풀매수", {"initial_capital": 1_000_000, "duration_trading_days": 3}, "owner:t")
+    exp.execution_owner = "engine"  # 엔진 규칙 자체 검증(새 실험은 기본이 Claude 직접 운용)
     db.commit()
     clock = clock_at_10am()
 
@@ -528,6 +530,7 @@ def test_add_on_buy_when_price_falls_ten_percent(world):
     from app.jobs import fill_pending_close_orders
     db = world
     exp = register(db, "물타기", {"initial_capital": 1_000_000, "duration_trading_days": 5}, "owner:t")
+    exp.execution_owner = "engine"  # 엔진 규칙 자체 검증(새 실험은 기본이 Claude 직접 운용)
     db.commit()
 
     class OffQuote(FakeQuote):

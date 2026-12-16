@@ -250,6 +250,21 @@ def write_watchlist(research_dir: Path = RESEARCH_DIR) -> bool:
     return True
 
 
+def write_paper_portfolio(research_dir: Path = RESEARCH_DIR) -> bool:
+    """Claude 모의운용 예약 작업이 읽는 요약(state/paper_claude.json)."""
+    from app.db import session_scope
+    from app.paper.claude_trader import portfolio_snapshot
+    with session_scope() as db:
+        data = portfolio_snapshot(db)
+    path = research_dir / "paper_claude.json"
+    text = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
+    if path.exists() and path.read_text(encoding="utf-8") == text:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+    return True
+
+
 # ---------------------------------------------------------------- 데이터 보조 작업
 
 def ensure_watch_prices(now: datetime) -> dict:
@@ -411,6 +426,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         report["jobs"] = tick(now)
     report["candidates_changed"] = write_candidates()
     report["watchlist_changed"] = write_watchlist()
+    report["paper_portfolio_changed"] = write_paper_portfolio()
     report["notify"] = write_notification(inbox_results, now)
     from app.state import write_state
     report["state"] = write_state(db_path, STATE_DIR, _secret_values(), _state_key())

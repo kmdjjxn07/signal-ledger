@@ -90,14 +90,14 @@ def fill_pending_close_orders(db: Session, now: datetime) -> dict:
     from app.services.settings_store import get_setting as _gs
     cfg = {**_gs(db, "paper_defaults"), "min_trading_value_krw": 1_000_000_000}
     out = {}
-    for exp in db.scalars(select(Experiment).where(Experiment.status.in_(["운용중"]),
-                                                   Experiment.execution_owner == "engine")):
+    # 엔진 실험이든 Claude 직접 운용 실험이든, 체결 기록은 그 실험의 실행 주체 이름으로 남는다(가격은 KRX 공식 종가만).
+    for exp in db.scalars(select(Experiment).where(Experiment.status.in_(["운용중"]))):
         lock_name = f"experiment:{exp.id}"
         if not acquire_lock(db, lock_name, ttl_sec=600):
             out[str(exp.id)] = "잠금 중"
             continue
         try:
-            out[str(exp.id)] = fill_close_orders(db, exp, now, cfg, actor="engine")
+            out[str(exp.id)] = fill_close_orders(db, exp, now, cfg, actor=exp.execution_owner)
             db.commit()
         finally:
             release_lock(db, lock_name)
@@ -189,6 +189,7 @@ def _job_intraday_audit(db: Session, day: date, now: datetime) -> dict:
 
 
 def _job_paper_engine(db: Session, day: date, now: datetime) -> dict:
+    from app.paper.claude_trader import _claimable
     from app.paper.engine import Engine
     from app.services.briefings import watch_codes
     from app.services.flows import collect_flows
@@ -197,6 +198,9 @@ def _job_paper_engine(db: Session, day: date, now: datetime) -> dict:
     engine = Engine(db)
     for exp in db.scalars(select(Experiment).where(Experiment.status.in_(["첫판단대기", "운용중"]),
                                                    Experiment.execution_owner == "engine")):
+        if _claimable(db, exp):  # 2026-12-16 결정: 새 방식 실험은 Claude가 직접 운용(가설 규칙 엔진은 손대지 않음)
+            out[str(exp.id)] = {"result": "skipped", "reason": "Claude 직접 운용 대상 실험"}
+            continue
         lock_name = f"experiment:{exp.id}"
         if not acquire_lock(db, lock_name, ttl_sec=600):
             out[str(exp.id)] = {"result": "skipped", "reason": "다른 작업이 이 실험을 운용 중"}

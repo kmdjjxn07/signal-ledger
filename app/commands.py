@@ -34,7 +34,8 @@ class CommandError(Exception):
 
 AI_ACTOR = "ai:claude"
 # AI(Claude 예약 작업)가 제출할 수 있는 명령. 설정·캘린더·실험·폐기 같은 운영 명령은 소유자만.
-AI_ALLOWED_KINDS = {"source.add", "research.submit", "hypothesis.issue", "alert.raise"}
+# paper.decision: Claude 직접 모의운용 판단(2026-12-16 소유자 결정, AI만 제출 가능).
+AI_ALLOWED_KINDS = {"source.add", "research.submit", "hypothesis.issue", "alert.raise", "paper.decision"}
 # AI가 A등급을 줄 수 있는 공식 도메인(그 밖은 기업 공식자료가 아니면 B가 상한)
 OFFICIAL_DOMAINS = ("dart.fss.or.kr", "opendart.fss.or.kr", "kind.krx.co.kr", "krx.co.kr", "fss.or.kr", "bok.or.kr",
                     "kostat.go.kr", "go.kr", "sec.gov", "federalreserve.gov", "bls.gov", "bea.gov")
@@ -465,6 +466,18 @@ def h_experiment_register(db, p, actor):  # noqa: ANN001, ANN201
     return "실험을 등록했습니다. 첫 실제 판단 거래일이 시작일이 됩니다.", f"/paper/{exp.id}"
 
 
+def h_paper_decision(db, p, actor):  # noqa: ANN001, ANN201
+    """Claude 직접 모의운용 판단. 가설과 무관하게 Claude가 종목·비중·현금을 정한다. 소유자 이름으로는 낼 수 없다."""
+    from app.paper.claude_trader import DecisionError, submit_decision
+    if actor != AI_ACTOR:
+        raise CommandError("paper.decision은 Claude 예약 작업(author: claude)만 제출할 수 있습니다.")
+    try:
+        msgs = submit_decision(db, p)
+    except DecisionError as e:
+        raise CommandError(str(e)) from None
+    return " / ".join(msgs), "/paper"
+
+
 def h_experiment_discard(db, p, actor):  # noqa: ANN001, ANN201
     from app.paper.lifecycle import LifecycleError, discard
     exp = db.get(Experiment, _int(p.get("id"), "id"))
@@ -548,6 +561,7 @@ HANDLERS = {
     "macro.revision": h_macro,
     "experiment.register": h_experiment_register,
     "experiment.discard": h_experiment_discard,
+    "paper.decision": h_paper_decision,
     "import.briefs": h_import_briefs,
 }
 

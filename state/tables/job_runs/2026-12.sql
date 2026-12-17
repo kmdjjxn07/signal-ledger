@@ -164,4 +164,5 @@ INSERT INTO "job_runs" VALUES(187,'close','2026-12-17','succeeded',1,'2026-12-17
 INSERT INTO "job_runs" VALUES(188,'dart_watch','2026-12-17T16:00','succeeded',1,'2026-12-17 07:01:03.512134','2026-12-17 07:01:14.317617','{"checked": 13, "new_alerts": [], "no_corp_code": ["005935", "0091L0"], "errors": {}, "elapsed_sec": 10.8, "timeout_exceeded": false}',NULL);
 INSERT INTO "job_runs" VALUES(189,'settlement','2026-12-17','succeeded',1,'2026-12-17 07:30:45.726128','2026-12-17 07:30:45.730795','{"elapsed_sec": 0.0, "timeout_exceeded": false}',NULL);
 INSERT INTO "job_runs" VALUES(190,'dart_watch','2026-12-17T16:30','succeeded',1,'2026-12-17 07:30:45.737169','2026-12-17 07:30:58.367184','{"checked": 13, "new_alerts": [], "no_corp_code": ["005935", "0091L0"], "errors": {}, "elapsed_sec": 12.6, "timeout_exceeded": false}',NULL);
+INSERT INTO "job_runs" VALUES(191,'dart_watch','2026-12-17T17:00','succeeded',1,'2026-12-17 08:01:07.810525','2026-12-17 08:01:18.330677','{"checked": 13, "new_alerts": [], "no_corp_code": ["005935", "0091L0"], "errors": {}, "elapsed_sec": 10.5, "timeout_exceeded": false}',NULL);
 COMMIT;

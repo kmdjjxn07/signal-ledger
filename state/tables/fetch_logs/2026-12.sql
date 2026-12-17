@@ -599,4 +599,17 @@ INSERT INTO "fetch_logs" VALUES(632,'dart','watch:105560','2026-12-17 01:31:00.3
 INSERT INTO "fetch_logs" VALUES(633,'dart','watch:277810','2026-12-17 01:31:01.065062','ok',NULL,'',NULL,1);
 INSERT INTO "fetch_logs" VALUES(634,'dart','watch:377300','2026-12-17 01:31:02.581825','ok',NULL,'',NULL,3);
 INSERT INTO "fetch_logs" VALUES(635,'dart','watch:402340','2026-12-17 01:31:03.790474','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(636,'dart','watch:000660','2026-12-17 02:01:12.683529','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(637,'dart','watch:0035S0','2026-12-17 02:01:13.335400','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(638,'dart','watch:005930','2026-12-17 02:01:14.017587','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(639,'dart','watch:006400','2026-12-17 02:01:14.676419','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(640,'dart','watch:009150','2026-12-17 02:01:15.384767','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(641,'dart','watch:018260','2026-12-17 02:01:15.988494','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(642,'dart','watch:035420','2026-12-17 02:01:17.202831','ok',NULL,'',NULL,7);
+INSERT INTO "fetch_logs" VALUES(643,'dart','watch:053800','2026-12-17 02:01:18.814823','ok',NULL,'',NULL,2);
+INSERT INTO "fetch_logs" VALUES(644,'dart','watch:100790','2026-12-17 02:01:19.435746','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(645,'dart','watch:105560','2026-12-17 02:01:20.196999','ok',NULL,'',NULL,3);
+INSERT INTO "fetch_logs" VALUES(646,'dart','watch:277810','2026-12-17 02:01:20.893672','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(647,'dart','watch:377300','2026-12-17 02:01:21.490541','ok',NULL,'',NULL,3);
+INSERT INTO "fetch_logs" VALUES(648,'dart','watch:402340','2026-12-17 02:01:22.168360','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 COMMIT;

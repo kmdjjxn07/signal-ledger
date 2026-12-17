@@ -1,0 +1,25 @@
+{
+  "file": "20261217-165213-000000-claude-053800-research.json",
+  "processed_at": "2026-12-17T16:52:44+09:00",
+  "ok": true,
+  "messages": [
+    "1. source.add: 출처 #143 등록 (ref:c20261217-053800-dart3q)",
+    "2. source.add: 출처 #144 등록 (ref:c20261217-053800-dart25)",
+    "3. source.add: 출처 #145 등록 (ref:c20261217-053800-byl3q)",
+    "4. source.add: 출처 #146 등록 (ref:c20261217-053800-zd1124)",
+    "5. source.add: 출처 #147 등록 (ref:c20261217-053800-byl25)",
+    "6. source.add: 출처 #148 등록 (ref:c20261217-053800-bn1h25)",
+    "7. source.add: 출처 #149 등록 (ref:c20261217-053800-byl2404)",
+    "8. source.add: 출처 #150 등록 (ref:c20261217-053800-byl2410)",
+    "9. source.add: 출처 #151 등록 (ref:c20261217-053800-bnav)",
+    "10. source.add: 출처 #152 등록 (ref:c20261217-053800-bylgen)",
+    "11. source.add: 출처 #153 등록 (ref:c20261217-053800-bnbig5)",
+    "12. source.add: 출처 #154 등록 (ref:c20261217-053800-zd1214)",
+    "13. source.add: 출처 #155 등록 (ref:c20261217-053800-mtn1201)",
+    "14. source.add: 출처 #156 등록 (ref:c20261217-053800-mtn0916)",
+    "15. source.add: 출처 #157 등록 (ref:c20261217-053800-rdcrypto)",
+    "16. research.submit: 심층검증 판 #6 저장: 관찰 보류 — 핵심 항목 미통과: 비용구조·현금흐름 지속성, 고객 전환비용과 경쟁사 대비 순위 추론"
+  ],
+  "error": null,
+  "author": "AI(Claude)"
+}

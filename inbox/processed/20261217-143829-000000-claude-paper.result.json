@@ -1,0 +1,8 @@
+{
+  "file": "20261217-143829-000000-claude-paper.json",
+  "processed_at": "2026-12-17T14:38:48+09:00",
+  "ok": false,
+  "messages": [],
+  "error": "거부(아무것도 반영하지 않음): 069500: 종목 마스터에 없는 코드",
+  "author": "AI(Claude)"
+}

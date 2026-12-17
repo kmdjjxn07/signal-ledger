@@ -23,7 +23,7 @@ from app.services.calendar import day_info, previous_trading_day
 from app.services.market_data import latest_official, log_fetch, record_observation
 from app.services.portability import export_compat
 from app.services.research import ITEM_LABEL, ITEMS
-from app.timeutil import today_kst, utcnow
+from app.timeutil import now_kst, today_kst, utcnow
 from app.web.deps import page, require_csrf
 
 router = APIRouter()
@@ -299,6 +299,7 @@ def status_page(request: Request, db: Session = Depends(get_db)):  # noqa: ANN20
     from app.jobs import JOBS
     from app.models import JobRun
     from app.services.market_data import provider_status
+    from app.services.dashboard import calendar_status, next_schedule
     from app.services.system_status import overview
     today = today_kst()
     exps = db.scalars(select(Experiment).order_by(Experiment.id)).all()
@@ -306,7 +307,8 @@ def status_page(request: Request, db: Session = Depends(get_db)):  # noqa: ANN20
                 providers=provider_status(db), runs=db.scalars(select(JobRun).order_by(JobRun.id.desc()).limit(30)).all(),
                 job_labels={k: v.label for k, v in JOBS.items()},
                 last_finished=db.scalar(select(func.max(JobRun.finished_at))),
-                integrity={e.id: verify_chain(db, e.id) for e in exps})
+                integrity={e.id: verify_chain(db, e.id) for e in exps},
+                calendars=calendar_status(db, today), upcoming=next_schedule(db, now_kst()))
 
 
 @router.get("/glossary", response_class=HTMLResponse)

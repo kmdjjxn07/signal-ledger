@@ -181,6 +181,9 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | | `test_render_lines_formats_amounts` | 금액을 읽기 쉬운 단위로 표시 |
 | | `test_quote_check_against_dart_api_source` | AI가 인용한 재무 숫자를 DART 원자료와 대조 |
 | test_dashboard.py | `test_today_page_shows_dashboard` | 첫 화면 요약 카드·일정·후보·진행 막대 |
+| | `test_next_schedule_uses_calendar_only` | 다음 예정 작업: 거래소 캘린더로 확인된 날만, 미등록 연도면 멈추고 이유 표시 |
+| | `test_calendar_status_warns_in_december` | 12월에 내년 캘린더 미등록이면 경고 |
+| | `test_status_page_shows_upcoming_and_calendar` | 운영 상태 화면에 다음 예정 작업·캘린더 등록 상태 |
 | | `test_index_cards_change_and_trading_value` | 코스피·코스닥 카드의 등락·거래대금 |
 | | `test_research_progress_uses_latest_version_per_code` | 심층검증 진행 막대는 종목별 최신 판 기준 |
 | test_kakao.py | `test_pack_respects_200_chars_and_strips_markdown` | 카카오 메시지 200자 제한·마크다운 제거 |

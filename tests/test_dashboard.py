@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, datetime
 
 from tests.conftest import add_instrument, add_price
 
@@ -53,3 +53,43 @@ def test_today_page_shows_dashboard(calendar_2026, tmp_path, monkeypatch):
     assert "테스트전자" in html and "미조사" in html
     assert "심층검증 진행" in html
     assert "style=\"" not in html  # 로컬 화면 CSP(style-src self)가 인라인 스타일을 막음
+
+
+def test_next_schedule_uses_calendar_only(calendar_2026):
+    """다음 예정 작업: 오늘 남은 일정 → 다음 거래일(휴장·주말 건너뜀) → 미등록 연도면 멈춤."""
+    from app.models import CalendarYear
+    from app.services.dashboard import next_schedule
+    from app.timeutil import KST
+    db = calendar_2026
+    # 12/24(목) 17:00 → 오늘 남은 일정 없음, 12/25 휴장 → 12/28(월)
+    up = next_schedule(db, datetime(2026, 12, 24, 17, 0, tzinfo=KST))
+    assert up["day"] == date(2026, 12, 28) and ("11:17", "AI 장중 뉴스 점검") in up["rows"]
+    # 같은 날 오전이면 그날 남은 일정
+    up = next_schedule(db, datetime(2026, 12, 24, 12, 0, tzinfo=KST))
+    assert up["day"] == date(2026, 12, 24) and all(t > "12:00" for t, _ in up["rows"])
+    # 내년 캘린더가 없으면 추측하지 않고 이유를 돌려줌
+    db.delete(db.get(CalendarYear, 2027))
+    db.commit()
+    up = next_schedule(db, datetime(2026, 12, 30, 17, 0, tzinfo=KST))
+    assert up["day"] is None and up["rows"] == [] and "2027-01-01" in up["note"]
+
+
+def test_calendar_status_warns_in_december(calendar_2026):
+    from app.models import CalendarYear
+    from app.services.dashboard import calendar_status
+    db = calendar_2026
+    assert [c["ok"] for c in calendar_status(db, date(2026, 12, 17))] == [True, True]
+    db.delete(db.get(CalendarYear, 2027))
+    db.commit()
+    dec = calendar_status(db, date(2026, 12, 17))
+    assert dec[1] == {"year": 2027, "ok": False, "warn": True, "source_url": None}
+    assert calendar_status(db, date(2026, 6, 1))[1]["warn"] is False  # 12월 전에는 경고 안 함
+
+
+def test_status_page_shows_upcoming_and_calendar(calendar_2026):
+    from fastapi.testclient import TestClient
+
+    from app.main import create_static_app
+    html = TestClient(create_static_app()).get("/status").text
+    assert "다음 예정 작업" in html and "거래소 캘린더 등록" in html and "2027년" in html
+    assert "style=\"" not in html

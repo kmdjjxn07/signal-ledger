@@ -19,6 +19,17 @@
 </section>
 
 <section class="card">
+  <h2>다음 예정 작업</h2>
+  {% if upcoming.day %}<p>{{ upcoming.day }}{% if upcoming.note %} <small>({{ upcoming.note }})</small>{% endif %}</p>
+  <div class="table-wrap"><table><tr><th>시각(한국)</th><th>작업</th></tr>
+  {% for t, label in upcoming.rows %}<tr><td class="mono">{{ t }}</td><td>{{ label }}</td></tr>{% endfor %}</table></div>
+  {% else %}<div class="empty">{{ upcoming.note }}</div>{% endif %}
+  <p class="muted"><small>DART 공시 감시는 거래일 낮 동안 30분마다 돕니다. 실제 실행은 GitHub 사정으로 늦어질 수 있습니다.</small></p>
+  <h3>거래소 캘린더 등록</h3>
+  <ul>{% for c in calendars %}<li>{{ c.year }}년: {% if c.ok %}<span class="chip ok">공식 자료로 등록됨</span>{% if c.source_url %} <small><a href="{{ c.source_url }}" rel="noopener">출처</a></small>{% endif %}{% elif c.warn %}<span class="chip bad">미등록</span> <small>등록 전까지 그 해의 브리핑·판정·모의투자는 진행하지 않습니다.</small>{% else %}<span class="chip">아직 미등록</span>{% endif %}</li>{% endfor %}</ul>
+</section>
+
+<section class="card">
   <h2>데이터 공급자별 최근 결과</h2>
   {% if providers %}<div class="table-wrap"><table><tr><th>공급자·작업</th><th>최근</th><th>마지막 성공</th></tr>
   {% for p in providers %}<tr><td>{{ p.provider }} · <small>{{ p.operation }}</small></td><td>{{ status_chip(p.last.status) }}<br><small>{{ p.last.requested_at | kst }}</small></td>

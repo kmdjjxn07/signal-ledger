@@ -74,4 +74,5 @@ INSERT INTO "audit_logs" VALUES(79,'2026-12-16 10:14:29.252297','owner:inbox','e
 INSERT INTO "audit_logs" VALUES(80,'2026-12-16 10:14:29.255417','owner:inbox','experiment.register','2','{"initial_capital": 1000000, "duration_trading_days": 5, "max_positions": 20, "max_position_bp": 10000, "cost_bps": 0, "cost_model": "krx-real-2026"}');
 INSERT INTO "audit_logs" VALUES(81,'2026-12-16 23:32:19.292702','job:close_brief_late','briefing.published','close:2026-12-16:v3','null');
 INSERT INTO "audit_logs" VALUES(82,'2026-12-16 23:32:22.012484','job:pre_brief','briefing.published','pre:2026-12-17:v1','null');
+INSERT INTO "audit_logs" VALUES(83,'2026-12-17 07:01:03.495124','job:close_brief','briefing.withheld','close:2026-12-17:v2','null');
 COMMIT;

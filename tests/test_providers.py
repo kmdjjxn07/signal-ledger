@@ -246,3 +246,62 @@ def test_krx_retries_on_timeout(monkeypatch):
     r = p.stock_daily("KOSPI", date(2026, 12, 11))
     assert calls["n"] == 3 and r.status.value == "empty"
     assert KrxDailyProvider(api_key="k").http._timeout >= 45
+
+
+ETF_ROW = {"BAS_DD": "20261124", "ISU_CD": "069500", "ISU_NM": "테스트200", "TDD_CLSPRC": "35,000",
+           "NAV": "35,012.34", "IDX_IND_NM": "코스피 200", "OBJ_STKPRC_IDX": "450.12", "ACC_TRDVOL": "1,000",
+           "ACC_TRDVAL": "35,000,000", "MKTCAP": "7,000,000,000", "INVSTASST_NETASST_TOTAMT": "7,002,468,000",
+           "LIST_SHRS": "200,000"}
+
+
+def test_krx_etf_daily_parses_nav_index_and_net_assets(mock_http):
+    seen = {}
+
+    def handler(r):
+        seen["path"] = r.url.path
+        bad_nav = {**ETF_ROW, "ISU_CD": "102110", "NAV": "1.2345"}  # 소수 셋째 자리 이상 → 추측하지 않고 버림
+        odd_idx = {**ETF_ROW, "ISU_CD": "229200", "OBJ_STKPRC_IDX": "-"}
+        wrong_day = {**ETF_ROW, "ISU_CD": "114800", "BAS_DD": "20261123"}
+        return json_response({"OutBlock_1": [ETF_ROW, bad_nav, odd_idx, wrong_day]})
+    res = KrxDailyProvider(http=mock_http(handler), api_key="k").etf_daily(D)
+    assert seen["path"].endswith("/etp/etf_bydd_trd")
+    assert res.status == PStatus.OK and [r.code for r in res.data] == ["069500", "229200"]
+    row = res.data[0]
+    assert (row.close, row.nav_x100, row.index_value_x100) == (35000, 3501234, 45012)
+    assert row.net_assets == 7_002_468_000 and row.listed_shares == 200_000 and row.index_name == "코스피 200"
+    assert res.data[1].index_value_x100 is None and "2건" in res.detail
+
+
+def test_krx_etf_daily_missing_fields_and_errors(mock_http):
+    no_nav = {k: v for k, v in ETF_ROW.items() if k != "NAV"}
+    res = KrxDailyProvider(http=mock_http(lambda r: json_response({"OutBlock_1": [no_nav]})), api_key="k").etf_daily(D)
+    assert res.status == PStatus.INVALID and "NAV" in res.detail
+    assert KrxDailyProvider(http=mock_http(lambda r: httpx.Response(401)), api_key="k").etf_daily(D).status \
+        == PStatus.AUTH_FAILED
+    assert KrxDailyProvider(api_key="").etf_daily(D).status == PStatus.NOT_CONFIGURED
+
+
+def test_etf_probe_logs_status_without_storing_prices(calendar_2026, monkeypatch):
+    from app import jobs
+    from app.models import FetchLog, OfficialPrice
+    from app.providers import krx
+    from app.providers.base import ProviderResult
+    monkeypatch.delenv("KRX_API_KEY", raising=False)
+    assert jobs.probe_etf_daily(calendar_2026, D)["result"] == "skipped"
+    monkeypatch.setenv("KRX_API_KEY", "k")
+    calls = []
+
+    def fake(self, d):
+        calls.append(d)
+        return ProviderResult(PStatus.AUTH_FAILED, detail="서비스 미신청")
+    monkeypatch.setattr(krx.KrxDailyProvider, "etf_daily", fake)
+    out = jobs.probe_etf_daily(calendar_2026, D)
+    assert out["result"] == "auth_failed" and out["date"] == "2026-11-23" and calls == [date(2026, 11, 23)]
+    log = calendar_2026.query(FetchLog).filter_by(operation="etf_daily").one()
+    assert log.provider == "krx" and log.status == "auth_failed"
+    assert calendar_2026.query(OfficialPrice).count() == 0
+
+    def boom(self, d):
+        raise RuntimeError("x")
+    monkeypatch.setattr(krx.KrxDailyProvider, "etf_daily", boom)
+    assert jobs.probe_etf_daily(calendar_2026, D)["result"] == "error"

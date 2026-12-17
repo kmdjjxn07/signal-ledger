@@ -73,6 +73,8 @@ def _job_pre_brief(db: Session, day: date, now: datetime) -> dict:
     from app.services.briefings import run_pre_brief
     out = {"catch_up": catch_up_previous_official(db, day)}
     db.commit()
+    out["etf_probe"] = probe_etf_daily(db, day)
+    db.commit()
     out["close_fills"] = fill_pending_close_orders(db, now)
     db.commit()
     from app.services.briefings import late_close_brief
@@ -155,6 +157,34 @@ def catch_up_previous_official(db: Session, day: date, lookback: int = 5) -> dic
     if not synced:
         return {"result": "ok", "detail": "빈 날 없음", "checked_until": present[-1] if present else None}
     return {"result": "synced", "days": synced}
+
+
+def probe_etf_daily(db: Session, day: date) -> dict:
+    """ETF 검증 경로 1단계 확인: 직전 거래일 KRX ETF 일별 자료가 지금 키로 받아지는지만 본다.
+    결과는 fetch_logs(krx / etf_daily)와 작업 기록에 남기고, 가격은 아직 저장하지 않는다(2단계에서 표를 만든 뒤 저장).
+    실패해도 개장 전 브리핑은 계속한다."""
+    from app.config import get_settings
+    from app.providers.krx import KrxDailyProvider
+    from app.services.calendar import CalendarUnknown, previous_trading_day
+    from app.services.market_data import log_fetch
+    if not get_settings().krx_api_key:
+        return {"result": "skipped", "reason": "KRX_API_KEY 없음"}
+    try:
+        d = previous_trading_day(db, day)
+    except CalendarUnknown as e:
+        return {"result": "skipped", "reason": f"캘린더 미확인: {e}"}
+    if d is None:
+        return {"result": "skipped", "reason": "직전 거래일 없음"}
+    try:
+        res = KrxDailyProvider().etf_daily(d)
+    except Exception as e:  # 확인용 호출이 브리핑을 막지 않게 한다
+        return {"result": "error", "date": d.isoformat(), "detail": type(e).__name__}
+    rows = len(res.data) if res.ok else 0
+    log_fetch(db, "krx", "etf_daily", res, record_count=rows)
+    out = {"result": res.status.value, "date": d.isoformat(), "rows": rows, "detail": (res.detail or "")[:200]}
+    if res.ok:
+        out["fields"] = sorted(res.data[0].raw.keys())
+    return out
 
 
 def _job_close(db: Session, day: date, now: datetime) -> dict:

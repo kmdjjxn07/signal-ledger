@@ -169,6 +169,10 @@ def main(argv: list[str] | None = None) -> int:  # noqa: PLR0911, PLR0912
             print(market, "종목:", r2.status.value, r2.detail, (len(r2.data) if r2.ok else ""))
             if r2.ok:
                 print("  첫 행 원본 필드:", sorted(r2.data[0].raw.keys()))
+        r3 = prov.etf_daily(d)
+        print("ETF:", r3.status.value, r3.detail, (len(r3.data) if r3.ok else ""))
+        if r3.ok:
+            print("  첫 행 원본 필드:", sorted(r3.data[0].raw.keys()))
         return 0
 
     if args.cmd == "probe-kis":

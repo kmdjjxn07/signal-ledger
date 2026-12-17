@@ -1,6 +1,6 @@
 # 테스트 목록과 결과
 
-실행: `python -m pytest -q` (2026-12-16, Python 3 · Linux) → **129 passed, 1 skipped** (테스트 130개)
+실행: `python -m pytest -q` (2026-12-17, Python 3 · Linux) → **132 passed, 1 skipped** (테스트 133개)
 
 (2026-11-24 첫 작성 때는 91개. 그 뒤 추가된 테스트는 맨 아래 '2026-12 추가' 절에 모았습니다.)
 
@@ -192,3 +192,6 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | test_workflow.py | `test_workflow_never_has_order_paths` | 워크플로에 주문 경로 없음 |
 | | `test_pages_deploy_retries_once_on_failure` | 공개 사이트 배포 실패 시 한 번 더 시도 |
 
+| test_providers.py | `test_krx_etf_daily_parses_nav_index_and_net_assets` | KRX ETF 일별 자료: NAV·기초지수·순자산 해석, 형식 다른 행은 버림 |
+| | `test_krx_etf_daily_missing_fields_and_errors` | ETF 응답 필드 누락·권한 없음·키 없음 구분 |
+| | `test_etf_probe_logs_status_without_storing_prices` | 개장 전 ETF 자료 확인은 기록만 남기고 가격은 저장 안 함 |

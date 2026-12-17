@@ -20,6 +20,9 @@ HOST = ("data-dbg.krx.co.kr",)
 
 STOCK_ENDPOINTS = {"KOSPI": "/sto/stk_bydd_trd", "KOSDAQ": "/sto/ksq_bydd_trd"}
 INDEX_ENDPOINTS = {"KOSPI": "/idx/kospi_dd_trd", "KOSDAQ": "/idx/kosdaq_dd_trd"}
+# ETF 일별매매정보(증권상품). 경로·필드명은 문서 기준이며 실제 응답은 실행기 확인(etf_probe)으로 검증한다.
+ETF_ENDPOINT = "/etp/etf_bydd_trd"
+ETF_REQUIRED_FIELDS = ("BAS_DD", "ISU_CD", "ISU_NM", "TDD_CLSPRC", "NAV")
 # 지수 시리즈 가운데 대표 지수 이름 (응답의 IDX_NM과 정확히 일치해야 저장)
 INDEX_NAMES = {"KOSPI": "코스피", "KOSDAQ": "코스닥"}
 
@@ -38,6 +41,24 @@ class DailyRow:
     trading_value: int | None
     market_cap: int | None
     scale: int  # 주식 1, 지수 100(소수 둘째 자리를 정수로)
+    raw: dict
+
+
+@dataclass
+class EtfDailyRow:
+    """ETF 하루치 공식 값. NAV·기초지수는 소수 둘째 자리까지 ×100 정수로 둔다(추측 반올림 없음)."""
+    code: str
+    name: str
+    trading_date: date
+    close: int
+    nav_x100: int
+    index_name: str | None
+    index_value_x100: int | None  # 기초지수 값 형식이 다르면 None(원문은 raw에 그대로)
+    volume: int | None
+    trading_value: int | None
+    market_cap: int | None
+    net_assets: int | None  # 순자산총액(원)
+    listed_shares: int | None
     raw: dict
 
 
@@ -153,3 +174,41 @@ class KrxDailyProvider:
                     return ProviderResult(PStatus.INVALID, detail=f"지수 행 해석 실패: {e}", url=res.url)
         return ProviderResult(PStatus.INVALID, detail=f"'{target}' 지수 행을 찾지 못함", url=res.url,
                               raw_text=res.raw_text)
+
+    def etf_daily(self, d: date) -> ProviderResult:
+        """그날 전체 ETF의 종가·NAV·기초지수·순자산. 형식이 다른 행은 추측하지 않고 버린 뒤 개수만 알린다."""
+        res = self._call(ETF_ENDPOINT, d)
+        if not res.ok:
+            return res
+        missing = [f for f in ETF_REQUIRED_FIELDS if f not in res.data[0]]
+        if missing:
+            return ProviderResult(PStatus.INVALID, detail=f"ETF 응답에 필요한 필드 없음: {missing}",
+                                  url=res.url, raw_text=res.raw_text)
+        parsed, bad = [], 0
+        for row in res.data:
+            try:
+                if row.get("BAS_DD") != d.strftime("%Y%m%d"):
+                    bad += 1
+                    continue
+                code = _short_code(row.get("ISU_CD", ""))
+                if code is None:
+                    bad += 1
+                    continue
+                try:
+                    idx_val = _index_value(row["OBJ_STKPRC_IDX"]) if row.get("OBJ_STKPRC_IDX") not in (None, "", "-") else None
+                except ValueError:
+                    idx_val = None
+                parsed.append(EtfDailyRow(
+                    code=code, name=row.get("ISU_NM", "").strip(), trading_date=d,
+                    close=parse_krw_int(row["TDD_CLSPRC"]), nav_x100=_index_value(row["NAV"]),
+                    index_name=(row.get("IDX_IND_NM") or "").strip() or None, index_value_x100=idx_val,
+                    volume=_opt_int(row, "ACC_TRDVOL"), trading_value=_opt_int(row, "ACC_TRDVAL"),
+                    market_cap=_opt_int(row, "MKTCAP"), net_assets=_opt_int(row, "INVSTASST_NETASST_TOTAMT"),
+                    listed_shares=_opt_int(row, "LIST_SHRS"), raw=row))
+            except (KeyError, ValueError):
+                bad += 1
+        if not parsed:
+            return ProviderResult(PStatus.INVALID, detail=f"해석 가능한 ETF 행 없음(오류 {bad}건)", url=res.url,
+                                  raw_text=res.raw_text)
+        return ProviderResult(PStatus.OK, data=parsed, url=res.url, raw_text=res.raw_text,
+                              detail=f"해석 불가 행 {bad}건 제외" if bad else "")

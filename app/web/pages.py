@@ -162,6 +162,24 @@ def paper_detail(eid: int, request: Request, db: Session = Depends(get_db)):  # 
                 marks=marks, nav=nav)
 
 
+@router.get("/reports", response_class=HTMLResponse)
+def reports_page(request: Request, db: Session = Depends(get_db)):  # noqa: ANN201
+    from app.models import WeeklyReport
+    from app.services.weekly_report import label
+    items = db.scalars(select(WeeklyReport).order_by(WeeklyReport.period_start.desc())).all()
+    return page(request, "reports.html", items=items, labels={r.week_id: label(r.content) for r in items})
+
+
+@router.get("/reports/{week}", response_class=HTMLResponse)
+def report_detail(week: str, request: Request, db: Session = Depends(get_db)):  # noqa: ANN201
+    from app.models import WeeklyReport
+    from app.services.weekly_report import label
+    r = db.scalar(select(WeeklyReport).where(WeeklyReport.week_id == week))
+    if r is None:
+        raise HTTPException(404, "그 주의 성적표가 없습니다.")
+    return page(request, "report_detail.html", c=r.content, title=label(r.content))
+
+
 @router.get("/holdings", response_class=HTMLResponse)
 def holdings_page(request: Request, db: Session = Depends(get_db)):  # noqa: ANN201
     today = today_kst()

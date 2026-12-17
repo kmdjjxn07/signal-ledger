@@ -405,6 +405,18 @@ class PaperEvent(Base):
     hash: Mapped[str] = mapped_column(String(64))
 
 
+class WeeklyReport(Base):
+    """주간 성적표(append-only). 한 주(ISO 주)에 하나만 만들고, 만든 뒤에는 고치지 않는다."""
+    __tablename__ = "weekly_reports"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    week_id: Mapped[str] = mapped_column(String(10), unique=True)  # 예: 2026-W51
+    period_start: Mapped[date] = mapped_column(Date)  # 그 주 월요일
+    last_trading_day: Mapped[date] = mapped_column(Date)  # 기준일(그 주 마지막 거래일)
+    content: Mapped[dict] = mapped_column(JSON)
+    created_by: Mapped[str] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
 # ---------------------------------------------------------------- 보유종목
 
 class Holding(Base):
@@ -469,7 +481,7 @@ class ImportRun(Base):
 # ---------------------------------------------------------------- append-only / 불변 필드 보호
 
 APPEND_ONLY = (Alert, AuditLog, RawDocument, Source, FetchLog, OfficialPrice, Observation, InvestorFlow,
-               HypothesisEvaluation, PaperEvent, HoldingTransaction, MacroRevision, LegacyRecord)
+               HypothesisEvaluation, PaperEvent, HoldingTransaction, MacroRevision, LegacyRecord, WeeklyReport)
 
 
 def _forbid_update(mapper, connection, target):  # noqa: ANN001

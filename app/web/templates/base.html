@@ -20,6 +20,7 @@
       <a href="/research" {% if p.startswith("/research") %}aria-current="page"{% endif %}>연구·가설</a>
       <a href="/paper" {% if p.startswith("/paper") %}aria-current="page"{% endif %}>모의투자</a>
       <a href="/search" {% if p.startswith("/search") or p.startswith("/stock") or p.startswith("/holdings") %}aria-current="page"{% endif %}>종목</a>
+      <a href="/reports" {% if p.startswith("/reports") %}aria-current="page"{% endif %}>주간 성적표</a>
       <a href="/archive" {% if p.startswith("/archive") or p.startswith("/briefing") %}aria-current="page"{% endif %}>지난 기록</a>
       <a href="/glossary" {% if p.startswith("/glossary") %}aria-current="page"{% endif %}>용어</a>
       {% if static_site %}<a href="/status" {% if p.startswith("/status") %}aria-current="page"{% endif %}>운영</a>

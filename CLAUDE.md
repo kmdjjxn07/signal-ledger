@@ -4,7 +4,8 @@
 
 ## 어떤 작업인지 먼저 구분
 
-- **AI 조사**(guide/AI_RESEARCH.md)·**장중 뉴스 점검**(guide/AI_NEWS_CHECK.md)·**AI 모의투자**(guide/AI_PAPER_TRADING.md)
+- **AI 조사**(guide/AI_RESEARCH.md)·**장중 뉴스 점검**(guide/AI_NEWS_CHECK.md)·**AI 모의투자**(guide/AI_PAPER_TRADING.md)·
+  **주간 성적표 요약**(guide/AI_WEEKLY_REPORT.md, 읽기만 함)
   작업이면 그 지침만 따른다.
   `inbox/`에 파일을 추가하는 것 외에는 아무것도 바꾸지 않는다. 아래 '개발 작업' 규칙은 적용하지 않는다.
 - 그 밖의 코드·문서·설정 작업은 **개발 작업**이다. 아래 규칙을 따른다.

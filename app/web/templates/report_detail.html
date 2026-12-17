@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · 주간 성적표 · 시그널 원장{% endblock %}
+{% block content %}
+{% set p = c.period %}{% set hy = c.hypotheses %}
+<div class="page-head"><div><p class="eyebrow"><a href="/reports">주간 성적표</a> · {{ c.week_id }}</p><h1>{{ title }}</h1></div></div>
+<p class="disclaimer">기준일 {{ p.last_trading_day }} · 이번 주 거래일 {{ p.trading_days }}일 · 직전 주 마지막 거래일({{ p.previous_close_day or "—" }}) 대비 ·
+  만든 시각 {{ c.generated_at }}. {{ c.basis }}</p>
+
+<div class="kpis">
+  {% for m in c.market %}<section class="kpi"><p class="label">{{ m.name }} 주간 변화</p>
+    <p class="value">{{ m.week_change_pct | pct if m.week_change_pct is not none else "—" }}</p><p class="sub">KRX 공식 지수 종가</p></section>{% endfor %}
+  <section class="kpi"><p class="label">이번 주 가설 판정</p><p class="value">{{ hy.judged | length }}<span class="unit"> 건</span></p>
+    <p class="sub">새 가설 {{ hy.issued | length }}건 · AI 조사 {{ hy.research.checked }}건(통과 {{ hy.research.passed }})</p></section>
+</div>
+
+<h2>1. 모의투자 성적 <small class="muted">Claude 투자 실력 · 가설과 별개</small></h2>
+{% for e in c.paper.experiments %}
+<section class="card">
+  <h3>실험 #{{ e.id }} {{ e.name }} <span class="chip">{{ e.status_ko }}</span> <small class="muted">{{ e.executor }}</small></h3>
+  <div class="kpis">
+    <section class="kpi"><p class="label">누적 수익률 · 비용 후</p>
+      <p class="value">{{ e.total_return_pct | pct if e.total_return_pct is not none else "—" }}</p>
+      <p class="sub">같은 기간 {{ e.benchmark_name }} {{ e.benchmark_total_pct | pct if e.benchmark_total_pct is not none else "—" }}</p></section>
+    <section class="kpi"><p class="label">이번 주 수익률</p>
+      <p class="value">{{ e.week_return_pct | pct if e.week_return_pct is not none else "—" }}</p>
+      <p class="sub">같은 기간 {{ e.benchmark_name }} {{ e.benchmark_week_pct | pct if e.benchmark_week_pct is not none else "—" }}</p></section>
+    <section class="kpi"><p class="label">자산(NAV)</p>
+      <p class="value text">{{ e.nav_end | krw if e.nav_end is not none else "평가 불가" }}</p>
+      <p class="sub">시작 자본 {{ e.initial_capital | krw }} · 현금 {{ e.cash_pct ~ "%" if e.cash_pct else "—" }}</p></section>
+  </div>
+  <ul>
+    <li>운용 기간: {{ e.start_date or "—" }} ~ {{ e.end_date or "—" }}{% if e.trading_days_left is not none %} (남은 거래일 {{ e.trading_days_left }}일){% endif %}</li>
+    <li>이번 주 판단 {{ e.decisions_week }}회 · 체결 {{ e.fills_week }}건 · 거래비용 {{ e.cost_week | krw }}</li>
+    {% if e.settled_return_pct is not none %}<li><b>이번 주 정산 완료: 최종 수익률 {{ e.settled_return_pct | pct }}</b> (종료일 공식 종가)</li>
+    {% elif e.status == "운용중" %}<li>아직 운용 중이라 중간 성적입니다. 최종 성적은 운용 종료일 종가 기준 수익률입니다.</li>{% endif %}
+    {% if e.unpriced %}<li>공식 종가가 없는 보유 종목이 있어 평가하지 못했습니다: {{ e.unpriced | join(", ") }}</li>{% endif %}
+    {% if e.holdings %}<li>보유 비중: {% for h in e.holdings %}{{ h.name }}({{ h.code }}) {{ h.weight_pct }}%{% if not loop.last %}, {% endif %}{% endfor %}</li>{% endif %}
+  </ul>
+  {% if e.last_view %}<details><summary>마지막 시장 판단</summary><p>{{ e.last_view }}</p></details>{% endif %}
+  <p><a href="/paper/{{ e.id }}">실험 원장 자세히 보기</a></p>
+</section>
+{% else %}<div class="empty">이번 주에 운용한 실험이 없습니다.</div>{% endfor %}
+{% if c.paper.not_started %}<p class="muted">아직 시작하지 않은 실험: {% for x in c.paper.not_started %}#{{ x.id }} {{ x.name }}({{ x.status_ko }}){% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+
+<h2>2. 가설 검증 결과 <small class="muted">모의투자와 별개</small></h2>
+{% if hy.judged %}
+<div class="card table-card"><div class="table-wrap"><table>
+  <tr><th>가설</th><th>종목</th><th>방향</th><th>구간</th><th>판정일</th><th>결과</th><th class="num">변화율</th></tr>
+  {% for j in hy.judged %}<tr><td class="mono">{{ j.uid }}</td><td><a href="/research/{{ j.code }}">{{ j.name }}</a></td><td>{{ j.direction }}</td>
+    <td>{{ j.horizon }}</td><td>{{ j.judgement_date }}</td><td>{{ j.outcome_ko }}</td><td class="num">{{ j.change_pct | pct if j.change_pct else "—" }}</td></tr>{% endfor %}
+</table></div></div>
+{% else %}<div class="empty">이번 주에 판정일이 된 가설이 없습니다.</div>{% endif %}
+<ul>
+  <li>새로 발행한 가설 {{ hy.issued | length }}건{% for h in hy.issued %}{% if loop.first %}: {% endif %}{{ h.name }}({{ h.code }}) {{ h.direction }} · {{ h.by }}{% if not loop.last %}, {% endif %}{% endfor %}</li>
+  {% if hy.invalidated %}<li>무효화: {% for x in hy.invalidated %}{{ x.uid }} {{ x.name or "" }} — {{ x.reason }}{% if not loop.last %}; {% endif %}{% endfor %}</li>{% endif %}
+  <li>AI 조사 {{ hy.research.checked }}건 중 통과 {{ hy.research.passed }}건 · 진행 중인 가설 {{ hy.active_count }}건</li>
+  {% for hz, name in [("short", "단기"), ("medium", "중기")] %}{% set s = hy.cumulative[hz] %}
+  <li>누적 {{ name }}: 적중률 {{ s.hit_rate ~ "%" if s.hit_rate is not none else "—" }} · 적중 {{ s.hit }} · 빗나감 {{ s.miss }} · 보합 {{ s.flat }} · 보류 {{ s.pending }}{% if s.tracking %} (표본 20건 미만: 추적 중){% endif %}</li>{% endfor %}
+</ul>
+{% endblock %}

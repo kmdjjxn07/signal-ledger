@@ -23,7 +23,7 @@ from app.web.deps import templates
 
 PUBLIC_PREFIXES = ("/login", "/static", "/health", "/favicon.ico")
 # 공개 사이트 생성용 앱이 그릴 수 있는 경로(그 밖은 404). 보유종목·관리·로그인·실시간 시세는 제외.
-STATIC_ALLOWED = ("/", "/briefing/", "/archive", "/research", "/paper", "/search", "/stock/", "/big-picture",
+STATIC_ALLOWED = ("/", "/briefing/", "/archive", "/reports", "/research", "/paper", "/search", "/stock/", "/big-picture",
                   "/glossary", "/status", "/api/export", "/static/")
 
 

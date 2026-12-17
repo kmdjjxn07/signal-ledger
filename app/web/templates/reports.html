@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}주간 성적표 · 시그널 원장{% endblock %}
+{% block content %}
+<div class="page-head"><div><p class="eyebrow">매주 한 번 · 지난 주 전체 모음</p><h1>주간 성적표</h1></div></div>
+<p class="disclaimer">한 주(월~금)의 모의투자 성적과 가설 검증 결과를 따로 정리합니다. 금요일 KRX 공식 종가는 다음 거래일 아침에 발표되므로,
+  성적표는 보통 월요일 오전에 만들어집니다. 한 번 만든 성적표는 고치거나 지우지 않습니다.</p>
+{% if items %}
+<div class="card table-card"><div class="table-wrap"><table>
+  <tr><th>주간</th><th>기준일</th><th>모의투자(누적 수익률·비용 후)</th><th>가설 판정</th></tr>
+  {% for r in items %}{% set c = r.content %}<tr>
+    <td><a href="/reports/{{ r.week_id }}">{{ labels[r.week_id] }}</a></td>
+    <td>{{ c.period.last_trading_day }}</td>
+    <td>{% for e in c.paper.experiments %}#{{ e.id }} {{ e.name }} {{ e.total_return_pct | pct if e.total_return_pct is not none else "—" }}{% if not loop.last %} · {% endif %}{% else %}<span class="muted">운용 실험 없음</span>{% endfor %}</td>
+    <td>{% set j = c.hypotheses.judged %}{% if j %}적중 {{ j | selectattr("outcome", "eq", "hit") | list | length }} · 빗나감 {{ j | selectattr("outcome", "eq", "miss") | list | length }} · 보합 {{ j | selectattr("outcome", "eq", "flat") | list | length }}{% else %}<span class="muted">판정 없음</span>{% endif %}</td>
+  </tr>{% endfor %}
+</table></div></div>
+{% else %}<div class="empty">아직 만들어진 주간 성적표가 없습니다. 첫 성적표는 다음 주 첫 거래일 오전에 만들어집니다.</div>{% endif %}
+{% endblock %}

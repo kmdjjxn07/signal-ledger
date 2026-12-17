@@ -60,11 +60,12 @@ def _write_if_changed(path: Path, data: bytes, changed: list[str], root: Path) -
 
 
 def page_paths(db) -> list[str]:  # noqa: ANN001
-    from app.models import Briefing, Experiment
+    from app.models import Briefing, Experiment, WeeklyReport
     from app.web.pages import recorded_codes
-    paths = ["/", "/archive", "/research", "/paper", "/search", "/big-picture", "/glossary", "/status"]
+    paths = ["/", "/archive", "/reports", "/research", "/paper", "/search", "/big-picture", "/glossary", "/status"]
     paths += [f"/briefing/{i}" for (i,) in db.execute(select(Briefing.id).order_by(Briefing.id))]
     paths += [f"/paper/{i}" for (i,) in db.execute(select(Experiment.id).order_by(Experiment.id))]
+    paths += [f"/reports/{w}" for (w,) in db.execute(select(WeeklyReport.week_id).order_by(WeeklyReport.id))]
     for code in recorded_codes(db):
         paths += [f"/research/{code}", f"/stock/{code}"]
     return paths

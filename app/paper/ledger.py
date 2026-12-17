@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -115,9 +115,23 @@ class State:
         return [p for p in self.positions.values() if p.quantity > 0]
 
 
-def replay(db: Session, exp: Experiment) -> State:
+def _event_day(ev: PaperEvent):  # noqa: ANN202
+    """사건이 속한 거래일(KST). 체결은 실제 체결 시각(filledAt), 판단은 판단 거래일 기준."""
+    from app.timeutil import to_kst
+    p = ev.payload
+    if ev.type == "fill" and p.get("filledAt"):
+        return to_kst(datetime.fromisoformat(p["filledAt"])).date()
+    if ev.type == "decision" and p.get("trading_date"):
+        return date.fromisoformat(p["trading_date"])
+    return to_kst(ev.at).date()
+
+
+def replay(db: Session, exp: Experiment, until: date | None = None) -> State:
+    """원장 사건을 처음부터 다시 쌓아 현재 상태를 만든다. until을 주면 그 거래일까지의 사건만 반영한다."""
     st = State(cash=exp.initial_capital)
     for ev in events(db, exp.id):
+        if until is not None and _event_day(ev) > until:
+            continue
         p = ev.payload
         if ev.type == "decision":
             st.decisions += 1

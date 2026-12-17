@@ -2,7 +2,7 @@
 알림: 지난 실행 이후 새로 생긴 중요한 일을 모아 _notify.md로 쓴다. GitHub Actions가 이 파일을 저장소 이슈
 ("시그널 원장 알림 YYYY-MM-DD")에 올리면, GitHub가 저장소 주인에게 메일·GitHub 앱 알림을 보낸다.
 
-- 알림 대상: 위험·주의 경고, 모의투자 주문·체결·만료·취소·운영 오류·정산, 가설 발행·판정, 실패한 예약 작업, 거부된 제출 파일
+- 알림 대상: 주간 성적표 발행, 위험·주의 경고, 모의투자 주문·체결·만료·취소·운영 오류·정산, 가설 발행·판정, 실패한 예약 작업, 거부된 제출 파일
 - 어디까지 알렸는지는 settings 'notify_cursor'에 둔다(공개 상태에 저장됨: 번호만 있음).
 - 처음 켜질 때는 과거 기록을 한꺼번에 보내지 않고 현재 위치부터 시작한다.
 - 공개 이슈에 올라가므로 공개 원장에 이미 있는 내용만 쓴다(보유종목·키 없음).
@@ -15,7 +15,9 @@ from datetime import datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Alert, Experiment, Hypothesis, HypothesisEvaluation, Instrument, JobRun, PaperEvent
+from app.models import (
+    Alert, Experiment, Hypothesis, HypothesisEvaluation, Instrument, JobRun, PaperEvent, WeeklyReport,
+)
 from app.services.settings_store import get_setting, put_setting
 from app.timeutil import to_kst
 
@@ -64,7 +66,8 @@ def _paper_line(db: Session, ev: PaperEvent, base: str) -> str | None:
 def collect(db: Session, inbox_results: list[dict] | None = None, now: datetime | None = None) -> list[str]:
     cur = get_setting(db, CURSOR_KEY)
     latest = {"alert": _max_id(db, Alert), "paper": _max_id(db, PaperEvent), "hyp": _max_id(db, Hypothesis),
-              "eval": _max_id(db, HypothesisEvaluation), "job": _max_id(db, JobRun)}
+              "eval": _max_id(db, HypothesisEvaluation), "job": _max_id(db, JobRun),
+              "weekly": _max_id(db, WeeklyReport)}
     if not cur.get("initialized"):
         put_setting(db, CURSOR_KEY, {**latest, "initialized": True})
         return []
@@ -89,6 +92,10 @@ def collect(db: Session, inbox_results: list[dict] | None = None, now: datetime 
                          f"{OUTCOME[e.outcome]} ({e.change_pct}%)")
     for j in db.scalars(select(JobRun).where(JobRun.id > cur.get("job", 0), JobRun.status == "failed")):
         lines.append(f"- ❌ 예약 작업 실패: {j.job_name} ({j.slot_key})")
+    from app.services.weekly_report import label
+    for w in db.scalars(select(WeeklyReport).where(WeeklyReport.id > cur.get("weekly", 0)).order_by(WeeklyReport.id)):
+        link = f" — [보기]({base}reports/{w.week_id}/)" if base else ""
+        lines.append(f"- 📅 주간 성적표 발행: {label(w.content)}{link}")
     for r in inbox_results or []:
         if not r.get("ok"):
             lines.append(f"- 📥 제출 파일 거부: {r.get('file')} — {str(r.get('error') or '')[:200]}")

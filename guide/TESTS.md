@@ -195,3 +195,8 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | test_providers.py | `test_krx_etf_daily_parses_nav_index_and_net_assets` | KRX ETF 일별 자료: NAV·기초지수·순자산 해석, 형식 다른 행은 버림 |
 | | `test_krx_etf_daily_missing_fields_and_errors` | ETF 응답 필드 누락·권한 없음·키 없음 구분 |
 | | `test_etf_probe_logs_status_without_storing_prices` | 개장 전 ETF 자료 확인은 기록만 남기고 가격은 저장 안 함 |
+| test_weekly_report.py | `test_waits_until_friday_close_published_and_pre_brief_done` | 주간 성적표는 금요일 공식 종가 발표·개장 전 작업 성공 뒤에만 |
+| | `test_report_separates_paper_and_hypotheses_and_is_written_once` | 모의투자·가설 검증 분리, 주당 한 번·수정 불가, 개별 종가 미기재, 파일 덮어쓰지 않음 |
+| | `test_waits_for_pending_close_fill` | 그 주 종가 체결 대기 주문이 있으면 기다림 |
+| | `test_unpriced_holding_is_not_guessed` | 공식 종가 없는 보유 종목은 추측하지 않고 '평가 불가' |
+| | `test_reports_pages_and_notification` | 공개 사이트 성적표 모음·상세 화면, 발행 알림 |

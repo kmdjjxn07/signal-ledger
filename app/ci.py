@@ -265,6 +265,27 @@ def write_paper_portfolio(research_dir: Path = RESEARCH_DIR) -> bool:
     return True
 
 
+# ---------------------------------------------------------------- 주간 성적표
+
+WEEKLY_DIR_NAME = Path("reports") / "weekly"
+
+
+def weekly_report(now: datetime) -> dict:
+    """지난주 주간 성적표를 만들 수 있으면 만든다(한 주에 한 번, 만든 뒤 고치지 않음)."""
+    from app.db import session_scope
+    from app.services.weekly_report import maybe_generate
+    with session_scope() as db:
+        return maybe_generate(db, now)
+
+
+def write_weekly_files(state_dir: Path | None = None) -> list[str]:
+    """DB의 주간 성적표 중 아직 파일이 없는 것을 state/reports/weekly/<주>.md로 쓴다."""
+    from app.db import session_scope
+    from app.services.weekly_report import write_markdown
+    with session_scope() as db:
+        return write_markdown(db, (state_dir or STATE_DIR) / WEEKLY_DIR_NAME)
+
+
 # ---------------------------------------------------------------- 데이터 보조 작업
 
 def ensure_watch_prices(now: datetime) -> dict:
@@ -424,6 +445,11 @@ def cmd_run(args: argparse.Namespace) -> int:
             except Exception as e:  # noqa: BLE001 - 보조 작업 실패는 기록만 하고 계속
                 report[name] = {"result": "failed", "error": f"{type(e).__name__}"}
         report["jobs"] = tick(now)
+        try:
+            report["weekly_report"] = weekly_report(now)
+        except Exception as e:  # noqa: BLE001 - 성적표 실패가 원장 실행을 막지 않게
+            report["weekly_report"] = {"result": "failed", "error": f"{type(e).__name__}"}
+    report["weekly_report_files"] = write_weekly_files()
     report["candidates_changed"] = write_candidates()
     report["watchlist_changed"] = write_watchlist()
     report["paper_portfolio_changed"] = write_paper_portfolio()

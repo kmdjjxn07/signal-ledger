@@ -73,8 +73,11 @@ def _job_pre_brief(db: Session, day: date, now: datetime) -> dict:
     from app.services.briefings import run_pre_brief
     out = {"catch_up": catch_up_previous_official(db, day)}
     db.commit()
-    out["etf_probe"] = probe_etf_daily(db, day)
-    db.commit()
+    if _catch_up_network_down(out["catch_up"]):
+        out["etf_probe"] = {"result": "skipped", "reason": "KRX 연결 실패(직전 호출 시간 초과) — 다음 개장 전에 다시 확인"}
+    else:
+        out["etf_probe"] = probe_etf_daily(db, day)
+        db.commit()
     out["close_fills"] = fill_pending_close_orders(db, now)
     db.commit()
     from app.services.briefings import late_close_brief
@@ -154,9 +157,50 @@ def catch_up_previous_official(db: Session, day: date, lookback: int = 5) -> dic
             break  # 이 날 지수·전체 종목 자료가 있으면 그 이전은 이미 채워진 것으로 본다
         summary = sync_official_daily(db, d)
         synced.append({"date": d.isoformat(), "results": summary["results"]})
+        if _krx_network_down(summary["results"]):
+            break  # KRX 연결이 안 되면 더 이전 날짜는 다음 실행에서 다시 시도
     if not synced:
         return {"result": "ok", "detail": "빈 날 없음", "checked_until": present[-1] if present else None}
     return {"result": "synced", "days": synced}
+
+
+def _krx_network_down(results: dict) -> bool:
+    return any(v in ("network_error", "skipped_network") for v in results.values())
+
+
+def _catch_up_network_down(catch_up: dict) -> bool:
+    return any(_krx_network_down(x.get("results", {})) for x in catch_up.get("days", []))
+
+
+def previous_official_missing(db: Session, day: date) -> bool:
+    """직전 거래일의 KRX 공식 지수(코스피) 또는 전체 종목 자료가 아직 없으면 True. 캘린더 미확인이면 False(추측하지 않음)."""
+    from app.services.calendar import CalendarUnknown, previous_trading_day
+    from app.services.market_data import is_full_day, latest_official
+    try:
+        d = previous_trading_day(db, day)
+    except CalendarUnknown:
+        return False
+    if d is None:
+        return False
+    return latest_official(db, "IDX:KOSPI", d) is None or not is_full_day(db, d)
+
+
+def _job_official_retry(db: Session, day: date, now: datetime) -> dict:
+    """개장 전 작업에서 KRX 연결 실패 등으로 직전 거래일 공식 자료를 못 받았을 때, 장중에 한 시간마다 다시 받는다.
+    받으면 그날 마감 브리핑(보류분)·가설 판정·종가 체결 대기 주문을 이어서 처리한다(마감 작업까지 기다리지 않음)."""
+    from app.services.briefings import late_close_brief
+    from app.services.evaluation import evaluate_due
+    out = {"catch_up": catch_up_previous_official(db, day)}
+    db.commit()
+    if previous_official_missing(db, day):
+        out["result_detail"] = "아직 직전 거래일 자료 없음 — 다음 시간에 다시 시도"
+        return out
+    out["close_fills"] = fill_pending_close_orders(db, now)
+    db.commit()
+    out["late_close_brief"] = late_close_brief(db, day)
+    out["evaluation"] = evaluate_due(db, day - timedelta(days=1))
+    db.commit()
+    return out
 
 
 def probe_etf_daily(db: Session, day: date) -> dict:
@@ -270,6 +314,9 @@ JOBS: dict[str, JobSpec] = {
                               _job_intraday_audit),
     "paper_engine": JobSpec("paper_engine", "모의판단 엔진", frozenset({"paper.trade"}), 540, 1, _job_paper_engine),
     "settlement": JobSpec("settlement", "마감 후 모의운용 정산", frozenset({"paper.settle"}), 600, 3, _job_settlement),
+    "official_retry": JobSpec("official_retry", "직전 거래일 KRX 공식 자료 다시 받기(개장 전 실패 시)",
+                              frozenset({"briefing.write", "prices.write", "hypothesis.evaluate", "paper.trade"}), 600, 1,
+                              _job_official_retry),
     "dart_watch": JobSpec("dart_watch", "DART 공시 감시(위험·주의 경고)", frozenset({"alerts.write"}), 300, 2,
                           _job_dart_watch),
 }
@@ -355,6 +402,9 @@ def due_slots(db: Session, moment: datetime | None = None) -> list[tuple[str, st
             slot = datetime.combine(day, time(int(h), 0), tzinfo=KST)
             if slot <= now < slot + timedelta(minutes=50):
                 out.append(("intraday_audit", slot.strftime("%Y-%m-%dT%H:%M")))
+            # 개장 전 작업이 끝났는데도 직전 거래일 공식 자료가 비어 있으면 같은 정시에 한 번 더 받아 본다
+            if slot <= now < slot + timedelta(minutes=50) and _official_retry_needed(db, day):
+                out.append(("official_retry", slot.strftime("%Y-%m-%dT%H:%M")))
         w_start, w_end = sched.get("dart_watch_start"), sched.get("dart_watch_end")
         if w_start and w_end and _at(day, w_start) <= now <= _at(day, w_end):
             step = int(sched.get("dart_watch_interval_min", 30))
@@ -365,6 +415,17 @@ def due_slots(db: Session, moment: datetime | None = None) -> list[tuple[str, st
             minute = (now.minute // step) * step
             out.append(("paper_engine", now.replace(minute=minute, second=0, microsecond=0).strftime("%Y-%m-%dT%H:%M")))
     return out
+
+
+def _official_retry_needed(db: Session, day: date) -> bool:
+    from app.config import get_settings
+    if not get_settings().krx_api_key:
+        return False
+    pre = db.scalar(select(JobRun).where(JobRun.job_name == "pre_brief", JobRun.slot_key == day.isoformat()))
+    if pre is None or not (pre.status == "succeeded"
+                           or (pre.status == "failed" and pre.attempts >= JOBS["pre_brief"].max_attempts)):
+        return False  # 개장 전 작업이 먼저 받아 보게 둔다
+    return previous_official_missing(db, day)
 
 
 def next_run_times(db: Session, moment: datetime | None = None) -> dict[str, str]:

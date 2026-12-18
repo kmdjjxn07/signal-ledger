@@ -92,10 +92,18 @@ def sync_official_daily(db: Session, d: date, provider: KrxDailyProvider | None 
         summary["results"]["all"] = PStatus.CLOSED.value
         return summary
 
+    network_down = False
     for market in ("KOSPI", "KOSDAQ"):
         for kind, fn in (("stock", provider.stock_daily), ("index", provider.index_daily)):
             op = f"{kind}_daily:{market}"
+            if network_down:
+                # 앞선 호출이 재시도까지 시간 초과·연결 실패 → 같은 실행에서 나머지를 기다려 봐야 시간만 쓴다
+                # (2026-12-18 개장 전 작업이 호출 5번 × 2분 30초로 12분 걸림). 실제로 부르지 않았으므로 fetch_logs엔 남기지 않는다.
+                summary["results"][op] = "skipped_network"
+                continue
             res = fn(market, d)
+            if res.status == PStatus.NETWORK_ERROR:
+                network_down = True
             if res.status == PStatus.EMPTY:
                 res = ProviderResult(PStatus.NOT_PUBLISHED, detail="거래일이지만 아직 발행되지 않음", url=res.url)
             if not res.ok:

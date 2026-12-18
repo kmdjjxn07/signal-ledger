@@ -626,3 +626,80 @@ def test_ai_alert_raise_checks_quote_and_downgrades_unverified(calendar_2026, fa
     msg, _ = apply_command(db, "alert.raise", {**base, "url": "https://ir.example.com/3q",
                                                "quote": "3분기 매출은 195.3조원"}, AI_ACTOR)
     assert "이미" in msg and db.query(Alert).count() == 2
+
+
+def test_krx_network_error_skips_remaining_calls(calendar_2026):
+    """KRX 호출이 재시도까지 시간 초과면 같은 실행에서 나머지 호출을 기다리지 않는다(2026-12-18: 12분 지연)."""
+    from app.providers.base import ProviderResult, PStatus
+    from app.services.market_data import sync_official_daily
+
+    class Down:
+        calls = 0
+
+        def stock_daily(self, market, d):
+            Down.calls += 1
+            return ProviderResult(PStatus.NETWORK_ERROR, detail="시간 초과")
+
+        index_daily = stock_daily
+
+    out = sync_official_daily(calendar_2026, date(2026, 11, 23), provider=Down())
+    assert Down.calls == 1
+    assert out["results"]["stock_daily:KOSPI"] == "network_error"
+    assert out["results"]["index_daily:KOSDAQ"] == "skipped_network"
+
+
+def test_catch_up_stops_on_network_error_and_etf_probe_skipped(calendar_2026, monkeypatch):
+    from app import jobs
+    from app.services import market_data
+    calls = []
+    monkeypatch.setenv("KRX_API_KEY", "k")
+    monkeypatch.setattr(market_data, "sync_official_daily",
+                        lambda db, d: calls.append(d) or {"results": {"stock_daily:KOSPI": "network_error"}})
+    out = jobs.catch_up_previous_official(calendar_2026, date(2026, 11, 24))
+    assert calls == [date(2026, 11, 23)]  # 더 이전 날짜는 다음 실행에서
+    assert jobs._catch_up_network_down(out)
+
+
+def test_official_retry_slot_only_after_pre_brief_and_when_missing(calendar_2026, monkeypatch):
+    from datetime import datetime
+
+    from app import jobs
+    from app.models import JobRun
+    from app.services.market_data import mark_full_day
+    from app.timeutil import KST
+    db = calendar_2026
+    at = datetime(2026, 11, 24, 11, 5, tzinfo=KST)
+    names = lambda: [s for s, _ in jobs.due_slots(db, at)]  # noqa: E731
+    monkeypatch.delenv("KRX_API_KEY", raising=False)
+    assert "official_retry" not in names()
+    monkeypatch.setenv("KRX_API_KEY", "k")
+    assert "official_retry" not in names()  # 개장 전 작업이 아직 안 돌았음
+    db.add(JobRun(job_name="pre_brief", slot_key="2026-11-24", status="succeeded", attempts=1))
+    db.commit()
+    assert ("official_retry", "2026-11-24T11:00") in jobs.due_slots(db, at)
+    add_instrument(db, "IDX:KOSPI", "코스피", market="INDEX")
+    add_price(db, "IDX:KOSPI", date(2026, 11, 23), 250_000, scale=100)
+    mark_full_day(db, date(2026, 11, 23))
+    db.commit()
+    assert "official_retry" not in names()  # 자료가 들어오면 더 시도하지 않음
+
+
+def test_official_retry_job_publishes_late_brief_after_data(calendar_2026, monkeypatch):
+    from datetime import datetime
+
+    from app import jobs
+    from app.services import briefings, evaluation
+    from app.timeutil import KST
+    monkeypatch.setenv("KRX_API_KEY", "k")
+    state = {"missing": True}
+    monkeypatch.setattr(jobs, "catch_up_previous_official", lambda db, d: {"result": "synced", "days": []})
+    monkeypatch.setattr(jobs, "previous_official_missing", lambda db, d: state["missing"])
+    monkeypatch.setattr(jobs, "fill_pending_close_orders", lambda db, now: {})
+    monkeypatch.setattr(briefings, "late_close_brief", lambda db, d: {"result": "published"})
+    monkeypatch.setattr(evaluation, "evaluate_due", lambda db, d: {"hit": 0})
+    now = datetime(2026, 11, 24, 11, 5, tzinfo=KST)
+    out = jobs._job_official_retry(calendar_2026, date(2026, 11, 24), now)
+    assert "late_close_brief" not in out
+    state["missing"] = False
+    out = jobs._job_official_retry(calendar_2026, date(2026, 11, 24), now)
+    assert out["late_close_brief"]["result"] == "published"

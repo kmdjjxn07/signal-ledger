@@ -1,6 +1,6 @@
 # 테스트 목록과 결과
 
-실행: `python -m pytest -q` (2026-12-17, Python 3 · Linux) → **132 passed, 1 skipped** (테스트 133개)
+실행: `python -m pytest -q` (2026-12-18, Python 3 · Linux) → **144 passed, 1 skipped** (테스트 145개)
 
 (2026-11-24 첫 작성 때는 91개. 그 뒤 추가된 테스트는 맨 아래 '2026-12 추가' 절에 모았습니다.)
 
@@ -171,6 +171,10 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | test_public_mode.py | `test_catch_up_fills_multiple_missing_days` | 빠진 여러 거래일 KRX 자료를 한꺼번에 받음 |
 | | `test_catch_up_refetches_day_with_index_only` | 지수만 받고 종목이 빠진 날은 다시 받음(12/14 실제 사례) |
 | | `test_pre_brief_catches_up_previous_official_day` | 개장 전 작업이 직전 거래일 미발표 자료를 다시 받음 |
+| | `test_krx_network_error_skips_remaining_calls` | KRX 호출이 시간 초과면 같은 실행의 나머지 호출은 기다리지 않음(12/18 12분 지연) |
+| | `test_catch_up_stops_on_network_error_and_etf_probe_skipped` | 연결 실패 시 더 이전 날짜는 다음 실행으로 미룸 |
+| | `test_official_retry_slot_only_after_pre_brief_and_when_missing` | 개장 전 작업 뒤에도 직전 거래일 자료가 없을 때만 정시 재시도 |
+| | `test_official_retry_job_publishes_late_brief_after_data` | 재시도로 자료가 들어오면 보류된 마감 브리핑을 이어서 발행 |
 | | `test_auto_liquidity_fetches_previous_day_for_new_code` | 새 종목도 직전 거래일 공식 거래대금으로 유동성 판정 |
 | | `test_auto_liquidity_walks_back_when_previous_day_unpublished` | 직전일 미발표면 그 전 거래일로 판정 |
 | | `test_candidates_not_overwritten_without_full_market_data` | 전체 시장 자료 없는 실행에서는 후보 목록을 덮어쓰지 않음 |

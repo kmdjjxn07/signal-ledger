@@ -1018,4 +1018,17 @@ INSERT INTO "fetch_logs" VALUES(1051,'dart','watch:066570','2026-12-18 05:31:02.
 INSERT INTO "fetch_logs" VALUES(1052,'dart','watch:136540','2026-12-18 05:31:03.564394','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 INSERT INTO "fetch_logs" VALUES(1053,'dart','watch:263860','2026-12-18 05:31:04.144142','ok',NULL,'',NULL,1);
 INSERT INTO "fetch_logs" VALUES(1054,'dart','watch:402340','2026-12-18 05:31:04.717218','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1055,'dart','watch:000660','2026-12-18 06:01:14.393035','ok',NULL,'',NULL,5);
+INSERT INTO "fetch_logs" VALUES(1056,'dart','watch:005930','2026-12-18 06:01:15.102992','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(1057,'dart','watch:006400','2026-12-18 06:01:15.774964','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1058,'dart','watch:009150','2026-12-18 06:01:16.961055','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(1059,'dart','watch:018260','2026-12-18 06:01:17.570350','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(1060,'dart','watch:028050','2026-12-18 06:01:18.256204','ok',NULL,'',NULL,3);
+INSERT INTO "fetch_logs" VALUES(1061,'dart','watch:036930','2026-12-18 06:01:18.941153','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1062,'dart','watch:053800','2026-12-18 06:01:19.781934','ok',NULL,'',NULL,2);
+INSERT INTO "fetch_logs" VALUES(1063,'dart','watch:064400','2026-12-18 06:01:20.474323','ok',NULL,'',NULL,2);
+INSERT INTO "fetch_logs" VALUES(1064,'dart','watch:066570','2026-12-18 06:01:21.257796','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(1065,'dart','watch:136540','2026-12-18 06:01:21.875550','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1066,'dart','watch:263860','2026-12-18 06:01:22.534039','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(1067,'dart','watch:402340','2026-12-18 06:01:23.146584','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 COMMIT;

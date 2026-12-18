@@ -1,0 +1,10 @@
+{
+  "file": "20261218-143843-000000-claude-paper.json",
+  "processed_at": "2026-12-18T14:39:31+09:00",
+  "ok": true,
+  "messages": [
+    "1. paper.decision: 실험 #1: Claude 판단 기록(매수 2건·매도 0건, 2026-12-18 공식 종가로 체결 예정) / 실험 #2: Claude 판단 기록(매수 2건·매도 0건, 2026-12-18 공식 종가로 체결 예정)"
+  ],
+  "error": null,
+  "author": "AI(Claude)"
+}

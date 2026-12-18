@@ -953,4 +953,17 @@ INSERT INTO "fetch_logs" VALUES(986,'dart','watch:066570','2026-12-18 03:01:03.1
 INSERT INTO "fetch_logs" VALUES(987,'dart','watch:136540','2026-12-18 03:01:04.047610','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 INSERT INTO "fetch_logs" VALUES(988,'dart','watch:263860','2026-12-18 03:01:04.960587','ok',NULL,'',NULL,1);
 INSERT INTO "fetch_logs" VALUES(989,'dart','watch:402340','2026-12-18 03:01:05.776265','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(990,'dart','watch:000660','2026-12-18 03:30:53.463503','ok',NULL,'',NULL,5);
+INSERT INTO "fetch_logs" VALUES(991,'dart','watch:005930','2026-12-18 03:30:54.192197','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(992,'dart','watch:006400','2026-12-18 03:30:54.826993','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(993,'dart','watch:009150','2026-12-18 03:30:55.434267','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(994,'dart','watch:018260','2026-12-18 03:30:56.181137','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(995,'dart','watch:028050','2026-12-18 03:30:56.971163','ok',NULL,'',NULL,3);
+INSERT INTO "fetch_logs" VALUES(996,'dart','watch:036930','2026-12-18 03:30:57.721730','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(997,'dart','watch:053800','2026-12-18 03:30:58.338206','ok',NULL,'',NULL,2);
+INSERT INTO "fetch_logs" VALUES(998,'dart','watch:064400','2026-12-18 03:30:58.947423','ok',NULL,'',NULL,2);
+INSERT INTO "fetch_logs" VALUES(999,'dart','watch:066570','2026-12-18 03:30:59.587890','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(1000,'dart','watch:136540','2026-12-18 03:31:00.267994','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1001,'dart','watch:263860','2026-12-18 03:31:00.865546','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(1002,'dart','watch:402340','2026-12-18 03:31:01.507798','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 COMMIT;

@@ -1,0 +1,374 @@
+{
+ "author": "claude",
+ "commands": [
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://opendart.fss.or.kr/api/fnlttSinglAcnt.json?corp_code=00139834&bsns_year=2026&reprt_code=11014",
+    "title": "2026 3분기보고서 주요계정",
+    "provider": "금융감독원 DART",
+    "grade": "A",
+    "is_company_claim": true,
+    "origin_key": "dart-20261116001319",
+    "checked_at": "2026-12-18T16:51",
+    "published_at": "2026-11-16T00:00",
+    "ref": "c20261218-064400-dart3q"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://opendart.fss.or.kr/api/fnlttSinglAcnt.json?corp_code=00139834&bsns_year=2025&reprt_code=11011",
+    "title": "2025 사업보고서 주요계정",
+    "provider": "금융감독원 DART",
+    "grade": "A",
+    "is_company_claim": true,
+    "origin_key": "dart-20260316000832",
+    "checked_at": "2026-12-18T16:51",
+    "published_at": "2026-03-16T00:00",
+    "ref": "c20261218-064400-dart25"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://byline.network/2026/10/1030-5/",
+    "title": "LG CNS, 3분기 영업이익 1382억원…전년 동기 대비 15% 증가",
+    "provider": "바이라인네트워크",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "lgcns-3q26",
+    "checked_at": "2026-12-18T16:51",
+    "published_at": "2026-10-30T17:13",
+    "ref": "c20261218-064400-byl3q"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://zdnet.co.kr/view/?no=20261030102104",
+    "title": "\"새 역사 썼다\"…AI·금융서 훨훨 난 LG CNS, 3분기 매출 역대 '최대'",
+    "provider": "지디넷코리아",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "zdnet-20261030102104",
+    "checked_at": "2026-12-18T16:51",
+    "published_at": "2026-10-30T10:22",
+    "ref": "c20261218-064400-zd1030"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://news.mtn.co.kr/article/2026103012194321798",
+    "title": "[컨콜]LG CNS, AI·로봇 사업 확대...방산·조선·해외 데이터센터까지 공략",
+    "provider": "머니투데이방송",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "lgcns-3q26call",
+    "checked_at": "2026-12-18T16:51",
+    "published_at": "2026-10-30T12:19",
+    "ref": "c20261218-064400-mtncall"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.dailian.co.kr/news/view/1708734/?sc=Naver",
+    "title": "LG CNS, 금융 IT 매출 21% 늘었다…올해 매출 '한 자릿수 후반' 성장 전망(종합)",
+    "provider": "데일리안",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "lgcns-3q26call",
+    "checked_at": "2026-12-18T16:51",
+    "published_at": "2026-10-30T12:23",
+    "ref": "c20261218-064400-dl1030"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://ceoscoredaily.com/page/view/2026062316245296286",
+    "title": "삼성SDS 내부거래 비중 84.17%…LG CNS는 57.34%",
+    "provider": "CEO스코어데일리",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "ceoscore-internal-2025",
+    "checked_at": "2026-12-18T16:51",
+    "published_at": "2026-06-25T07:00",
+    "ref": "c20261218-064400-cs0625"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.cio.com/article/3630725/idc-삼성sds-국내-msp-시장-점유율-1위···-lg-cns·메가존-뒤이.html",
+    "title": "IDC \"삼성SDS 국내 MSP 시장 점유율 1위… LG CNS·메가존 뒤이어\"",
+    "provider": "CIO Korea",
+    "grade": "B",
+    "is_company_claim": false,
+    "origin_key": "idc-kr-msp-2023",
+    "checked_at": "2026-12-18T16:51",
+    "published_at": "2025-01-02T00:00",
+    "ref": "c20261218-064400-cioidc"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://zdnet.co.kr/view?no=20261102174109",
+    "title": "\"데이터센터가 새 먹거리\"…삼성SDS·LG CNS·롯데이노, 수익 모델 진화",
+    "provider": "지디넷코리아",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "zdnet-20261102174109",
+    "checked_at": "2026-12-18T16:51",
+    "published_at": "2026-11-03T10:32",
+    "ref": "c20261218-064400-zd1103"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://ceoscoredaily.com/page/view/2026110914552767723",
+    "title": "삼성SDS·LG CNS,구미 60MW 착공·인니 30MW 완공…AI 인프라 수주전",
+    "provider": "CEO스코어데일리",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "ceoscore-dc-20261110",
+    "checked_at": "2026-12-18T16:51",
+    "published_at": "2026-11-10T09:24",
+    "ref": "c20261218-064400-cs1110"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://news.mtn.co.kr/article/2026103109350340590",
+    "title": "AI·클라우드에 매출 늘어난 IT서비스 업계...수익성은 희비",
+    "provider": "머니투데이방송",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "mtn-itsvc-20261031",
+    "checked_at": "2026-12-18T16:51",
+    "published_at": "2026-10-31T09:35",
+    "ref": "c20261218-064400-mtn1031"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://zdnet.co.kr/view/?no=20220224151508",
+    "title": "IT서비스 3사, MSP 집중…'타사에 그룹고객 잃을라'",
+    "provider": "지디넷코리아",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "zdnet-20220224151508",
+    "checked_at": "2026-12-18T16:51",
+    "published_at": "2022-02-25T08:16",
+    "ref": "c20261218-064400-zd2202"
+   }
+  },
+  {
+   "kind": "research.submit",
+   "payload": {
+    "code": "064400",
+    "liquidity_ok": "auto",
+    "sector": "IT서비스",
+    "red_flags": [],
+    "next_checks": [
+     "DART 2026년 3분기보고서 본문에서 매출원가 중 인건비·외주용역비·감가상각비 규모 확인(비용구조)",
+     "DART 3분기보고서 현금흐름표에서 영업활동현금흐름과 설비투자(GPU 3814억원 포함) 비교, 잉여현금흐름 확인(비용·현금흐름 지속성)",
+     "금융 차세대·SM(운영) 계약의 계약 기간·재계약률 등 전환비용을 보여 주는 회사 외 독립 자료 확인",
+     "IDC 등 최신(2025~2026년) 국내 MSP·IT서비스 점유율 자료 확인",
+     "2027년 1월 4분기 실적 발표에서 2027년 매출 가이던스와 투자 계획 확인"
+    ],
+    "items": {
+     "revenue_model": {
+      "conclusion": "사실: LG CNS는 기업·금융기관에 IT 시스템을 만들어 주고 운영해 주는 IT서비스 회사다. 2026년 3분기 매출은 1조6643억원이고 사업별로 AI·클라우드 9615억원, 디지털 비즈니스 서비스(금융 등 시스템 구축) 4082억원, 스마트엔지니어링(공장 자동화·물류 설비) 2945억원이다(2026-10-30 발표, DART 3분기보고서 2026-11-16 공시). 용어: SI는 시스템 구축, MSP는 기업의 클라우드 전환·운영을 맡아 주는 서비스다. 해석: 매출의 절반 이상이 AI·클라우드에서 나온다.",
+      "verified": true,
+      "source_ids": "ref:c20261218-064400-dart3q, ref:c20261218-064400-byl3q, ref:c20261218-064400-mtncall",
+      "evidence": [
+       {
+        "source": "ref:c20261218-064400-dart3q",
+        "quote": "[연결재무제표] 매출액 제 40 기3분기: 1,664,301,369,000원"
+       },
+       {
+        "source": "ref:c20261218-064400-byl3q",
+        "quote": "사업별로는 AI·클라우드 분야 매출이 9615억원으로 전년 동기 대비 9.3% 증가했다."
+       },
+       {
+        "source": "ref:c20261218-064400-byl3q",
+        "quote": "디지털 비즈니스 서비스 매출은 4082억원으로 전년 동기 대비 21.3% 증가했다."
+       },
+       {
+        "source": "ref:c20261218-064400-mtncall",
+        "quote": "다만 로봇과 공장 자동화 사업이 포함된 스마트엔지니어링 부문의 3분기 매출은 2,945억원으로 지난해 같은 기간보다 3.9% 감소했다."
+       }
+      ]
+     },
+     "competitors": {
+      "conclusion": "사실: 국내 경쟁사로 삼성SDS(2026년 3분기 매출 3조7725억원, 영업이익 2410억원)와 클라우드 운영(MSP) 시장의 메가존클라우드가 있다. IDC의 2023년 MSP 점유율 집계에서 삼성SDS 1위(23.9%), LG CNS 2위, 메가존 3위였다(2025-01 보도). 차이: 삼성SDS는 계열사 매출 비중이 84.17%로 LG CNS(57.34%)보다 훨씬 높고 물류 사업이 크다. 해석: LG CNS는 대외(그룹 밖) 고객 비중이 상대적으로 높다. 점유율 자료가 2023년 기준이라 현재 순위는 다시 확인이 필요하다.",
+      "verified": true,
+      "source_ids": "ref:c20261218-064400-cioidc, ref:c20261218-064400-mtn1031, ref:c20261218-064400-cs0625",
+      "evidence": [
+       {
+        "source": "ref:c20261218-064400-cioidc",
+        "quote": "IDC가 11월 발표한 국내 매니지드 클라우드 서비스(MSP) 마켓셰어 보고서에 따르면, 삼성SDS가 시장점유율 23.9%로 1위를 차지했다."
+       },
+       {
+        "source": "ref:c20261218-064400-cioidc",
+        "quote": "2위는 LG CNS, 3위는 메가존, 4위는 SK홀딩스 C&C, 5위는 베스핀글로벌이었다."
+       },
+       {
+        "source": "ref:c20261218-064400-mtn1031",
+        "quote": "삼성SDS는 올해 3분기 매출 3조7725억원, 영업이익 2410억원을 기록했다."
+       },
+       {
+        "source": "ref:c20261218-064400-cs0625",
+        "quote": "삼성SDS의 2025년 별도 기준 총 매출액 5조4646억원 중에, 계열사를 통해 발생한 매출이 4조5997억원으로, 전체 매출에서 내부거래가 차지하는 비중이 84.17%에 달했다."
+       }
+      ]
+     },
+     "edge": {
+      "conclusion": "사실: 은행·보험의 '차세대 시스템'(전산 전면 교체) 대형 사업을 연이어 맡아(NH농협은행·KB국민은행·미래에셋생명 등) 금융 IT 매출이 20% 넘게 늘었다. 인도네시아 자카르타에 30MW급 AI 데이터센터를 설계·구축했고 준공 전에 임차 고객을 모두 확보했다. 이 센터에는 LG전자 냉각, LG에너지솔루션 배터리를 묶은 '원 LG' 방식이 쓰였다. 해석: 금융권 대형 구축 경험과 그룹 계열사 기술 결합이 현재 수주 경쟁력의 근거다.",
+      "verified": true,
+      "source_ids": "ref:c20261218-064400-byl3q, ref:c20261218-064400-dl1030, ref:c20261218-064400-cs1110, ref:c20261218-064400-zd1103",
+      "evidence": [
+       {
+        "source": "ref:c20261218-064400-byl3q",
+        "quote": "NH농협은행, 미래에셋생명보험, KB국민은행 등과 앞서 체결한 금융권 차세대 시스템 구축 사업이 개발 단계에 들어가면서 매출 반영이 확대됐다는 게 LG CNS 측 설명이다."
+       },
+       {
+        "source": "ref:c20261218-064400-dl1030",
+        "quote": "특히 금융 IT 사업의 매출이 20% 넘게 증가하며 실적 개선을 뒷받침했다."
+       },
+       {
+        "source": "ref:c20261218-064400-cs1110",
+        "quote": "특히 해당 센터에는 LG CNS의 설계·구축 역량에 LG전자의 고효율 냉각 시스템, LG에너지솔루션의 배터리 기술을 결합한 ‘원 LG’ 통합 솔루션이 적용됐다."
+       },
+       {
+        "source": "ref:c20261218-064400-zd1103",
+        "quote": "특히 LG CNS는 완공 이전 전체 수용 용량에 해당하는 고객을 확보해 초기 가동을 위한 수요 기반도 마련했다."
+       }
+      ]
+     },
+     "cost_structure": {
+      "conclusion": "사실: 2026년 3분기 누적 매출 4조5001억원, 영업이익 3603억원으로 영업이익률은 약 8%다(DART, 2026-11-16 공시). 9월에 AI 팩토리용 GPU·설비에 3814억원 투자를 결정했고, 증권가는 설비투자에 따른 감가상각비(설비 값을 몇 년에 나눠 비용 처리하는 것) 부담을 지적했다. 미확인: 매출원가 중 인건비·외주용역비 비중은 확인하지 못했다.",
+      "verified": false,
+      "source_ids": "ref:c20261218-064400-dart3q, ref:c20261218-064400-dl1030, ref:c20261218-064400-zd1030",
+      "evidence": [
+       {
+        "source": "ref:c20261218-064400-dart3q",
+        "quote": "[연결재무제표] 영업이익 제 40 기3분기 누적: 360,302,121,000원"
+       },
+       {
+        "source": "ref:c20261218-064400-dl1030",
+        "quote": "LG CNS는 지난 9월 AI 팩토리 구축을 위한 GPU 및 관련 설비 확보에 3814억원을 투자하기로 결정했다."
+       },
+       {
+        "source": "ref:c20261218-064400-zd1030",
+        "quote": "설비투자에 따른 감가상각비 부담도 점검할 필요가 있다"
+       }
+      ]
+     },
+     "cost_durability": {
+      "conclusion": "사실: 영업이익은 2024년 5129억원→2025년 5518억원(DART 사업보고서), 2026년 3분기 누적도 3603억원으로 전년 동기 3399억원보다 많다. 자본총계는 2025년 말 2조9414억원에서 3분기 말 3조321억원으로 늘었다. 다만 3분기 순이익은 외화 평가손실 등으로 21.1% 줄었다. 미확인: 현금흐름표(영업현금흐름, 설비투자, 잉여현금흐름)를 직접 보지 못해 GPU·데이터센터 투자 뒤에도 현금흐름이 유지되는지는 판단하지 못했다.",
+      "verified": false,
+      "source_ids": "ref:c20261218-064400-dart25, ref:c20261218-064400-dart3q, ref:c20261218-064400-zd1030",
+      "evidence": [
+       {
+        "source": "ref:c20261218-064400-dart25",
+        "quote": "[연결재무제표] 영업이익 제 39 기: 551,828,295,000원"
+       },
+       {
+        "source": "ref:c20261218-064400-dart3q",
+        "quote": "[연결재무제표] 영업이익 제 39 기3분기 누적: 339,859,503,000원"
+       },
+       {
+        "source": "ref:c20261218-064400-zd1030",
+        "quote": "반면 당기순이익은 830억원으로 전년 동기 대비 21.1% 감소했다."
+       }
+      ]
+     },
+     "customers": {
+      "conclusion": "사실: B2B(기업·기관 대상) 회사다. 2025년 별도 매출 5조4493억원 중 LG 계열사 매출이 3조1244억원(57.34%)이고, 그중 LG전자가 1조96억원으로 가장 크다. 대외 고객은 은행·증권·보험 등 금융권 비중이 크며 대형 차세대 발주가 이어질 것으로 회사는 본다. 해석: 고객은 핵심 전산을 맡길 수 있는 구축·운영 실적과 AI 전환(AX) 역량을 보고 산다.",
+      "verified": true,
+      "source_ids": "ref:c20261218-064400-cs0625, ref:c20261218-064400-zd1030, ref:c20261218-064400-mtncall",
+      "evidence": [
+       {
+        "source": "ref:c20261218-064400-cs0625",
+        "quote": "또한 LG CNS의 2025년 별도 기준 매출 총계는 5조4493억원, 이중 계열사 매출액은 3조1244억원으로, 내부거래 비중은 57.34%를 기록했다."
+       },
+       {
+        "source": "ref:c20261218-064400-zd1030",
+        "quote": "LG CNS는 은행·증권·보험 등 금융권 전반에서 대형 차세대 시스템 발주가 지속될 것으로 예상하고 있다."
+       },
+       {
+        "source": "ref:c20261218-064400-mtncall",
+        "quote": "회사는 AI·클라우드와 금융 시스템 구축 사업의 성장에 힘입어 올해 연간 매출이 지난해보다 한 자릿수 후반대 증가할 것으로 전망했다."
+       }
+      ]
+     },
+     "market_position": {
+      "conclusion": "사실: IDC 2023년 국내 MSP 점유율 2위(1위 삼성SDS 23.9%). 2026년 3분기 매출·영업이익이 각각 9.3%·15% 늘어 삼성SDS(영업이익 3.7% 증가)보다 이익 증가율이 높았다. 전략: 금융권 차세대 사업, 해외 AI 데이터센터 구축, 로봇·방산·조선 공장 자동화로 영역을 넓힌다. 실효성: 금융·AI·클라우드는 성장 중이나 스마트엔지니어링은 3.9% 감소해 아직 성과가 엇갈린다. 점유율 수치는 2023년 기준이다.",
+      "verified": true,
+      "source_ids": "ref:c20261218-064400-cioidc, ref:c20261218-064400-mtn1031, ref:c20261218-064400-mtncall",
+      "evidence": [
+       {
+        "source": "ref:c20261218-064400-cioidc",
+        "quote": "2위는 LG CNS, 3위는 메가존, 4위는 SK홀딩스 C&C, 5위는 베스핀글로벌이었다."
+       },
+       {
+        "source": "ref:c20261218-064400-mtn1031",
+        "quote": "LG CNS는 매출 1조6643억원, 영업이익 1382억원으로 각각 9.3%, 15% 성장했다."
+       },
+       {
+        "source": "ref:c20261218-064400-mtncall",
+        "quote": "공장 자동화 사업은 방산과 조선업으로 확대한다."
+       }
+      ]
+     },
+     "switching_cost": {
+      "conclusion": "추론: 은행 차세대 시스템이나 계열사 전산 운영처럼 핵심 시스템을 바꾸면 수년 단위 재구축과 운영 위험이 생겨 전환비용이 높은 편으로 보인다. 다만 업계 보도는 그룹 계열사도 클라우드 서비스 수준이 못 미치면 이탈할 수 있어 IT서비스 3사가 MSP를 강화했다고 전한다(2022년 보도). 순위 추론: 계열사 의존도(삼성SDS 84%, LG CNS 57%)만으로는 전환비용 순위를 정할 수 없다. 미확인: 재계약률·이탈률·장기계약 비중 같은 직접 자료가 없다.",
+      "verified": false,
+      "source_ids": "ref:c20261218-064400-zd2202",
+      "evidence": [
+       {
+        "source": "ref:c20261218-064400-zd2202",
+        "quote": "즉, IT서비스 3사의 MSP 강화는 계열사 고객 이탈을 방지하려는 목적이 크다."
+       },
+       {
+        "source": "ref:c20261218-064400-zd2202",
+        "quote": "사업전략 변화는 클라우드 인프라 역량이 그룹사에서 요구하는 수준에 미치지 못해 내부 고객 이탈을 우려한 것으로 해석된다."
+       }
+      ]
+     },
+     "news": {
+      "conclusion": "긍정: 2026년 3분기 매출 1조6643억원으로 분기 최대, 영업이익 1382억원(15% 증가)(2026-10-30 발표). 자카르타 데이터센터는 임차 고객을 모두 확보한 채 11월 준공됐다. 부정: 3분기 순이익은 830억원으로 21.1% 감소, 스마트엔지니어링 매출 3.9% 감소, GPU 투자에 따른 감가상각비 부담 지적이 있다.",
+      "verified": true,
+      "source_ids": "ref:c20261218-064400-byl3q, ref:c20261218-064400-mtncall, ref:c20261218-064400-zd1030, ref:c20261218-064400-dart3q",
+      "evidence": [
+       {
+        "source": "ref:c20261218-064400-byl3q",
+        "quote": "LG CNS(대표 현신균)는 올 3분기 연결기준 영업이익이 1382억원으로 전년 동기 대비 15% 증가했다고 30일 밝혔다."
+       },
+       {
+        "source": "ref:c20261218-064400-mtncall",
+        "quote": "다음 달 초 준공하는 인도네시아 자카르타 데이터센터는 임차 고객을 모두 확보한 상태다."
+       },
+       {
+        "source": "ref:c20261218-064400-zd1030",
+        "quote": "반면 당기순이익은 830억원으로 전년 동기 대비 21.1% 감소했다."
+       },
+       {
+        "source": "ref:c20261218-064400-dart3q",
+        "quote": "[연결재무제표] 당기순이익(손실) 제 40 기3분기: 83,041,537,000원"
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

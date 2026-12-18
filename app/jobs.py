@@ -195,12 +195,29 @@ def _job_official_retry(db: Session, day: date, now: datetime) -> dict:
     if previous_official_missing(db, day):
         out["result_detail"] = "아직 직전 거래일 자료 없음 — 다음 시간에 다시 시도"
         return out
+    if _etf_probe_inconclusive(db, day):  # 개장 전 ETF 확인도 연결 문제로 결론이 없었으면 자료가 들어온 지금 한 번 더 본다
+        out["etf_probe"] = probe_etf_daily(db, day)
+        db.commit()
     out["close_fills"] = fill_pending_close_orders(db, now)
     db.commit()
     out["late_close_brief"] = late_close_brief(db, day)
     out["evaluation"] = evaluate_due(db, day - timedelta(days=1))
     db.commit()
     return out
+
+
+# 연결 문제로 결론을 못 낸 ETF 확인 결과(ok·auth_failed·forbidden 등은 결론이 난 것으로 본다)
+_ETF_PROBE_RETRY_RESULTS = {"network_error", "error", "skipped"}
+
+
+def _etf_probe_inconclusive(db: Session, day: date) -> bool:
+    pre = db.scalar(select(JobRun).where(JobRun.job_name == "pre_brief", JobRun.slot_key == day.isoformat()))
+    probe = ((pre.summary or {}) if pre is not None else {}).get("etf_probe")
+    if not isinstance(probe, dict):
+        return False  # 개장 전 기록이 없으면 다음 개장 전 작업에 맡긴다
+    if probe.get("result") == "skipped" and "KRX 연결 실패" not in str(probe.get("reason", "")):
+        return False  # 키 없음·캘린더 미확인 등은 다시 해도 같다
+    return probe.get("result") in _ETF_PROBE_RETRY_RESULTS
 
 
 def probe_etf_daily(db: Session, day: date) -> dict:

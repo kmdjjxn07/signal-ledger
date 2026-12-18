@@ -703,3 +703,39 @@ def test_official_retry_job_publishes_late_brief_after_data(calendar_2026, monke
     state["missing"] = False
     out = jobs._job_official_retry(calendar_2026, date(2026, 11, 24), now)
     assert out["late_close_brief"]["result"] == "published"
+
+
+def test_official_retry_reprobes_etf_only_when_pre_brief_probe_inconclusive(calendar_2026, monkeypatch):
+    from datetime import datetime
+
+    from app import jobs
+    from app.models import JobRun
+    from app.services import briefings, evaluation
+    from app.timeutil import KST
+    db = calendar_2026
+    monkeypatch.setenv("KRX_API_KEY", "k")
+    probes = []
+    monkeypatch.setattr(jobs, "catch_up_previous_official", lambda db, d: {"result": "synced", "days": []})
+    monkeypatch.setattr(jobs, "previous_official_missing", lambda db, d: False)
+    monkeypatch.setattr(jobs, "fill_pending_close_orders", lambda db, now: {})
+    monkeypatch.setattr(jobs, "probe_etf_daily", lambda db, d: probes.append(d) or {"result": "ok"})
+    monkeypatch.setattr(briefings, "late_close_brief", lambda db, d: {"result": "published"})
+    monkeypatch.setattr(evaluation, "evaluate_due", lambda db, d: {"hit": 0})
+    now = datetime(2026, 11, 24, 11, 5, tzinfo=KST)
+    pre = JobRun(job_name="pre_brief", slot_key="2026-11-24", status="succeeded", attempts=1,
+                 summary={"etf_probe": {"result": "network_error", "date": "2026-11-23"}})
+    db.add(pre)
+    db.commit()
+    out = jobs._job_official_retry(db, date(2026, 11, 24), now)
+    assert out["etf_probe"]["result"] == "ok" and len(probes) == 1
+    for summary in ({"etf_probe": {"result": "auth_failed"}},  # 결론 난 결과는 다시 안 함
+                    {"etf_probe": {"result": "skipped", "reason": "KRX_API_KEY 없음"}},
+                    {}):
+        pre.summary = summary
+        db.commit()
+        out = jobs._job_official_retry(db, date(2026, 11, 24), now)
+        assert "etf_probe" not in out
+    pre.summary = {"etf_probe": {"result": "skipped", "reason": "KRX 연결 실패(직전 호출 시간 초과) — 다음 개장 전에 다시 확인"}}
+    db.commit()
+    out = jobs._job_official_retry(db, date(2026, 11, 24), now)
+    assert "etf_probe" in out and len(probes) == 2

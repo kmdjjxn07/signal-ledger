@@ -175,6 +175,7 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | | `test_catch_up_stops_on_network_error_and_etf_probe_skipped` | 연결 실패 시 더 이전 날짜는 다음 실행으로 미룸 |
 | | `test_official_retry_slot_only_after_pre_brief_and_when_missing` | 개장 전 작업 뒤에도 직전 거래일 자료가 없을 때만 정시 재시도 |
 | | `test_official_retry_job_publishes_late_brief_after_data` | 재시도로 자료가 들어오면 보류된 마감 브리핑을 이어서 발행 |
+| | `test_official_retry_reprobes_etf_only_when_pre_brief_probe_inconclusive` | 개장 전 ETF 확인이 연결 문제로 결론 없었을 때만 재시도 작업에서 한 번 더 확인 |
 | | `test_auto_liquidity_fetches_previous_day_for_new_code` | 새 종목도 직전 거래일 공식 거래대금으로 유동성 판정 |
 | | `test_auto_liquidity_walks_back_when_previous_day_unpublished` | 직전일 미발표면 그 전 거래일로 판정 |
 | | `test_candidates_not_overwritten_without_full_market_data` | 전체 시장 자료 없는 실행에서는 후보 목록을 덮어쓰지 않음 |

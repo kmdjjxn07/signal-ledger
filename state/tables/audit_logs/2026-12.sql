@@ -92,4 +92,5 @@ INSERT INTO "audit_logs" VALUES(97,'2026-12-17 07:52:44.604280','ai:claude','sou
 INSERT INTO "audit_logs" VALUES(98,'2026-12-17 07:53:18.802162','ai:claude','source.add','157','{"grade": "C", "ref": "c20261217-053800-rdcrypto"}');
 INSERT INTO "audit_logs" VALUES(99,'2026-12-17 07:53:26.066799','ai:claude','research.submit','053800','{"status": "\uad00\ucc30 \ubcf4\ub958", "version_id": 6}');
 INSERT INTO "audit_logs" VALUES(100,'2026-12-17 23:42:51.895343','job:pre_brief','briefing.published','pre:2026-12-18:v1','null');
+INSERT INTO "audit_logs" VALUES(101,'2026-12-18 01:01:35.787103','job:close_brief_late','briefing.published','close:2026-12-17:v3','null');
 COMMIT;

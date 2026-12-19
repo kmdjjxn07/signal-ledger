@@ -64,3 +64,27 @@ def test_quote_check_against_dart_api_source(monkeypatch):
     url = key_accounts_url("00126380", 2026, "11014")
     assert checker.check(url, "[연결재무제표] 매출액 제 58 기 3분기: 86,061,747,000,000원") == "verified"
     assert checker.check(url, "[연결재무제표] 매출액 제 58 기 3분기: 99,061,747,000,000원") == "mismatch"
+
+
+def test_preferred_share_uses_common_corp_code(db, monkeypatch):
+    """우선주는 DART 목록에 없으므로 이름이 맞을 때만 보통주 회사 고유번호로 연결(공시 감시용)."""
+    from app.services.market_data import preferred_parent, sync_dart_corp_codes
+    mapping = {"005930": {"corp_code": "00126380", "corp_name": "삼성전자"},
+               "005380": {"corp_code": "00164742", "corp_name": "현대자동차"}}
+    add_instrument(db, "005930", "삼성전자")
+    add_instrument(db, "005935", "삼성전자우")
+    add_instrument(db, "005380", "현대차")
+    add_instrument(db, "005385", "현대차우")      # DART 이름과 다르지만 보통주 종목명으로 확인
+    add_instrument(db, "005387", "다른회사2우B")  # 이름이 안 맞으면 연결 안 함
+    add_instrument(db, "123450", "보통주없음")
+    assert preferred_parent("005930", "삼성전자", mapping, {}) is None  # 보통주는 대상 아님
+
+    class Fake:
+        def corp_codes(self):
+            return ProviderResult(PStatus.OK, data=mapping)
+    monkeypatch.setattr("app.providers.dart.DartProvider", Fake)
+    n, err = sync_dart_corp_codes(db, "test")
+    assert err is None and n == 4
+    got = {c: db.get(Instrument, c).corp_code for c in ("005930", "005935", "005380", "005385", "005387", "123450")}
+    assert got == {"005930": "00126380", "005935": "00126380", "005380": "00164742", "005385": "00164742",
+                   "005387": None, "123450": None}

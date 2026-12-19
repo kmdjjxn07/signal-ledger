@@ -204,6 +204,19 @@ def provider_status(db: Session) -> list[dict]:
     return out
 
 
+def preferred_parent(code: str, name: str, mapping: dict, names: dict[str, str]) -> dict | None:
+    """우선주(예: 005935 삼성전자우)는 DART 목록에 종목코드가 없다. 공시는 보통주 회사 이름으로 나오므로
+    보통주 코드(앞 5자리 + '0')의 고유번호를 쓴다. 단, 이름이 보통주 회사 이름(DART 또는 종목 마스터)으로
+    시작할 때만 연결한다(확인 안 되면 연결하지 않음)."""
+    if len(code) != 6 or code.endswith("0"):
+        return None
+    m = mapping.get(code[:5] + "0")
+    if not m or not name:
+        return None
+    parents = [x for x in (m.get("corp_name"), names.get(code[:5] + "0")) if x]
+    return m if any(name.startswith(p) for p in parents) else None
+
+
 def sync_dart_corp_codes(db: Session, actor: str) -> tuple[int, str | None]:
     """DART 기업 고유번호를 종목 마스터(ETF 제외)에 연결한다. (연결 건수, 실패 사유)"""
     from app.models import Instrument as _Instrument
@@ -214,8 +227,10 @@ def sync_dart_corp_codes(db: Session, actor: str) -> tuple[int, str | None]:
     if not res.ok:
         return 0, f"{res.status.value} {res.detail or ''}".strip()
     n = 0
-    for inst in db.scalars(select(_Instrument).where(_Instrument.is_etf == False)):  # noqa: E712
-        m = res.data.get(inst.code)
+    insts = list(db.scalars(select(_Instrument).where(_Instrument.is_etf == False)))  # noqa: E712
+    names = {i.code: i.name for i in insts}
+    for inst in insts:
+        m = res.data.get(inst.code) or preferred_parent(inst.code, inst.name, res.data, names)
         if m and inst.corp_code != m["corp_code"]:
             inst.corp_code, n = m["corp_code"], n + 1
     audit(db, actor, "dart.corp_codes", None, {"updated": n})

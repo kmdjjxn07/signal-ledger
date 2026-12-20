@@ -120,4 +120,5 @@ INSERT INTO "audit_logs" VALUES(125,'2026-12-18 07:54:43.911227','ai:claude','so
 INSERT INTO "audit_logs" VALUES(126,'2026-12-18 07:54:43.911991','ai:claude','source.add','188','{"grade": "C", "ref": "c20261218-018260-zd1103"}');
 INSERT INTO "audit_logs" VALUES(127,'2026-12-18 07:55:14.022577','ai:claude','source.add','189','{"grade": "C", "ref": "c20261218-018260-zd2202"}');
 INSERT INTO "audit_logs" VALUES(128,'2026-12-18 07:55:14.023389','ai:claude','research.submit','018260','{"status": "\uad00\ucc30 \ubcf4\ub958", "version_id": 8}');
+INSERT INTO "audit_logs" VALUES(129,'2026-12-20 22:04:11.394651','job:dart_corp_codes','dart.corp_codes',NULL,'{"updated": 109}');
 COMMIT;

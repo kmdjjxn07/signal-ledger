@@ -121,4 +121,6 @@ INSERT INTO "audit_logs" VALUES(126,'2026-12-18 07:54:43.911991','ai:claude','so
 INSERT INTO "audit_logs" VALUES(127,'2026-12-18 07:55:14.022577','ai:claude','source.add','189','{"grade": "C", "ref": "c20261218-018260-zd2202"}');
 INSERT INTO "audit_logs" VALUES(128,'2026-12-18 07:55:14.023389','ai:claude','research.submit','018260','{"status": "\uad00\ucc30 \ubcf4\ub958", "version_id": 8}');
 INSERT INTO "audit_logs" VALUES(129,'2026-12-20 22:04:11.394651','job:dart_corp_codes','dart.corp_codes',NULL,'{"updated": 109}');
+INSERT INTO "audit_logs" VALUES(130,'2026-12-20 23:31:40.826554','job:close_brief_late','briefing.published','close:2026-12-18:v3','null');
+INSERT INTO "audit_logs" VALUES(131,'2026-12-20 23:31:43.239552','job:pre_brief','briefing.published','pre:2026-12-21:v1','null');
 COMMIT;

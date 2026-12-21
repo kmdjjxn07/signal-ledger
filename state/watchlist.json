@@ -8,6 +8,18 @@
     "모의 보유"
    ],
    "last_alert": null
+  },
+  {
+   "code": "012330",
+   "name": "현대모비스",
+   "why": [
+    "가설·후보"
+   ],
+   "last_alert": {
+    "severity": "주의",
+    "title": "주요사항보고서(자기주식처분결정)",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261218000058"
+   }
   }
  ]
 }

@@ -145,3 +145,20 @@ def test_portfolio_snapshot_for_scheduled_task(world):
     fill_pending_close_orders(db, datetime(2026, 11, 24, 8, 0))
     pos = portfolio_snapshot(db)["experiments"][0]["positions"][0]
     assert pos == {"code": "005930", "name": "합성전자", "quantity": 7, "avg_cost": 70_000}
+
+
+def test_notify_handles_amount_based_buy_order(world):
+    """Claude 매수 주문은 수량 없이 금액만 있다 — 알림이 KeyError로 통째 멈추면 안 된다(2026-12-18~21 실제 발생)."""
+    from app.notify import collect
+    db, exp = world
+    collect(db)  # 시작 위치
+    submit_decision(db, {"market_view": VIEW, "orders": [buy("005930", 6000), buy("000660", 3000, "x")]}, AT_1440)
+    add_price(db, "005930", DAY, 71_000)
+    add_price(db, "000660", DAY, 205_000)
+    db.commit()
+    fill_pending_close_orders(db, datetime(2026, 11, 24, 8, 0))
+    lines = collect(db)
+    assert any("주문: 매수 합성전자(005930) 600,000원어치" in x for x in lines), lines
+    assert any("체결: 매수 합성전자(005930) 8주" in x and "71,000원" in x for x in lines), lines
+    assert any("체결: 매수 합성하이닉스(000660) 1주" in x for x in lines), lines
+    assert collect(db) == []  # 알림 위치가 앞으로 나아감(다시 보내지 않음)

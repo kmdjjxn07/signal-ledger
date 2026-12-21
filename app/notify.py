@@ -49,7 +49,9 @@ def _paper_line(db: Session, ev: PaperEvent, base: str) -> str | None:
     if ev.type == "order":
         how = f"{p.get('trade_date')} 종가 체결 예정" if p.get("executionPolicy") == "official-close-v1" else "즉시 체결 시도"
         why = f" · {p['reason']}" if p.get("reason") else ""
-        return f"- 📝 주문: {side} {_name(db, p['code'])} {p['quantity']:,}주 ({how}){why}{link}"
+        # Claude 직접 운용 매수 주문은 수량 대신 금액(amount_krw)으로 들어온다(체결 때 1주 단위로 수량 결정).
+        size = f"{p['quantity']:,}주" if p.get("quantity") is not None else f"{p.get('amount_krw', 0):,}원어치"
+        return f"- 📝 주문: {side} {_name(db, p['code'])} {size} ({how}){why}{link}"
     if ev.type == "fill":
         return f"- ✅ 체결: {side} {_name(db, p['code'])} {p['quantity']:,}주 @ {p['fill_price']:,}원{link}"
     if ev.type in ("expiry", "cancel"):
@@ -78,7 +80,10 @@ def collect(db: Session, inbox_results: list[dict] | None = None, now: datetime 
         icon = "🚨" if a.severity == "위험" else "⚠️"
         lines.append(f"- {icon} {a.severity} 경고 — {_name(db, a.code)}: [{a.title}]({a.url}) ({src})")
     for ev in db.scalars(select(PaperEvent).where(PaperEvent.id > cur.get("paper", 0)).order_by(PaperEvent.id)):
-        line = _paper_line(db, ev, base)
+        try:
+            line = _paper_line(db, ev, base)
+        except (KeyError, TypeError, ValueError):  # 사건 하나 때문에 알림 전체가 멈추지 않게
+            line = f"- ⚙ 모의투자 사건 #{ev.id}({ev.type}) — 알림 문구를 만들지 못했어요(원장 기록은 정상)"
         if line:
             lines.append(line)
     for h in db.scalars(select(Hypothesis).where(Hypothesis.id > cur.get("hyp", 0)).order_by(Hypothesis.id)):

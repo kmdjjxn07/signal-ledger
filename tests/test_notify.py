@@ -21,3 +21,24 @@ def test_notify_starts_from_now_then_reports_new(calendar_2026, monkeypatch):
     assert collect(db) == []  # 같은 것은 다시 알리지 않음
     text = render(lines, datetime(2026, 11, 25, 4, 0))
     assert "2026-11-25 13:00 KST" in text and "https://kmdjjxn07.github.io/signal-ledger/" in text
+
+
+def test_one_bad_paper_event_does_not_block_all_notifications(calendar_2026, monkeypatch):
+    from app.models import PaperEvent
+    from app.paper.lifecycle import register
+    import app.notify as notify
+    db = calendar_2026
+    add_instrument(db, "005930", "삼성전자")
+    collect(db)
+    register(db, "실험", {"initial_capital": 1_000_000, "duration_trading_days": 5}, "owner:t")
+    db.commit()
+    assert db.query(PaperEvent).count() >= 1
+
+    def boom(*a, **k):
+        raise KeyError("quantity")
+    monkeypatch.setattr(notify, "_paper_line", boom)
+    add_alert(db, code="005930", kind="dart", severity="위험", title="새 공시", url="https://dart.test/2",
+              check="official", added_by="t", dedupe_key="n2", published_date=date(2026, 11, 25))
+    lines = collect(db)
+    assert any("새 공시" in x for x in lines) and any("알림 문구를 만들지 못했어요" in x for x in lines)
+    assert collect(db) == []

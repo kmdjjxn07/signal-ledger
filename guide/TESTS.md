@@ -1,6 +1,6 @@
 # 테스트 목록과 결과
 
-실행: `python -m pytest -q` (2026-12-21, Python 3 · Linux) → **148 passed, 1 skipped** (테스트 149개)
+실행: `python -m pytest -q` (2026-12-21, Python 3 · Linux) → **152 passed** (테스트 152개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
 
 (2026-11-24 첫 작성 때는 91개. 그 뒤 추가된 테스트는 맨 아래 '2026-12 추가' 절에 모았습니다.)
 
@@ -155,6 +155,7 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | | `test_rejects_after_cutoff_holiday_and_bad_payload` | 15:20 이후·휴장일·잘못된 내용은 거부 |
 | | `test_engine_owned_new_experiment_is_claimed_and_skipped_by_engine` | 첫 판단 전 실험은 Claude가 넘겨받고 규칙 엔진은 건드리지 않음 |
 | | `test_portfolio_snapshot_for_scheduled_task` | 예약 작업용 `state/paper_claude.json`(현금·보유·대기 주문) |
+| | `test_notify_handles_amount_based_buy_order` | 금액으로 낸 매수 주문도 알림에 '…원어치'로 표시(알림 멈춤 방지) |
 | test_paper.py | `test_real_cost_model_commission_and_sell_tax` | 수수료 0.0140527%(매수·매도) + 매도세 0.20%, 원 미만 절사 |
 | | `test_register_without_limits_uses_auto_and_real_cost` | 종목 수·비중 제한 없이 등록, 실제 비용 모델 사용 |
 | | `test_single_candidate_can_take_most_of_cash_in_daily_mode` | 후보 1개면 한 종목에 몰아서 매수(한도 없음) |
@@ -197,8 +198,10 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | | `test_failure_raises_kakao_error` | 전송 실패는 오류로 보고 |
 | | `test_ci_sends_connection_check_once` | 연결 확인 메시지는 한 번만 |
 | test_notify.py | `test_notify_starts_from_now_then_reports_new` | 알림은 켠 시점부터, 이후 새 일만 보고 |
+| | `test_one_bad_paper_event_does_not_block_all_notifications` | 모의투자 사건 하나의 문구 오류가 알림 전체를 막지 않음 |
 | test_workflow.py | `test_workflow_never_has_order_paths` | 워크플로에 주문 경로 없음 |
 | | `test_pages_deploy_retries_once_on_failure` | 공개 사이트 배포 실패 시 한 번 더 시도 |
+| | `test_checkout_uses_latest_main_not_trigger_sha` | 늦게 시작한 실행도 최신 main에서 시작(저장 충돌 방지) |
 
 | test_providers.py | `test_krx_etf_daily_parses_nav_index_and_net_assets` | KRX ETF 일별 자료: NAV·기초지수·순자산 해석, 형식 다른 행은 버림 |
 | | `test_krx_etf_daily_missing_fields_and_errors` | ETF 응답 필드 누락·권한 없음·키 없음 구분 |

@@ -38,7 +38,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
     steps:
+      # 대기열에서 오래 기다린 실행이 '예약 당시' 커밋으로 시작하면, 그 사이 다른 실행이 올린 state/와 충돌해
+      # 저장에 실패한다(2026-12-21 10:00 실행: 44분 대기 후 충돌). 항상 시작 시점의 최신 main으로 받는다.
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
@@ -76,6 +80,7 @@ jobs:
             git commit -q -m "ledger: 자동 실행 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M KST')"
             for i in 1 2 3; do
               if git pull -q --rebase origin main && git push -q origin HEAD:main; then exit 0; fi
+              git rebase --abort 2>/dev/null || true
               sleep 5
             done
             echo "커밋을 올리지 못했습니다(다음 실행에서 다시 시도)."

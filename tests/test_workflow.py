@@ -29,3 +29,14 @@ def test_workflow_never_has_order_paths():
     text = WF.read_text(encoding="utf-8").lower()
     for bad in ("order-cash", "order-credit", "/trading/order"):
         assert bad not in text
+
+
+def test_checkout_uses_latest_main_not_trigger_sha():
+    """대기열에서 늦게 시작한 실행도 최신 main(state/)에서 시작해야 저장 충돌이 안 난다."""
+    yaml = pytest.importorskip("yaml")
+    data = yaml.safe_load(WF.read_text(encoding="utf-8"))
+    steps = data["jobs"]["run"]["steps"]
+    co = next(s for s in steps if str(s.get("uses", "")).startswith("actions/checkout@"))
+    assert co.get("with", {}).get("ref") == "main"
+    save = next(s for s in steps if s.get("name") == "상태 저장(커밋)")
+    assert "git rebase --abort" in save["run"]

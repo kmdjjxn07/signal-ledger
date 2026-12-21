@@ -123,4 +123,5 @@ INSERT INTO "audit_logs" VALUES(128,'2026-12-18 07:55:14.023389','ai:claude','re
 INSERT INTO "audit_logs" VALUES(129,'2026-12-20 22:04:11.394651','job:dart_corp_codes','dart.corp_codes',NULL,'{"updated": 109}');
 INSERT INTO "audit_logs" VALUES(130,'2026-12-20 23:31:40.826554','job:close_brief_late','briefing.published','close:2026-12-18:v3','null');
 INSERT INTO "audit_logs" VALUES(131,'2026-12-20 23:31:43.239552','job:pre_brief','briefing.published','pre:2026-12-21:v1','null');
+INSERT INTO "audit_logs" VALUES(132,'2026-12-21 07:01:05.437573','job:close_brief','briefing.withheld','close:2026-12-21:v2','null');
 COMMIT;

@@ -1596,4 +1596,17 @@ INSERT INTO "fetch_logs" VALUES(1629,'dart','key_accounts:0091L0:2026:11012','20
 INSERT INTO "fetch_logs" VALUES(1630,'dart','key_accounts:0091L0:2026:11013','2026-12-21 12:57:41.534437','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 INSERT INTO "fetch_logs" VALUES(1631,'dart','key_accounts:0091L0:2025:11011','2026-12-21 12:57:42.176065','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 INSERT INTO "fetch_logs" VALUES(1632,'dart','key_accounts:0091L0:2025:11014','2026-12-21 12:57:42.810938','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1633,'krx','stock_daily:KOSPI','2026-12-21 22:01:02.309382','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1634,'krx','index_daily:KOSPI','2026-12-21 22:01:02.604567','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1635,'krx','stock_daily:KOSDAQ','2026-12-21 22:01:04.168367','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1636,'krx','index_daily:KOSDAQ','2026-12-21 22:01:04.482179','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1637,'dart','key_accounts:0091L0:2026:11014','2026-12-21 22:01:05.409833','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1638,'dart','key_accounts:0091L0:2026:11012','2026-12-21 22:01:06.372314','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1639,'dart','key_accounts:0091L0:2026:11013','2026-12-21 22:01:07.238619','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1640,'dart','key_accounts:0091L0:2025:11011','2026-12-21 22:01:08.204006','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1641,'dart','key_accounts:0091L0:2025:11014','2026-12-21 22:01:09.197940','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1642,'dart','key_accounts:053800:2026:11014','2026-12-21 22:01:11.070296','ok',NULL,'',NULL,30);
+INSERT INTO "fetch_logs" VALUES(1643,'dart','key_accounts:053800:2025:11011','2026-12-21 22:01:12.914052','ok',NULL,'',NULL,30);
+INSERT INTO "fetch_logs" VALUES(1644,'dart','key_accounts:064400:2026:11014','2026-12-21 22:01:14.839691','ok',NULL,'',NULL,30);
+INSERT INTO "fetch_logs" VALUES(1645,'dart','key_accounts:064400:2025:11011','2026-12-21 22:01:16.636121','ok',NULL,'',NULL,30);
 COMMIT;

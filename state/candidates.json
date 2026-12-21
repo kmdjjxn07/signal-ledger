@@ -1,32 +1,10 @@
 {
  "rule": "직전 공식 거래일 KRX 거래대금 상위 30종목(ETF·지수·관리종목 등 위험 표시 제외)",
  "data_source": "KRX 통계정보(한국거래소 OPEN API) — 순위만 공개하고 수치는 공개하지 않음",
- "as_of": "2026-12-18",
+ "as_of": "2026-12-21",
  "candidates": [
   {
    "rank": 1,
-   "code": "000660",
-   "name": "SK하이닉스",
-   "market": "KOSPI",
-   "last_research": {
-    "date": "2026-12-14",
-    "status": "관찰 보류",
-    "by": "AI(Claude)",
-    "failed_reasons": [
-     "확인된 항목 7개(8개 이상 필요)"
-    ],
-    "next_checks": [
-     "DART 2026년 3분기 분기보고서 본문에서 매출원가·감가상각비·연구개발비 규모 확인(비용구조)",
-     "2027년 1월 말 4분기 실적 발표에서 2027년 시설투자(CAPEX) 규모와 잉여현금흐름·주주환원 집행 확인",
-     "회사 외 독립 출처로 2027년 HBM4 가격·물량 계약 조건 확인",
-     "TrendForce·Counterpoint의 4분기 HBM 점유율 발표로 삼성 추격 속도 확인",
-     "외국인·기관 수급 자료(KRX 투자자별 매매동향) 확인"
-    ]
-   },
-   "active_hypothesis": null
-  },
-  {
-   "rank": 2,
    "code": "005930",
    "name": "삼성전자",
    "market": "KOSPI",
@@ -50,9 +28,31 @@
    "active_hypothesis": null
   },
   {
+   "rank": 2,
+   "code": "000660",
+   "name": "SK하이닉스",
+   "market": "KOSPI",
+   "last_research": {
+    "date": "2026-12-14",
+    "status": "관찰 보류",
+    "by": "AI(Claude)",
+    "failed_reasons": [
+     "확인된 항목 7개(8개 이상 필요)"
+    ],
+    "next_checks": [
+     "DART 2026년 3분기 분기보고서 본문에서 매출원가·감가상각비·연구개발비 규모 확인(비용구조)",
+     "2027년 1월 말 4분기 실적 발표에서 2027년 시설투자(CAPEX) 규모와 잉여현금흐름·주주환원 집행 확인",
+     "회사 외 독립 출처로 2027년 HBM4 가격·물량 계약 조건 확인",
+     "TrendForce·Counterpoint의 4분기 HBM 점유율 발표로 삼성 추격 속도 확인",
+     "외국인·기관 수급 자료(KRX 투자자별 매매동향) 확인"
+    ]
+   },
+   "active_hypothesis": null
+  },
+  {
    "rank": 3,
-   "code": "0012G0",
-   "name": "다비오",
+   "code": "480200",
+   "name": "인터엑스",
    "market": "KOSDAQ",
    "last_research": null,
    "active_hypothesis": null
@@ -90,6 +90,44 @@
   },
   {
    "rank": 6,
+   "code": "005380",
+   "name": "현대차",
+   "market": "KOSPI",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 7,
+   "code": "053800",
+   "name": "안랩",
+   "market": "KOSDAQ",
+   "last_research": {
+    "date": "2026-12-17",
+    "status": "관찰 보류",
+    "by": "AI(Claude)",
+    "failed_reasons": [
+     "핵심 항목 미통과: 비용구조·현금흐름 지속성, 고객 전환비용과 경쟁사 대비 순위 추론"
+    ],
+    "next_checks": [
+     "DART 2026년 3분기보고서 본문 현금흐름표에서 영업활동현금흐름·투자활동현금흐름 확인(비용·현금흐름 지속성)",
+     "DART 분기보고서 본문에서 매출원가·인건비·연구개발비 금액과 매출 대비 비율 확인(비용구조 수치화)",
+     "유지보수·구독 계약 갱신율 또는 고객 유지율을 밝힌 회사 IR·기사 확인(전환비용)",
+     "지니언스·이스트시큐리티와 비교한 고객 전환 사례나 공공·금융 백신 교체 보도 확인(전환비용 순위 추론)",
+     "3분기 순이익 감소 원인(영업외 손익) 확인"
+    ]
+   },
+   "active_hypothesis": null
+  },
+  {
+   "rank": 8,
+   "code": "0012G0",
+   "name": "다비오",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 9,
    "code": "009150",
    "name": "삼성전기",
    "market": "KOSPI",
@@ -112,52 +150,7 @@
    "active_hypothesis": null
   },
   {
-   "rank": 7,
-   "code": "402340",
-   "name": "SK스퀘어",
-   "market": "KOSPI",
-   "last_research": {
-    "date": "2026-12-15",
-    "status": "관찰 보류",
-    "by": "AI(Claude)",
-    "failed_reasons": [
-     "확인된 항목 5개(8개 이상 필요)",
-     "핵심 항목 미통과: 비용구조·현금흐름 지속성, 고객 전환비용과 경쟁사 대비 순위 추론"
-    ],
-    "next_checks": [
-     "DART 3분기보고서 별도재무제표·현금흐름표에서 SK하이닉스 배당 수령액과 본체 영업·투자 현금흐름 확인(비용·현금흐름 지속성)",
-     "SK하이닉스 ADR 발행 방식(신주/구주) 확정 공시와 SK스퀘어 지분율 변화 확인",
-     "SK㈜ 등 다른 지주·투자회사와 NAV 할인율·주주환원율을 비교한 독립 출처 확보(경쟁기업)",
-     "티맵모빌리티·11번가 등 자회사 고객 구성·점유율과 매각/IPO 진행 상황 확인(고객·전환비용)",
-     "2027년 2월 4분기 실적 발표에서 자사주 소각·배당 집행 내역 확인"
-    ]
-   },
-   "active_hypothesis": null
-  },
-  {
-   "rank": 8,
-   "code": "053800",
-   "name": "안랩",
-   "market": "KOSDAQ",
-   "last_research": {
-    "date": "2026-12-17",
-    "status": "관찰 보류",
-    "by": "AI(Claude)",
-    "failed_reasons": [
-     "핵심 항목 미통과: 비용구조·현금흐름 지속성, 고객 전환비용과 경쟁사 대비 순위 추론"
-    ],
-    "next_checks": [
-     "DART 2026년 3분기보고서 본문 현금흐름표에서 영업활동현금흐름·투자활동현금흐름 확인(비용·현금흐름 지속성)",
-     "DART 분기보고서 본문에서 매출원가·인건비·연구개발비 금액과 매출 대비 비율 확인(비용구조 수치화)",
-     "유지보수·구독 계약 갱신율 또는 고객 유지율을 밝힌 회사 IR·기사 확인(전환비용)",
-     "지니언스·이스트시큐리티와 비교한 고객 전환 사례나 공공·금융 백신 교체 보도 확인(전환비용 순위 추론)",
-     "3분기 순이익 감소 원인(영업외 손익) 확인"
-    ]
-   },
-   "active_hypothesis": null
-  },
-  {
-   "rank": 9,
+   "rank": 10,
    "code": "012330",
    "name": "현대모비스",
    "market": "KOSPI",
@@ -176,31 +169,7 @@
    "active_hypothesis": null
   },
   {
-   "rank": 10,
-   "code": "028050",
-   "name": "삼성E&A",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
    "rank": 11,
-   "code": "086790",
-   "name": "하나금융지주",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 12,
-   "code": "035420",
-   "name": "NAVER",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 13,
    "code": "064400",
    "name": "LG씨엔에스",
    "market": "KOSPI",
@@ -223,119 +192,7 @@
    "active_hypothesis": null
   },
   {
-   "rank": 14,
-   "code": "034020",
-   "name": "두산에너빌리티",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 15,
-   "code": "005380",
-   "name": "현대차",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 16,
-   "code": "006400",
-   "name": "삼성SDI",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 17,
-   "code": "207940",
-   "name": "삼성바이오로직스",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 18,
-   "code": "012450",
-   "name": "한화에어로스페이스",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 19,
-   "code": "068270",
-   "name": "셀트리온",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 20,
-   "code": "105560",
-   "name": "KB금융",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 21,
-   "code": "136540",
-   "name": "윈스테크넷",
-   "market": "KOSDAQ",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 22,
-   "code": "277810",
-   "name": "레인보우로보틱스",
-   "market": "KOSDAQ",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 23,
-   "code": "036930",
-   "name": "주성엔지니어링",
-   "market": "KOSDAQ",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 24,
-   "code": "017670",
-   "name": "SK텔레콤",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 25,
-   "code": "010120",
-   "name": "LS ELECTRIC",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 26,
-   "code": "329180",
-   "name": "HD현대중공업",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 27,
-   "code": "066570",
-   "name": "LG전자",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 28,
+   "rank": 12,
    "code": "018260",
    "name": "삼성에스디에스",
    "market": "KOSPI",
@@ -357,17 +214,160 @@
    "active_hypothesis": null
   },
   {
-   "rank": 29,
-   "code": "034730",
-   "name": "SK",
+   "rank": 13,
+   "code": "402340",
+   "name": "SK스퀘어",
+   "market": "KOSPI",
+   "last_research": {
+    "date": "2026-12-15",
+    "status": "관찰 보류",
+    "by": "AI(Claude)",
+    "failed_reasons": [
+     "확인된 항목 5개(8개 이상 필요)",
+     "핵심 항목 미통과: 비용구조·현금흐름 지속성, 고객 전환비용과 경쟁사 대비 순위 추론"
+    ],
+    "next_checks": [
+     "DART 3분기보고서 별도재무제표·현금흐름표에서 SK하이닉스 배당 수령액과 본체 영업·투자 현금흐름 확인(비용·현금흐름 지속성)",
+     "SK하이닉스 ADR 발행 방식(신주/구주) 확정 공시와 SK스퀘어 지분율 변화 확인",
+     "SK㈜ 등 다른 지주·투자회사와 NAV 할인율·주주환원율을 비교한 독립 출처 확보(경쟁기업)",
+     "티맵모빌리티·11번가 등 자회사 고객 구성·점유율과 매각/IPO 진행 상황 확인(고객·전환비용)",
+     "2027년 2월 4분기 실적 발표에서 자사주 소각·배당 집행 내역 확인"
+    ]
+   },
+   "active_hypothesis": null
+  },
+  {
+   "rank": 14,
+   "code": "203650",
+   "name": "드림시큐리티",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 15,
+   "code": "066570",
+   "name": "LG전자",
    "market": "KOSPI",
    "last_research": null,
    "active_hypothesis": null
   },
   {
+   "rank": 16,
+   "code": "006400",
+   "name": "삼성SDI",
+   "market": "KOSPI",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 17,
+   "code": "307950",
+   "name": "현대오토에버",
+   "market": "KOSPI",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 18,
+   "code": "356680",
+   "name": "엑스게이트",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 19,
+   "code": "0015S0",
+   "name": "페스카로",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 20,
+   "code": "263860",
+   "name": "지니언스",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 21,
+   "code": "012210",
+   "name": "삼미금속",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 22,
+   "code": "012450",
+   "name": "한화에어로스페이스",
+   "market": "KOSPI",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 23,
+   "code": "136540",
+   "name": "윈스테크넷",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 24,
+   "code": "036930",
+   "name": "주성엔지니어링",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 25,
+   "code": "028050",
+   "name": "삼성E&A",
+   "market": "KOSPI",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 26,
+   "code": "035420",
+   "name": "NAVER",
+   "market": "KOSPI",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 27,
+   "code": "042510",
+   "name": "라온시큐어",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 28,
+   "code": "456010",
+   "name": "아이씨티케이",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 29,
+   "code": "468530",
+   "name": "프로티나",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
    "rank": 30,
-   "code": "047050",
-   "name": "포스코인터내셔널",
+   "code": "000270",
+   "name": "기아",
    "market": "KOSPI",
    "last_research": null,
    "active_hypothesis": null

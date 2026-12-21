@@ -15,7 +15,7 @@ GitHub Actions는 실행할 때마다 빈 컴퓨터에서 시작하므로, DB를
 KRX 공식 일별 가격은 기록이 인용하는 종목(가설·심층검증·모의운용 종목)과 지수만 남긴다.
 출력은 같은 DB면 항상 같은 글자가 나오도록(결정적) 만든다 → Git 변경분이 작다.
 
-공급자 자료 표(ENCRYPTED_TABLES: 종목 마스터·KRX 공식 가격·참고 시세 관측)는 암호화해서 저장한다(*.sql.enc).
+공급자 자료 표(ENCRYPTED_TABLES: 종목 마스터·KRX 공식 가격·ETF 일별 값·참고 시세 관측)는 암호화해서 저장한다(*.sql.enc).
 KRX OPEN API 약관은 제공 자료를 제3자에게 넘기는 것을 금지하므로, 공개 저장소에서 누구나 내려받을 수 있는
 평문으로 두지 않는다. 열쇠(SL_STATE_KEY)는 GitHub Secrets와 내 컴퓨터 .env에만 둔다.
 열쇠 없이 이 표들에 행이 생기면 저장을 거부한다(평문으로 새어 나가지 않게).
@@ -39,10 +39,11 @@ PARTITIONED = {
     "paper_events": "at",
     "job_runs": "started_at",
     "official_prices": "trading_date",
+    "etf_daily_prices": "trading_date",
 }
 
 # 공급자 자료라서 공개 저장소에는 암호문으로만 두는 표
-ENCRYPTED_TABLES = ("instruments", "official_prices", "observations", "investor_flows")
+ENCRYPTED_TABLES = ("instruments", "official_prices", "observations", "investor_flows", "etf_daily_prices")
 ENC_SUFFIX = ".enc"
 ENC_MAGIC = "SLENC1"
 

@@ -221,13 +221,13 @@ def _etf_probe_inconclusive(db: Session, day: date) -> bool:
 
 
 def probe_etf_daily(db: Session, day: date) -> dict:
-    """ETF 검증 경로 1단계 확인: 직전 거래일 KRX ETF 일별 자료가 지금 키로 받아지는지만 본다.
-    결과는 fetch_logs(krx / etf_daily)와 작업 기록에 남기고, 가격은 아직 저장하지 않는다(2단계에서 표를 만든 뒤 저장).
-    실패해도 개장 전 브리핑은 계속한다."""
+    """직전 거래일 KRX ETF 일별 자료를 받아 etf_daily_prices에 저장한다(ETF 검증 경로 2단계, 순자산 상위·기록 중 ETF만).
+    결과는 fetch_logs(krx / etf_daily)와 작업 기록에 남긴다. 실패하면 아무것도 쓰지 않고, 개장 전 브리핑은 계속한다."""
     from app.config import get_settings
     from app.providers.krx import KrxDailyProvider
     from app.services.calendar import CalendarUnknown, previous_trading_day
-    from app.services.market_data import log_fetch
+    from app.services.market_data import log_fetch, save_etf_daily
+    from app.services.sources import store_raw
     if not get_settings().krx_api_key:
         return {"result": "skipped", "reason": "KRX_API_KEY 없음"}
     try:
@@ -241,10 +241,11 @@ def probe_etf_daily(db: Session, day: date) -> dict:
     except Exception as e:  # 확인용 호출이 브리핑을 막지 않게 한다
         return {"result": "error", "date": d.isoformat(), "detail": type(e).__name__}
     rows = len(res.data) if res.ok else 0
-    log_fetch(db, "krx", "etf_daily", res, record_count=rows)
+    raw_sha = store_raw(db, "krx", res.url, res.raw_text or "") if res.ok else None
+    log_fetch(db, "krx", "etf_daily", res, record_count=rows, raw_sha=raw_sha)
     out = {"result": res.status.value, "date": d.isoformat(), "rows": rows, "detail": (res.detail or "")[:200]}
     if res.ok:
-        out["fields"] = sorted(res.data[0].raw.keys())
+        out["saved"] = save_etf_daily(db, res.data, "krx", res.url)
     return out
 
 

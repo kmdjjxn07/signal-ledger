@@ -176,6 +176,31 @@ class OfficialPrice(Base):
     supersedes_id: Mapped[int | None] = mapped_column(ForeignKey("official_prices.id"), nullable=True)
 
 
+class EtfDailyPrice(Base):
+    """KRX 공식 ETF 일별 값(종가·NAV·기초지수·순자산). ETF 검증(괴리율·추적오차·유동성) 계산용.
+    official_prices와 같은 규칙: 같은 내용은 다시 쓰지 않고, 정정값은 새 행 + supersedes_id. NAV·기초지수는 ×100 정수."""
+    __tablename__ = "etf_daily_prices"
+    __table_args__ = (UniqueConstraint("code", "trading_date", "raw_sha256", name="uq_etf_daily_content"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    code: Mapped[str] = mapped_column(String(12), index=True)
+    trading_date: Mapped[date] = mapped_column(Date, index=True)
+    name: Mapped[str] = mapped_column(String(200))
+    close: Mapped[int] = mapped_column(BigInteger)
+    nav_x100: Mapped[int] = mapped_column(BigInteger)
+    index_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    index_value_x100: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    volume: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    trading_value: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    market_cap: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    net_assets: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    listed_shares: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    provider: Mapped[str] = mapped_column(String(50))
+    source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    raw_sha256: Mapped[str] = mapped_column(String(64))
+    fetched_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    supersedes_id: Mapped[int | None] = mapped_column(ForeignKey("etf_daily_prices.id"), nullable=True)
+
+
 class Observation(Base):
     """장중 참고 시세 관측(네이버 원본 등). 모의체결 근거 적격 여부를 원본 필드로 판정해 함께 저장."""
     __tablename__ = "observations"

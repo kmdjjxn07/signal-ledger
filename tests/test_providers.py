@@ -281,9 +281,9 @@ def test_krx_etf_daily_missing_fields_and_errors(mock_http):
     assert KrxDailyProvider(api_key="").etf_daily(D).status == PStatus.NOT_CONFIGURED
 
 
-def test_etf_probe_logs_status_without_storing_prices(calendar_2026, monkeypatch):
+def test_etf_probe_failure_logs_status_without_storing(calendar_2026, monkeypatch):
     from app import jobs
-    from app.models import FetchLog, OfficialPrice
+    from app.models import EtfDailyPrice, FetchLog, OfficialPrice
     from app.providers import krx
     from app.providers.base import ProviderResult
     monkeypatch.delenv("KRX_API_KEY", raising=False)
@@ -299,9 +299,59 @@ def test_etf_probe_logs_status_without_storing_prices(calendar_2026, monkeypatch
     assert out["result"] == "auth_failed" and out["date"] == "2026-11-23" and calls == [date(2026, 11, 23)]
     log = calendar_2026.query(FetchLog).filter_by(operation="etf_daily").one()
     assert log.provider == "krx" and log.status == "auth_failed"
-    assert calendar_2026.query(OfficialPrice).count() == 0
+    assert calendar_2026.query(OfficialPrice).count() == 0 and calendar_2026.query(EtfDailyPrice).count() == 0
 
     def boom(self, d):
         raise RuntimeError("x")
     monkeypatch.setattr(krx.KrxDailyProvider, "etf_daily", boom)
     assert jobs.probe_etf_daily(calendar_2026, D)["result"] == "error"
+
+
+def _etf_row(code, net_assets, day=D, close=10_000, nav="10,001.50"):
+    from app.providers.krx import EtfDailyRow
+    raw = {**ETF_ROW, "ISU_CD": code, "BAS_DD": day.strftime("%Y%m%d"), "TDD_CLSPRC": str(close), "NAV": nav,
+           "INVSTASST_NETASST_TOTAMT": str(net_assets)}
+    nav_x100 = int(nav.replace(",", "").replace(".", ""))
+    return EtfDailyRow(code=code, name=f"ETF{code}", trading_date=day, close=close, nav_x100=nav_x100,
+                       index_name="코스피 200", index_value_x100=45012, volume=1000, trading_value=10_000_000,
+                       market_cap=None, net_assets=net_assets, listed_shares=100, raw=raw)
+
+
+def test_save_etf_daily_keeps_top_n_and_tracked_append_only(calendar_2026):
+    from app.models import EtfDailyPrice
+    from app.services.market_data import save_etf_daily
+    db = calendar_2026
+    d1, d2 = date(2026, 11, 23), date(2026, 11, 24)
+    day1 = [_etf_row("AAA001", 900, d1), _etf_row("BBB002", 800, d1), _etf_row("CCC003", 100, d1),
+            _etf_row("DDD004", None, d1)]
+    out = save_etf_daily(db, day1, "krx", "https://x", top_n=2)
+    assert out == {"created": 2, "duplicate": 0, "corrected": 0, "skipped": 2}
+    # 다음 날 BBB002가 순위 밖으로 밀려도 이미 기록 중이라 계속 저장(계산이 끊기지 않게)
+    day2 = [_etf_row("AAA001", 900, d2), _etf_row("BBB002", 50, d2), _etf_row("CCC003", 950, d2)]
+    assert save_etf_daily(db, day2, "krx", "https://x", top_n=2)["created"] == 3
+    # 같은 내용은 다시 쓰지 않고, 바뀐 값(정정)은 새 행으로 이전 행과 연결
+    assert save_etf_daily(db, day2[:1], "krx", "https://x", top_n=2)["duplicate"] == 1
+    fixed = _etf_row("AAA001", 900, d2, nav="10,002.00")
+    assert save_etf_daily(db, [fixed], "krx", "https://x", top_n=2)["corrected"] == 1
+    rows = db.query(EtfDailyPrice).filter_by(code="AAA001", trading_date=d2).order_by(EtfDailyPrice.id).all()
+    assert len(rows) == 2 and rows[1].supersedes_id == rows[0].id and rows[1].nav_x100 == 1000200
+    assert rows[0].nav_x100 == 1000150  # 이전 값은 그대로
+    assert db.query(EtfDailyPrice).filter_by(code="DDD004").count() == 0
+
+
+def test_etf_probe_saves_rows_on_success(calendar_2026, monkeypatch):
+    from app import jobs
+    from app.models import EtfDailyPrice, FetchLog
+    from app.providers import krx
+    from app.providers.base import ProviderResult
+    monkeypatch.setenv("KRX_API_KEY", "k")
+    d = date(2026, 11, 23)
+    monkeypatch.setattr(krx.KrxDailyProvider, "etf_daily",
+                        lambda self, day: ProviderResult(PStatus.OK, data=[_etf_row("069500", 10**12, d)],
+                                                         url="https://x", raw_text="{}"))
+    out = jobs.probe_etf_daily(calendar_2026, D)
+    assert out["result"] == "ok" and out["rows"] == 1 and out["saved"]["created"] == 1
+    row = calendar_2026.query(EtfDailyPrice).one()
+    assert (row.code, row.trading_date, row.close) == ("069500", d, 10_000)
+    log = calendar_2026.query(FetchLog).filter_by(operation="etf_daily").one()
+    assert log.status == "ok" and log.raw_sha256

@@ -284,8 +284,12 @@ def test_static_app_refuses_private_paths(calendar_2026):
 
 def test_provider_tables_encrypted_in_public_state(calendar_2026, tmp_path):
     from app.state import StateKeyError, restore, write_state
+    from app.models import EtfDailyPrice
     db = calendar_2026
     _seed_private_and_public(db)
+    db.add(EtfDailyPrice(code="069500", trading_date=date(2026, 11, 23), name="관찰ETF", close=35_000,
+                         nav_x100=3_501_234, provider="krx", raw_sha256="e" * 64))
+    db.commit()
     state = tmp_path / "state"
     with pytest.raises(StateKeyError):
         write_state(_db_file(), state)  # 열쇠 없이 공급자 자료를 평문으로 쓰지 않음
@@ -294,8 +298,10 @@ def test_provider_tables_encrypted_in_public_state(calendar_2026, tmp_path):
     assert rep["encrypted"] >= 2
     enc = sorted(p.relative_to(state).as_posix() for p in state.rglob("*.enc"))
     assert "tables/instruments/all.sql.enc" in enc and "tables/official_prices/2026-11.sql.enc" in enc
+    assert "tables/etf_daily_prices/2026-11.sql.enc" in enc
     public_text = "\n".join(p.read_text(encoding="utf-8") for p in state.rglob("*") if p.is_file())
-    for leaked in ("관찰전자", "70000", "INSERT INTO \"official_prices\"", "INSERT INTO \"instruments\""):
+    for leaked in ("관찰전자", "70000", "INSERT INTO \"official_prices\"", "INSERT INTO \"instruments\"",
+                   "INSERT INTO \"etf_daily_prices\"", "관찰ETF"):
         assert leaked not in public_text, leaked
     assert not list(state.rglob("official_prices/*.sql"))  # 평문 파일 없음
     with pytest.raises(StateKeyError):

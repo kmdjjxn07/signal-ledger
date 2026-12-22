@@ -1828,4 +1828,9 @@ INSERT INTO "fetch_logs" VALUES(1861,'dart','watch:064400','2026-12-22 03:31:01.
 INSERT INTO "fetch_logs" VALUES(1862,'dart','watch:066570','2026-12-22 03:31:02.333795','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 INSERT INTO "fetch_logs" VALUES(1863,'dart','watch:203650','2026-12-22 03:31:02.866256','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 INSERT INTO "fetch_logs" VALUES(1864,'dart','watch:402340','2026-12-22 03:31:03.395265','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(1865,'dart','key_accounts:0091L0:2026:11014','2026-12-22 03:43:45.810654','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1866,'dart','key_accounts:0091L0:2026:11012','2026-12-22 03:43:46.686494','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1867,'dart','key_accounts:0091L0:2026:11013','2026-12-22 03:43:47.486289','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1868,'dart','key_accounts:0091L0:2025:11011','2026-12-22 03:43:48.210590','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(1869,'dart','key_accounts:0091L0:2025:11014','2026-12-22 03:43:48.874473','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 COMMIT;

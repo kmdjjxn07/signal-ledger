@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass, field
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -19,6 +19,18 @@ from app.services.sources import canonical_json
 GENESIS = "0" * 64
 TRADING_TYPES = {"decision", "order", "fill"}
 TERMINAL_STATUSES = {"정산대기", "검증완료", "폐기"}
+# 2026-12-22 이전 버그: 종가 체결·취소 사건의 시각(at)을 KST 시각대가 붙은 채로 해시하고, DB에는 시각대 없이
+# 저장했다(예: '2026-12-21 08:30 KST' → 저장값 '2026-12-21 08:30'). 그래서 저장값으로 다시 계산한 해시가 달라
+# '변조 의심'으로 보였다. 이 시점 이전 사건에 한해 '저장값 + KST'로 계산한 해시도 일치로 인정한다(내용은 그대로 검증).
+_KST = timezone(timedelta(hours=9))
+LEGACY_KST_AT_BEFORE = datetime(2026, 12, 23)
+
+
+def _db_time(at: datetime) -> datetime:
+    """DB 저장 형식(UTC, 시각대 없음)으로 맞춘다. 저장 전에 맞춰야 저장값으로 해시를 다시 계산할 수 있다."""
+    if at.tzinfo is not None:
+        return at.astimezone(timezone.utc).replace(tzinfo=None)
+    return at
 ALL_TYPES = {"lifecycle", "decision", "order", "fill", "cancel", "expiry", "nav", "settlement", "ops_error",
              "position_review"}
 
@@ -52,6 +64,7 @@ def append_event(db: Session, exp: Experiment, type_: str, payload: dict, at: da
                      .order_by(PaperEvent.seq.desc()).limit(1))
     seq = (last.seq + 1) if last else 1
     prev = last.hash if last else GENESIS
+    at = _db_time(at)
     ev = PaperEvent(experiment_id=exp.id, seq=seq, type=type_, at=at, payload=payload,
                     idempotency_key=idempotency_key, prev_hash=prev, hash=_hash(prev, exp.id, seq, type_, at, payload))
     db.add(ev)
@@ -69,15 +82,21 @@ def events(db: Session, exp_id: int, type_: str | None = None) -> list[PaperEven
 def verify_chain(db: Session, exp_id: int) -> tuple[bool, str]:
     prev = GENESIS
     expected_seq = 1
+    legacy = 0
     for ev in events(db, exp_id):
         if ev.seq != expected_seq:
             return False, f"순번 불연속: {ev.seq} (예상 {expected_seq})"
         if ev.prev_hash != prev:
             return False, f"seq {ev.seq}: 이전 해시 불일치"
         if ev.hash != _hash(prev, exp_id, ev.seq, ev.type, ev.at, ev.payload):
-            return False, f"seq {ev.seq}: 내용 해시 불일치(변조 의심)"
+            if (ev.at.tzinfo is None and ev.at < LEGACY_KST_AT_BEFORE
+                    and ev.hash == _hash(prev, exp_id, ev.seq, ev.type, ev.at.replace(tzinfo=_KST), ev.payload)):
+                legacy += 1
+            else:
+                return False, f"seq {ev.seq}: 내용 해시 불일치(변조 의심)"
         prev, expected_seq = ev.hash, expected_seq + 1
-    return True, f"{expected_seq - 1}건 검증"
+    note = f"(이 중 {legacy}건은 예전 시각 형식)" if legacy else ""
+    return True, f"{expected_seq - 1}건 검증{note}"
 
 
 @dataclass

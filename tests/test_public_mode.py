@@ -360,9 +360,11 @@ def test_provider_tables_encrypted_in_public_state(calendar_2026, tmp_path):
     assert "tables/instruments/all.sql.enc" in enc and "tables/official_prices/2026-11.sql.enc" in enc
     assert "tables/etf_daily_prices/2026-11.sql.enc" in enc
     public_text = "\n".join(p.read_text(encoding="utf-8") for p in state.rglob("*") if p.is_file())
-    for leaked in ("관찰전자", "70000", "INSERT INTO \"official_prices\"", "INSERT INTO \"instruments\"",
+    for leaked in ("관찰전자", "INSERT INTO \"official_prices\"", "INSERT INTO \"instruments\"",
                    "INSERT INTO \"etf_daily_prices\"", "관찰ETF"):
         assert leaked not in public_text, leaked
+    # 가격 70000은 단독 숫자로만 확인(해시·시각의 마이크로초 '…870000' 같은 우연한 일치로 가끔 실패하던 것 수정)
+    assert not re.search(r"(?<![\w.])70000(?!\w)", public_text)
     assert not list(state.rglob("official_prices/*.sql"))  # 평문 파일 없음
     with pytest.raises(StateKeyError):
         restore(state, tmp_path / "nokey.db")

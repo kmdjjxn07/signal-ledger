@@ -1997,4 +1997,13 @@ INSERT INTO "fetch_logs" VALUES(2030,'dart','watch:064400','2026-12-22 07:31:03.
 INSERT INTO "fetch_logs" VALUES(2031,'dart','watch:066570','2026-12-22 07:31:04.404940','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 INSERT INTO "fetch_logs" VALUES(2032,'dart','watch:203650','2026-12-22 07:31:04.995033','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 INSERT INTO "fetch_logs" VALUES(2033,'dart','watch:402340','2026-12-22 07:31:05.657260','ok',NULL,'',NULL,1);
+INSERT INTO "fetch_logs" VALUES(2034,'krx','stock_daily:KOSPI','2026-12-22 07:54:26.349971','ok',NULL,'','c68e14303a26b2d4cb787270a5bd35d721f1e3fe476988d72bf62a2a38525462',934);
+INSERT INTO "fetch_logs" VALUES(2035,'krx','index_daily:KOSPI','2026-12-22 07:54:26.843337','ok',NULL,'','aed071fe5447a525ef312a7ae837c468577ffd15b5f9487eab5aa49c946d88f1',1);
+INSERT INTO "fetch_logs" VALUES(2036,'krx','stock_daily:KOSDAQ','2026-12-22 07:54:35.571922','ok',NULL,'','dd2c1e3f86dfb5cb155fe7782e0cac3a2b422dc4db68430cbe1d178d4b67c70f',1838);
+INSERT INTO "fetch_logs" VALUES(2037,'krx','index_daily:KOSDAQ','2026-12-22 07:54:35.958968','ok',NULL,'','f4296e1649ad77131d0af739e12bc701a84754ad0a11c486fbaff990c5601c1e',1);
+INSERT INTO "fetch_logs" VALUES(2038,'dart','key_accounts:0091L0:2026:11014','2026-12-22 07:54:36.849695','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(2039,'dart','key_accounts:0091L0:2026:11012','2026-12-22 07:54:37.585695','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(2040,'dart','key_accounts:0091L0:2026:11013','2026-12-22 07:54:38.436872','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(2041,'dart','key_accounts:0091L0:2025:11011','2026-12-22 07:54:39.133409','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(2042,'dart','key_accounts:0091L0:2025:11014','2026-12-22 07:54:39.800663','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 COMMIT;

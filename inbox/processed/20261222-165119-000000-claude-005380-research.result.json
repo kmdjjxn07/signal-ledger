@@ -1,0 +1,24 @@
+{
+  "file": "20261222-165119-000000-claude-005380-research.json",
+  "processed_at": "2026-12-22T16:53:18+09:00",
+  "ok": true,
+  "messages": [
+    "1. source.add: 출처 #227 등록 (ref:c20261222-005380-dart3q)",
+    "2. source.add: 출처 #228 등록 (ref:c20261222-005380-dart25)",
+    "3. source.add: 출처 #229 등록 (ref:c20261222-005380-nw3q)",
+    "4. source.add: 출처 #230 등록 (ref:c20261222-005380-en3q)",
+    "5. source.add: 출처 #231 등록 (ref:c20261222-005380-retail3q)",
+    "6. source.add: 출처 #232 등록 (ref:c20261222-005380-hmanov)",
+    "7. source.add: 출처 #233 등록 (ref:c20261222-005380-zd1029)",
+    "8. source.add: 출처 #234 등록 (ref:c20261222-005380-zd1030)",
+    "9. source.add: 출처 #235 등록 (ref:c20261222-005380-zd0130)",
+    "10. source.add: 출처 #236 등록 (ref:c20261222-005380-zd1214)",
+    "11. source.add: 출처 #237 등록 (ref:c20261222-005380-zd1201)",
+    "12. source.add: 출처 #238 등록 (ref:c20261222-005380-ibt0428)",
+    "13. source.add: 출처 #239 등록 (ref:c20261222-005380-mtn1111)",
+    "14. source.add: 출처 #240 등록 (ref:c20261222-005380-wt0825)",
+    "15. research.submit: 심층검증 판 #10 저장: 관찰 보류 — 핵심 항목 미통과: 수익구조와 전문용어"
+  ],
+  "error": null,
+  "author": "AI(Claude)"
+}

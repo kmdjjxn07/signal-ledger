@@ -117,6 +117,66 @@ def test_paper_chain_survives_state_roundtrip(calendar_2026, tmp_path):
         s.close()
 
 
+
+def test_paper_chain_kst_aware_time_survives_roundtrip(calendar_2026, tmp_path):
+    """종가 체결처럼 KST 시각대가 붙은 시각으로 사건을 남겨도 저장·복원 뒤 체인이 맞아야 한다(12/21 '변조 의심' 오탐)."""
+    from app import db as dbmod
+    from app.paper.ledger import append_event, verify_chain
+    from app.paper.lifecycle import register
+    from app.state import restore, write_state
+    from app.timeutil import KST
+    db = calendar_2026
+    exp = register(db, "KST 실험", {"initial_capital": 1_000_000, "duration_trading_days": 5, "max_positions": 3,
+                                    "max_position_bp": 3500, "cost_bps": 15}, "owner:t")
+    db.commit()
+    ev = append_event(db, exp, "ops_error", {"message": "합성"}, datetime(2026, 12, 22, 8, 30, tzinfo=KST),
+                      actor="server:engine", idempotency_key="ops:kst-1")
+    db.commit()
+    assert ev.at == datetime(2026, 12, 21, 23, 30)  # UTC로 맞춰 저장
+    write_state(_db_file(), tmp_path / "state")
+    restored = tmp_path / "r.db"
+    restore(tmp_path / "state", restored)
+    dbmod.configure(f"sqlite:///{restored.as_posix()}")
+    s = dbmod.session_factory()()
+    try:
+        ok, msg = verify_chain(s, exp.id)
+        assert ok and "예전" not in msg, msg
+    finally:
+        s.close()
+
+
+def test_paper_chain_accepts_legacy_kst_hash_only_before_fix(calendar_2026):
+    """버그 시기(12/23 전) 사건은 '저장값+KST'로 계산한 해시도 인정하되, 내용이 바뀌면 여전히 변조로 잡는다."""
+    from app.models import PaperEvent
+    from app.paper.ledger import _hash, verify_chain
+    from app.paper.lifecycle import register
+    from app.timeutil import KST
+    db = calendar_2026
+    exp = register(db, "예전 형식", {"initial_capital": 1_000_000, "duration_trading_days": 5, "max_positions": 3,
+                                    "max_position_bp": 3500, "cost_bps": 15}, "owner:t")
+    db.commit()
+    last = db.query(PaperEvent).filter_by(experiment_id=exp.id).order_by(PaperEvent.seq.desc()).first()
+
+    def legacy_insert(at, payload, seq, prev):
+        h = _hash(prev, exp.id, seq, "ops_error", at.replace(tzinfo=KST), payload)
+        db.execute(PaperEvent.__table__.insert().values(experiment_id=exp.id, seq=seq, type="ops_error", at=at,
+                                                        payload=payload, prev_hash=prev, hash=h))
+        db.commit()
+        return h
+
+    h = legacy_insert(datetime(2026, 12, 21, 8, 30), {"m": "예전"}, last.seq + 1, last.hash)
+    ok, msg = verify_chain(db, exp.id)
+    assert ok and "1건은 예전 시각 형식" in msg, msg
+    legacy_insert(datetime(2026, 12, 24, 8, 30), {"m": "수정 이후"}, last.seq + 2, h)
+    ok, msg = verify_chain(db, exp.id)
+    assert not ok and f"seq {last.seq + 2}" in msg
+    db.execute(PaperEvent.__table__.delete().where(PaperEvent.experiment_id == exp.id,
+                                                      PaperEvent.seq == last.seq + 2))
+    db.execute(PaperEvent.__table__.update().where(PaperEvent.experiment_id == exp.id, PaperEvent.seq == last.seq + 1).values(payload={"m": "바뀜"}))
+    db.commit()
+    ok, msg = verify_chain(db, exp.id)
+    assert not ok and "변조" in msg
+
 # ---------------------------------------------------------------- 제출 파일
 
 def _write_inbox(inbox: Path, name: str, commands: list[dict]) -> None:

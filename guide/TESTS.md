@@ -1,6 +1,6 @@
 # 테스트 목록과 결과
 
-실행: `python -m pytest -q` (2026-12-21, Python 3 · Linux) → **152 passed** (테스트 152개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
+실행: `python -m pytest -q` (2026-12-22, Python 3 · Linux) → **159 passed** (테스트 159개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
 
 (2026-11-24 첫 작성 때는 91개. 그 뒤 추가된 테스트는 맨 아래 '2026-12 추가' 절에 모았습니다.)
 
@@ -214,3 +214,10 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | | `test_unpriced_holding_is_not_guessed` | 공식 종가 없는 보유 종목은 추측하지 않고 '평가 불가' |
 | | `test_reports_pages_and_notification` | 공개 사이트 성적표 모음·상세 화면, 발행 알림 |
 | test_financials.py | `test_preferred_share_uses_common_corp_code` | 우선주는 이름이 맞을 때만 보통주 회사의 DART 고유번호로 연결(공시 감시) |
+| test_public_mode.py | `test_paper_chain_kst_aware_time_survives_roundtrip` | 시각대가 붙은 시각(KST)으로 남긴 모의투자 사건도 저장·복원 뒤 해시 체인 일치 |
+| | `test_paper_chain_accepts_legacy_kst_hash_only_before_fix` | 12/23 전 '예전 시각 형식' 사건만 인정, 내용이 바뀌면 여전히 변조로 잡음 |
+| test_etf_metrics.py | `test_window_uses_confirmed_trading_days_only` | ETF 계산 기간은 거래소 캘린더로 확인된 거래일만, 미등록 연도는 추측 안 함 |
+| | `test_metrics_pass_with_full_data` | 자료가 다 있으면 괴리율·추적오차·유동성 계산·통과, 국내/해외 구분 모르면 괴리율 판정 보류 |
+| | `test_metrics_fail_on_large_premium_and_tracking` | 괴리율·추적오차가 기준을 넘으면 불통과(해외형은 1.0% 기준) |
+| | `test_missing_day_is_insufficient_not_filled` | 하루라도 빠지면 채우지 않고 '자료 부족' |
+| | `test_corrected_row_wins` | 정정값이 있으면 정정본 사용 |

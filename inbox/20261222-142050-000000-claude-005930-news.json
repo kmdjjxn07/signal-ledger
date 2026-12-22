@@ -1,0 +1,14 @@
+{
+  "author": "claude",
+  "commands": [
+    {"kind": "alert.raise", "payload": {
+      "code": "005930",
+      "severity": "주의",
+      "title": "미국 하원, 첨단 반도체 대중국 수출 규제 강화 법안 가결(대통령 서명만 남음)",
+      "url": "http://inews24.com/view/9990682",
+      "quote": "해당 법안은 인공지능(AI) 반도체의 중국 내 우회 유입을 차단하고 네덜란드 등 주요 장비 공급국의 대중국 수출 규제를 미국 수준으로 강화하는 내용을 골자로 한다.",
+      "published_date": "2026-12-22",
+      "category": "정책·관세"
+    }}
+  ]
+}

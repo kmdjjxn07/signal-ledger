@@ -143,4 +143,5 @@ INSERT INTO "audit_logs" VALUES(148,'2026-12-21 07:54:44.994645','ai:claude','re
 INSERT INTO "audit_logs" VALUES(149,'2026-12-21 23:31:42.615833','job:close_brief_late','briefing.published','close:2026-12-21:v3','null');
 INSERT INTO "audit_logs" VALUES(150,'2026-12-21 23:31:45.329270','job:pre_brief','briefing.published','pre:2026-12-22:v1','null');
 INSERT INTO "audit_logs" VALUES(151,'2026-12-22 05:21:17.307024','ai:claude','alert.raise','3','{"code": "005930", "severity": "\uc8fc\uc758", "check": "verified"}');
+INSERT INTO "audit_logs" VALUES(152,'2026-12-22 07:02:00.700953','job:close_brief','briefing.withheld','close:2026-12-22:v2','null');
 COMMIT;

@@ -302,4 +302,5 @@ INSERT INTO "job_runs" VALUES(325,'dart_watch','2026-12-22T16:00','succeeded',1,
 INSERT INTO "job_runs" VALUES(326,'settlement','2026-12-22','succeeded',1,'2026-12-22 07:30:57.005317','2026-12-22 07:30:57.012544','{"1": {"result": "not_due"}, "2": {"result": "not_due"}, "elapsed_sec": 0.0, "timeout_exceeded": false}',NULL);
 INSERT INTO "job_runs" VALUES(327,'dart_watch','2026-12-22T16:30','succeeded',1,'2026-12-22 07:30:57.016615','2026-12-22 07:31:05.869697','{"checked": 13, "new_alerts": [], "no_corp_code": ["0012G0", "480200"], "errors": {}, "elapsed_sec": 8.9, "timeout_exceeded": false}',NULL);
 INSERT INTO "job_runs" VALUES(328,'dart_watch','2026-12-22T17:00','succeeded',1,'2026-12-22 08:01:03.907063','2026-12-22 08:01:15.803759','{"checked": 13, "new_alerts": [], "no_corp_code": ["0012G0", "480200"], "errors": {}, "elapsed_sec": 11.9, "timeout_exceeded": false}',NULL);
+INSERT INTO "job_runs" VALUES(329,'dart_watch','2026-12-22T17:30','succeeded',1,'2026-12-22 08:30:58.182947','2026-12-22 08:31:07.129182','{"checked": 13, "new_alerts": [], "no_corp_code": ["0012G0", "480200"], "errors": {}, "elapsed_sec": 8.9, "timeout_exceeded": false}',NULL);
 COMMIT;

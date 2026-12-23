@@ -1,0 +1,10 @@
+{
+  "file": "20261223-112055-000000-claude-005930-news.json",
+  "processed_at": "2026-12-23T11:21:21+09:00",
+  "ok": true,
+  "messages": [
+    "1. alert.raise: 경고 #4 등록: 005930 주의 (인용 restricted)"
+  ],
+  "error": null,
+  "author": "AI(Claude)"
+}

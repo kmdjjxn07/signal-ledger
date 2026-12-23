@@ -177,4 +177,6 @@ INSERT INTO "audit_logs" VALUES(182,'2026-12-23 07:53:58.482978','ai:claude','so
 INSERT INTO "audit_logs" VALUES(183,'2026-12-23 07:53:58.483793','ai:claude','source.add','263','{"grade": "C", "ref": "c20261223-006400-sbsaop"}');
 INSERT INTO "audit_logs" VALUES(184,'2026-12-23 07:55:15.939938','ai:claude','source.add','264','{"grade": "C", "ref": "c20261223-006400-ddgmjv"}');
 INSERT INTO "audit_logs" VALUES(185,'2026-12-23 07:55:24.013251','ai:claude','research.submit','006400','{"status": "\ud1b5\uacfc", "version_id": 11}');
+INSERT INTO "audit_logs" VALUES(186,'2026-12-23 23:33:48.260174','job:close_brief_late','briefing.published','close:2026-12-23:v3','null');
+INSERT INTO "audit_logs" VALUES(187,'2026-12-23 23:33:51.199405','job:pre_brief','briefing.published','pre:2026-12-24:v1','null');
 COMMIT;

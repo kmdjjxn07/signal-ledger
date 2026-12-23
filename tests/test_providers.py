@@ -339,6 +339,23 @@ def test_save_etf_daily_keeps_top_n_and_tracked_append_only(calendar_2026):
     assert db.query(EtfDailyPrice).filter_by(code="DDD004").count() == 0
 
 
+def test_save_etf_daily_keeps_researched_etf_outside_top_n(calendar_2026):
+    from datetime import datetime
+    from app.models import EtfDailyPrice, EtfResearchVersion
+    from app.services.market_data import save_etf_daily
+    db = calendar_2026
+    d = date(2026, 11, 23)
+    # 순위 밖(순자산 작음) ETF라도 검증 판이 제출돼 있으면 그날부터 저장한다(관찰 보류 판도 포함)
+    db.add(EtfResearchVersion(code="CCC003", checked_at=datetime(2026, 11, 23), items={}, status="관찰 보류",
+                              created_by="AI(Claude)"))
+    db.flush()
+    rows = [_etf_row("AAA001", 900, d), _etf_row("BBB002", 800, d), _etf_row("CCC003", 100, d),
+            _etf_row("DDD004", 50, d)]
+    out = save_etf_daily(db, rows, "krx", "https://x", top_n=1)
+    assert out == {"created": 2, "duplicate": 0, "corrected": 0, "skipped": 2}
+    assert {r.code for r in db.query(EtfDailyPrice).all()} == {"AAA001", "CCC003"}
+
+
 def test_etf_probe_saves_rows_on_success(calendar_2026, monkeypatch):
     from app import jobs
     from app.models import EtfDailyPrice, FetchLog

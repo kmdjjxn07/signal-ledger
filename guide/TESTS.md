@@ -1,6 +1,6 @@
 # 테스트 목록과 결과
 
-실행: `python -m pytest -q` (2026-12-23, Python 3 · Linux) → **163 passed** (테스트 165개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
+실행: `python -m pytest -q` (2026-12-23, Python 3 · Linux) → **164 passed** (테스트 166개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
 
 (2026-11-24 첫 작성 때는 91개. 그 뒤 추가된 테스트는 맨 아래 '2026-12 추가' 절에 모았습니다.)
 
@@ -208,6 +208,7 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | | `test_etf_probe_failure_logs_status_without_storing` | ETF 자료를 못 받으면(권한 없음·오류) 기록만 남기고 아무것도 저장 안 함 |
 | | `test_etf_probe_saves_rows_on_success` | 개장 전 ETF 자료를 받으면 ETF 일별 표에 저장하고 원본 해시를 기록 |
 | | `test_save_etf_daily_keeps_top_n_and_tracked_append_only` | ETF는 순자산 상위 N개+기록 중인 것만 저장, 같은 내용 재저장 없음, 정정은 새 행 |
+| | `test_save_etf_daily_keeps_researched_etf_outside_top_n` | ETF 검증 판이 제출된 ETF는 순자산 상위 밖이어도 저장 |
 | test_weekly_report.py | `test_waits_until_friday_close_published_and_pre_brief_done` | 주간 성적표는 금요일 공식 종가 발표·개장 전 작업 성공 뒤에만 |
 | | `test_report_separates_paper_and_hypotheses_and_is_written_once` | 모의투자·가설 검증 분리, 주당 한 번·수정 불가, 개별 종가 미기재, 파일 덮어쓰지 않음 |
 | | `test_waits_for_pending_close_fill` | 그 주 종가 체결 대기 주문이 있으면 기다림 |

@@ -66,8 +66,8 @@ def build_financials(db: Session, code: str, today: date, provider: DartProvider
             continue
         if not res.ok:
             errors.append(f"{year}/{reprt}: {res.status.value}")
-            if res.status in (PStatus.AUTH_FAILED, PStatus.RATE_LIMITED, PStatus.FORBIDDEN):
-                break
+            if res.status in (PStatus.AUTH_FAILED, PStatus.RATE_LIMITED, PStatus.FORBIDDEN, PStatus.NETWORK_ERROR):
+                break  # 네트워크 오류(시간 초과)면 같은 종목의 다른 보고서도 기다려 봐야 시간만 쓴다
             continue
         if not res.data:
             continue
@@ -108,6 +108,8 @@ def write_financials(db: Session, codes: list[str], out_dir: Path, today: date, 
             break
         data = build_financials(db, code, today, prov)
         done[code] = data["status"]
+        if any(e.endswith(PStatus.NETWORK_ERROR.value) for e in data.get("errors", [])):
+            break  # DART 연결 문제 — 나머지 종목은 다음 실행에서(파일이 없거나 오래됐으면 다시 받음)
         if data["status"] == "ok":
             out_dir.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")

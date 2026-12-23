@@ -162,4 +162,5 @@ INSERT INTO "audit_logs" VALUES(167,'2026-12-22 07:54:35.965492','ai:claude','re
 INSERT INTO "audit_logs" VALUES(168,'2026-12-22 23:31:31.564723','job:close_brief_late','briefing.published','close:2026-12-22:v3','null');
 INSERT INTO "audit_logs" VALUES(169,'2026-12-22 23:31:34.350720','job:pre_brief','briefing.published','pre:2026-12-23:v1','null');
 INSERT INTO "audit_logs" VALUES(170,'2026-12-23 02:21:21.349527','ai:claude','alert.raise','4','{"code": "005930", "severity": "\uc8fc\uc758", "check": "restricted"}');
+INSERT INTO "audit_logs" VALUES(171,'2026-12-23 07:01:23.392849','job:close_brief','briefing.withheld','close:2026-12-23:v2','null');
 COMMIT;

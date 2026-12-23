@@ -1,0 +1,14 @@
+{
+  "author": "claude",
+  "commands": [
+    {"kind": "alert.raise", "payload": {
+      "code": "005930",
+      "severity": "주의",
+      "title": "IBK투자증권, 환율·DS·MX 추정치 조정으로 삼성전자 4분기 실적 전망치 하향",
+      "url": "https://kr.investing.com/news/stock-market-news/article-2217713",
+      "quote": "삼성전자가 환율 영향과 DS·MX 사업부 추정치 조정으로 올해 4분기 실적 전망치가 하향됐으나, 메모리 수요에 대한 우려가 공급 과잉을 의미하지 않는다는 평가다.",
+      "published_date": "2026-12-23",
+      "category": "실적 전망"
+    }}
+  ]
+}

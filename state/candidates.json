@@ -138,7 +138,18 @@
    "code": "006400",
    "name": "삼성SDI",
    "market": "KOSPI",
-   "last_research": null,
+   "last_research": {
+    "date": "2026-12-23",
+    "status": "통과",
+    "by": "AI(Claude)",
+    "failed_reasons": [],
+    "next_checks": [
+     "DART 2026년 3분기보고서 본문 현금흐름표에서 영업활동현금흐름·유형자산 취득(설비투자)·차입금 변화 확인(비용·현금흐름 지속성 보강)",
+     "DART 사업보고서 본문에서 주요 매출처(BMW 등) 매출 비중과 원재료 가격-판매가 연동 구조 확인",
+     "2027년 1월 말 4분기·연간 실적 발표에서 흑자 유지 여부와 AMPC 제외 영업이익 확인",
+     "SNE리서치 2026년 연간 자료로 중국 밖 전기차 배터리 점유율 추이 재확인"
+    ]
+   },
    "active_hypothesis": null
   },
   {

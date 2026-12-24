@@ -80,6 +80,7 @@ def _job_pre_brief(db: Session, day: date, now: datetime) -> dict:
         db.commit()
     out["close_fills"] = fill_pending_close_orders(db, now)
     db.commit()
+    out["overdue_settlement"] = settle_overdue(db, day)
     from app.services.briefings import late_close_brief
     from app.services.evaluation import evaluate_due
     out["late_close_brief"] = late_close_brief(db, day)  # 어제 마감 브리핑(어제 오후엔 KRX 자료가 없어 보류됐던 것)
@@ -200,6 +201,7 @@ def _job_official_retry(db: Session, day: date, now: datetime) -> dict:
         db.commit()
     out["close_fills"] = fill_pending_close_orders(db, now)
     db.commit()
+    out["overdue_settlement"] = settle_overdue(db, day)
     out["late_close_brief"] = late_close_brief(db, day)
     out["evaluation"] = evaluate_due(db, day - timedelta(days=1))
     db.commit()
@@ -308,6 +310,26 @@ def _job_paper_engine(db: Session, day: date, now: datetime) -> dict:
     return out
 
 
+def settle_overdue(db: Session, day: date) -> dict:
+    """종료일이 이미 지난 '정산대기' 실험을 다시 검증한다(직전 거래일 공식 종가가 아침에 들어온 경우).
+    정산 기준은 마감 후 정산과 같다(종료일 KRX 공식 종가). 오늘 끝나는 실험은 건드리지 않고 마감 후 정산에 맡긴다."""
+    from app.paper.lifecycle import end_and_settle
+    out = {}
+    for exp in db.scalars(select(Experiment).where(Experiment.status == "정산대기")):
+        if exp.end_date is None or exp.end_date >= day:
+            continue
+        lock_name = f"experiment:{exp.id}"
+        if not acquire_lock(db, lock_name, ttl_sec=600):
+            out[str(exp.id)] = {"result": "skipped", "reason": "잠금 중"}
+            continue
+        try:
+            out[str(exp.id)] = end_and_settle(db, exp, day)
+            db.commit()
+        finally:
+            release_lock(db, lock_name)
+    return out
+
+
 def _job_settlement(db: Session, day: date, now: datetime) -> dict:
     from app.paper.lifecycle import end_and_settle
     out = {}
@@ -325,7 +347,7 @@ def _job_settlement(db: Session, day: date, now: datetime) -> dict:
 
 
 JOBS: dict[str, JobSpec] = {
-    "pre_brief": JobSpec("pre_brief", "개장 전 브리핑", frozenset({"briefing.write"}), 600, 3, _job_pre_brief),
+    "pre_brief": JobSpec("pre_brief", "개장 전 브리핑", frozenset({"briefing.write", "paper.settle"}), 600, 3, _job_pre_brief),
     "close": JobSpec("close", "장 마감 후 브리핑·공식가격·가설평가",
                      frozenset({"briefing.write", "prices.write", "hypothesis.evaluate"}), 1200, 3, _job_close),
     "intraday_audit": JobSpec("intraday_audit", "장중 감사·동기화", frozenset({"audit.read"}), 300, 2,
@@ -333,7 +355,8 @@ JOBS: dict[str, JobSpec] = {
     "paper_engine": JobSpec("paper_engine", "모의판단 엔진", frozenset({"paper.trade"}), 540, 1, _job_paper_engine),
     "settlement": JobSpec("settlement", "마감 후 모의운용 정산", frozenset({"paper.settle"}), 600, 3, _job_settlement),
     "official_retry": JobSpec("official_retry", "직전 거래일 KRX 공식 자료 다시 받기(개장 전 실패 시)",
-                              frozenset({"briefing.write", "prices.write", "hypothesis.evaluate", "paper.trade"}), 600, 1,
+                              frozenset({"briefing.write", "prices.write", "hypothesis.evaluate", "paper.trade",
+                                         "paper.settle"}), 600, 1,
                               _job_official_retry),
     "dart_watch": JobSpec("dart_watch", "DART 공시 감시(위험·주의 경고)", frozenset({"alerts.write"}), 300, 2,
                           _job_dart_watch),

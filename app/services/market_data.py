@@ -13,7 +13,7 @@ from datetime import date, datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import EtfDailyPrice, FetchLog, Instrument, Observation, OfficialPrice
+from app.models import EtfDailyPrice, EtfResearchVersion, FetchLog, Instrument, Observation, OfficialPrice
 from app.providers.base import ProviderResult, PStatus
 from app.providers.krx import DailyRow, EtfDailyRow, KrxDailyProvider
 from app.providers.naver import validate_quote
@@ -64,6 +64,7 @@ def save_official_row(db: Session, row: DailyRow, provider: str, url: str | None
 
 # ETF 일별 값은 하루 1,200행 가까이 되므로 전부 쌓지 않는다. 그날 순자산 상위 N개 + 이미 기록 중인 ETF만 저장한다
 # (한 번 기록을 시작한 ETF는 괴리율·추적오차 계산이 끊기지 않게 계속 저장). 상위 목록은 저장 범위일 뿐 검증 통과와 무관.
+# ETF 검증 판(etf_research_versions)이 한 번이라도 제출된 ETF는 상위 밖이어도 그날부터 저장한다(다음 판의 계산 자료).
 ETF_TRACK_TOP_N = 30
 
 
@@ -71,6 +72,7 @@ def save_etf_daily(db: Session, rows: list[EtfDailyRow], provider: str, url: str
                    top_n: int = ETF_TRACK_TOP_N) -> dict:
     """KRX 공식 ETF 일별 값을 저장한다. 같은 내용은 건너뛰고, 내용이 바뀌면 새 행(supersedes_id)으로 남긴다."""
     tracked = set(db.scalars(select(EtfDailyPrice.code).distinct()))
+    tracked |= set(db.scalars(select(EtfResearchVersion.code).distinct()))
     ranked = sorted((r for r in rows if r.net_assets is not None), key=lambda r: (-r.net_assets, r.code))
     keep = tracked | {r.code for r in ranked[:top_n]}
     counts = {"created": 0, "duplicate": 0, "corrected": 0, "skipped": 0}

@@ -94,6 +94,9 @@ def add_alert(db: Session, *, code: str, kind: str, severity: str, title: str, u
     return row, True
 
 
+NET_FAIL_STOP = 2  # 연속 네트워크 오류가 이만큼이면 이번 감시의 나머지 종목은 건너뛴다
+
+
 def dart_watch(db: Session, codes: list[str], day: date, actor: str = "job:dart_watch", provider=None) -> dict:  # noqa: ANN001
     """감시 종목들의 최근 공시(주말·저녁 공시를 놓치지 않도록 3일 전부터)를 확인해 위험·주의 공시를 경고로 남긴다."""
     from app.providers.dart import DartProvider
@@ -103,14 +106,21 @@ def dart_watch(db: Session, codes: list[str], day: date, actor: str = "job:dart_
     if not getattr(prov, "api_key", None):
         return {"result": "skipped", "reason": "DART_API_KEY 없음"}
     out = {"checked": 0, "new_alerts": [], "no_corp_code": [], "errors": {}}
+    net_fail = 0
     for code in codes:
         inst = db.get(Instrument, code)
         if inst is None or inst.is_etf or not inst.corp_code:
             out["no_corp_code"].append(code)
             continue
+        if net_fail >= NET_FAIL_STOP:
+            # DART가 연달아 시간 초과면 나머지를 기다려 봐야 시간만 쓴다(2026-12-22 16:00, 15종목 × 8초 모두 시간 초과).
+            # 30분 뒤 다음 감시가 3일 범위로 다시 보므로 놓치는 공시는 없다. 부르지 않았으니 fetch_logs엔 남기지 않는다.
+            out.setdefault("skipped_network", []).append(code)
+            continue
         res = prov.disclosures(inst.corp_code, day - timedelta(days=3), day)
         log_fetch(db, "dart", f"watch:{code}", res, record_count=len(res.data or []) if res.ok else 0)
         out["checked"] += 1
+        net_fail = net_fail + 1 if res.status == PStatus.NETWORK_ERROR else 0
         if res.status == PStatus.EMPTY:
             continue
         if not res.ok:

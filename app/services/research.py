@@ -38,28 +38,32 @@ class ResearchError(Exception):
     pass
 
 
+def evaluate_item(db: Session, label: str, it: dict) -> dict:
+    """서술 항목 하나: 결론 + 작성자 확인 + 독립 A~C 근거 2개 이상이면 '확인됨'. ETF 검증(E1·E5~E8)도 같은 규칙."""
+    conclusion = (it.get("conclusion") or "").strip()
+    srcs = load_sources(db, [int(s) for s in it.get("source_ids", [])])
+    indep = independent_ac_count(srcs)
+    ok = bool(conclusion) and bool(it.get("verified")) and indep >= 2
+    reason = None
+    if not conclusion:
+        reason = "조사 내용 없음"
+    elif not it.get("verified"):
+        reason = it.get("evidence_note") or "작성자 확인 표시 없음"
+    elif indep < 2:
+        reason = f"독립 A~C 근거 {indep}개(2개 필요)"
+    out = {"label": label, "conclusion": conclusion, "verified": bool(it.get("verified")),
+           "source_ids": [s.id for s in srcs], "independent_sources": indep, "fully_verified": ok, "reason": reason}
+    if it.get("evidence"):
+        out["evidence"] = it["evidence"]
+    return out
+
+
 def evaluate_items(db: Session, items: dict) -> dict:
     per_item, investigated, verified = {}, 0, 0
     for key, label in ITEMS:
-        it = items.get(key) or {}
-        conclusion = (it.get("conclusion") or "").strip()
-        srcs = load_sources(db, [int(s) for s in it.get("source_ids", [])])
-        indep = independent_ac_count(srcs)
-        ok = bool(conclusion) and bool(it.get("verified")) and indep >= 2
-        reason = None
-        if not conclusion:
-            reason = "조사 내용 없음"
-        elif not it.get("verified"):
-            reason = it.get("evidence_note") or "작성자 확인 표시 없음"
-        elif indep < 2:
-            reason = f"독립 A~C 근거 {indep}개(2개 필요)"
-        investigated += bool(conclusion)
-        verified += ok
-        per_item[key] = {"label": label, "conclusion": conclusion, "verified": bool(it.get("verified")),
-                         "source_ids": [s.id for s in srcs], "independent_sources": indep, "fully_verified": ok,
-                         "reason": reason}
-        if it.get("evidence"):
-            per_item[key]["evidence"] = it["evidence"]
+        per_item[key] = evaluate_item(db, label, items.get(key) or {})
+        investigated += bool(per_item[key]["conclusion"])
+        verified += per_item[key]["fully_verified"]
     return {"items": per_item, "investigated": investigated, "fully_verified": verified}
 
 

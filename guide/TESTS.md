@@ -1,6 +1,6 @@
 # 테스트 목록과 결과
 
-실행: `python -m pytest -q` (2026-12-21, Python 3 · Linux) → **152 passed** (테스트 152개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
+실행: `python -m pytest -q` (2026-12-23, Python 3 · Linux) → **164 passed** (테스트 166개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
 
 (2026-11-24 첫 작성 때는 91개. 그 뒤 추가된 테스트는 맨 아래 '2026-12 추가' 절에 모았습니다.)
 
@@ -208,9 +208,23 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | | `test_etf_probe_failure_logs_status_without_storing` | ETF 자료를 못 받으면(권한 없음·오류) 기록만 남기고 아무것도 저장 안 함 |
 | | `test_etf_probe_saves_rows_on_success` | 개장 전 ETF 자료를 받으면 ETF 일별 표에 저장하고 원본 해시를 기록 |
 | | `test_save_etf_daily_keeps_top_n_and_tracked_append_only` | ETF는 순자산 상위 N개+기록 중인 것만 저장, 같은 내용 재저장 없음, 정정은 새 행 |
+| | `test_save_etf_daily_keeps_researched_etf_outside_top_n` | ETF 검증 판이 제출된 ETF는 순자산 상위 밖이어도 저장 |
 | test_weekly_report.py | `test_waits_until_friday_close_published_and_pre_brief_done` | 주간 성적표는 금요일 공식 종가 발표·개장 전 작업 성공 뒤에만 |
 | | `test_report_separates_paper_and_hypotheses_and_is_written_once` | 모의투자·가설 검증 분리, 주당 한 번·수정 불가, 개별 종가 미기재, 파일 덮어쓰지 않음 |
 | | `test_waits_for_pending_close_fill` | 그 주 종가 체결 대기 주문이 있으면 기다림 |
 | | `test_unpriced_holding_is_not_guessed` | 공식 종가 없는 보유 종목은 추측하지 않고 '평가 불가' |
 | | `test_reports_pages_and_notification` | 공개 사이트 성적표 모음·상세 화면, 발행 알림 |
 | test_financials.py | `test_preferred_share_uses_common_corp_code` | 우선주는 이름이 맞을 때만 보통주 회사의 DART 고유번호로 연결(공시 감시) |
+| test_public_mode.py | `test_paper_chain_kst_aware_time_survives_roundtrip` | 시각대가 붙은 시각(KST)으로 남긴 모의투자 사건도 저장·복원 뒤 해시 체인 일치 |
+| test_financials.py | `test_dart_timeouts_stop_early` | DART가 연달아 시간 초과면 공시 감시·재무 자료 받기의 나머지 호출을 건너뜀 |
+| | `test_paper_chain_accepts_legacy_kst_hash_only_before_fix` | 12/23 전 '예전 시각 형식' 사건만 인정, 내용이 바뀌면 여전히 변조로 잡음 |
+| test_etf_metrics.py | `test_window_uses_confirmed_trading_days_only` | ETF 계산 기간은 거래소 캘린더로 확인된 거래일만, 미등록 연도는 추측 안 함 |
+| | `test_metrics_pass_with_full_data` | 자료가 다 있으면 괴리율·추적오차·유동성 계산·통과, 국내/해외 구분 모르면 괴리율 판정 보류 |
+| | `test_metrics_fail_on_large_premium_and_tracking` | 괴리율·추적오차가 기준을 넘으면 불통과(해외형은 1.0% 기준) |
+| | `test_missing_day_is_insufficient_not_filled` | 하루라도 빠지면 채우지 않고 '자료 부족' |
+| | `test_corrected_row_wins` | 정정값이 있으면 정정본 사용 |
+| test_etf_research.py | `test_etf_research_passes_only_with_runner_computed_numbers` | ETF 검증 판은 실행기가 계산한 E2~E4만 쓰고(제출 숫자 무시) 필수 6항목이 모두 되면 통과, 기업 판과 섞지 않음 |
+| | `test_etf_research_holds_when_data_short` | 자료가 모자라거나 없으면 '관찰 보류'와 다음 확인 자동 기록(추측해서 채우지 않음) |
+| | `test_etf_research_blocks_leverage_inverse_synthetic` | 레버리지·인버스·합성·ETN은 '차단' |
+| | `test_etf_research_e1_needs_full_profile_and_small_fund_fails_e7` | E1 구조 정보가 빠지면 미확인(괴리율 판정 보류), 순자산 50억 원 미만이면 E7 불통과 |
+| | `test_etf_research_rejects_non_etf_and_command_routes_by_kind` | 일반 종목엔 ETF 판 불가, `research.submit`의 `kind: "etf"`로만 ETF 판, 기업 경로는 계속 ETF 차단 |

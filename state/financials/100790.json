@@ -4,7 +4,7 @@
  "name": "미래에셋벤처투자",
  "source": "금융감독원 전자공시(DART) OpenAPI — 단일회사 주요계정",
  "how_to_cite": "근거로 쓸 때: source.add의 url에 해당 보고서의 source_url(등급 A)을 넣고, quote에 lines의 한 줄을 글자 그대로 넣는다. filed_date(접수일) 전에는 시장이 이 숫자를 몰랐다.",
- "fetched_on": "2026-12-17",
+ "fetched_on": "2026-12-25",
  "reports": [
   {
    "report": "2026 3분기보고서",

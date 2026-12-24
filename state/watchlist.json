@@ -2,18 +2,6 @@
  "rule": "활성 가설·현재 후보·모의 실험 보유 종목. 수치는 넣지 않음.",
  "codes": [
   {
-   "code": "005930",
-   "name": "삼성전자",
-   "why": [
-    "모의 보유"
-   ],
-   "last_alert": {
-    "severity": "주의",
-    "title": "IBK투자증권, 환율·DS·MX 추정치 조정으로 삼성전자 4분기 실적 전망치 하향",
-    "url": "https://kr.investing.com/news/stock-market-news/article-2217713"
-   }
-  },
-  {
    "code": "006400",
    "name": "삼성SDI",
    "why": [

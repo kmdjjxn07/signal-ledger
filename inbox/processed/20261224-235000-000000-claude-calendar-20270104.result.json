@@ -1,0 +1,10 @@
+{
+  "file": "20261224-235000-000000-claude-calendar-20270104.json",
+  "processed_at": "2026-12-24T23:48:18+09:00",
+  "ok": true,
+  "messages": [
+    "1. calendar.exception: 캘린더 예외를 추가했습니다."
+  ],
+  "error": null,
+  "author": "소유자"
+}

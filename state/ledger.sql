@@ -525,6 +525,7 @@ INSERT INTO "calendar_exceptions" VALUES(15,'2027-10-04','holiday',NULL,NULL,'ht
 INSERT INTO "calendar_exceptions" VALUES(16,'2027-10-11','holiday',NULL,NULL,'https://open.krx.co.kr/contents/MKD/01/0110/01100305/MKD01100305.jsp','KRX 공식 휴장일','2026-12-24 14:43:18.474976');
 INSERT INTO "calendar_exceptions" VALUES(17,'2027-12-27','holiday',NULL,NULL,'https://open.krx.co.kr/contents/MKD/01/0110/01100305/MKD01100305.jsp','KRX 공식 휴장일','2026-12-24 14:43:18.474976');
 INSERT INTO "calendar_exceptions" VALUES(18,'2027-12-31','holiday',NULL,NULL,'https://open.krx.co.kr/contents/MKD/01/0110/01100305/MKD01100305.jsp','KRX 공식 휴장일','2026-12-24 14:43:18.474977');
+INSERT INTO "calendar_exceptions" VALUES(19,'2027-01-04','special_hours','10:00','15:30','https://news.bizwatch.co.kr/article/market/2026/12/17/0004','새해 첫 거래일 10시 개장. 근거: 거래소 12/17 발표 언론 보도(비즈워치·미디어펜), KRX 원문 미확인. 소유자 1회 예외 승인(2026-12-24)','2026-12-24 14:48:18.621355');
 INSERT INTO "calendar_years" VALUES(2026,1,'https://open.krx.co.kr/contents/MKD/01/0110/01100305/MKD01100305.jsp','2026-11-26 15:07:26.347214','09:00','15:30',NULL);
 INSERT INTO "calendar_years" VALUES(2027,1,'https://open.krx.co.kr/contents/MKD/01/0110/01100305/MKD01100305.jsp','2026-12-24 14:43:18.468601','09:00','15:30',NULL);
 INSERT INTO "experiments" VALUES(1,'실험1',1000000,5,20,10000,0,'IDX:KOSPI','정산대기','claude','2026-12-16 10:14:29.248278','2026-12-18 05:39:31.805440','2026-12-18','2026-12-24',0,'krx-real-2026');

@@ -319,6 +319,24 @@ class ResearchVersion(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
+class EtfResearchVersion(Base):
+    """ETF 검증의 한 판(E1~E8, guide/ETF_설계.md). 기업 9항목(research_versions)과 섞지 않는다.
+    E2~E4와 E7의 순자산 기준은 실행기가 KRX 공식 ETF 일별 자료로 직접 계산한 값만 쓴다. 새 판은 추가만 한다."""
+    __tablename__ = "etf_research_versions"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    code: Mapped[str] = mapped_column(String(12), index=True)
+    checked_at: Mapped[datetime] = mapped_column(DateTime)
+    as_of: Mapped[date | None] = mapped_column(Date, nullable=True)  # 숫자 계산 기준일(그 ETF의 마지막 공식 자료일)
+    profile: Mapped[dict] = mapped_column(JSON, default=dict)  # E1 구조: 배수·인버스·실물/합성·국내/해외·상품 종류
+    items: Mapped[dict] = mapped_column(JSON)  # E1·E5~E8 서술 항목: {key: {conclusion, verified, source_ids, ...}}
+    numeric: Mapped[dict] = mapped_column(JSON, default=dict)  # E2~E4·E7 자동 계산 결과
+    status: Mapped[str] = mapped_column(String(20))  # "통과" / "관찰 보류" / "차단"
+    failed_reasons: Mapped[list] = mapped_column(JSON, default=list)
+    next_checks: Mapped[list] = mapped_column(JSON, default=list)
+    created_by: Mapped[str] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
 HYPOTHESIS_IMMUTABLE = {
     "uid", "code", "issued_at", "catalyst", "not_priced_reason", "counter_scenario", "invalidation",
     "base_price", "base_price_id", "base_date", "direction", "short_date", "medium_date",

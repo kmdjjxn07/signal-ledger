@@ -229,8 +229,32 @@ def h_source(db, p, actor):  # noqa: ANN001, ANN201
     return f"출처 #{src.id} 등록" + (f" (ref:{src.ref_key})" if src.ref_key else ""), "/admin"
 
 
+def h_etf_research(db, p, actor):  # noqa: ANN001, ANN201
+    """research.submit + kind "etf": ETF 검증 판(E1~E8). E2~E4 숫자는 받지 않고 실행기가 계산한다."""
+    from app.services.etf_research import ETF_ITEMS, submit_etf_research
+    from app.services.research import ResearchError
+    code = str(p.get("code") or "").strip()
+    raw_items = p.get("items") or {}
+    items = {}
+    for k, _ in ETF_ITEMS:
+        it = raw_items.get(k) or {}
+        items[k] = {"conclusion": str(it.get("conclusion") or ""), "verified": bool(it.get("verified")),
+                    "source_ids": resolve_source_ids(db, it.get("source_ids"))}
+        if is_ai(actor):
+            items[k].update(_check_ai_evidence(db, items[k], it.get("evidence")))
+    try:
+        rv = submit_etf_research(db, code, {"items": items, "profile": p.get("profile") or {},
+                                            "next_checks": [str(x) for x in _list(p.get("next_checks"))]}, actor)
+    except ResearchError as e:
+        raise CommandError(str(e)) from None
+    return f"ETF 검증 판 #{rv.id} 저장: {rv.status}" + (
+        f" — {' / '.join(rv.failed_reasons)}" if rv.failed_reasons else ""), f"/research/{code}"
+
+
 def h_research(db, p, actor):  # noqa: ANN001, ANN201
     from app.services.research import ITEMS, ResearchError, submit_research
+    if str(p.get("kind") or "").strip().lower() == "etf":
+        return h_etf_research(db, p, actor)
     code = str(p.get("code") or "").strip()
     raw_items = p.get("items") or {}
     items = {}

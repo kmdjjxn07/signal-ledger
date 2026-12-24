@@ -180,4 +180,18 @@ INSERT INTO "audit_logs" VALUES(185,'2026-12-23 07:55:24.013251','ai:claude','re
 INSERT INTO "audit_logs" VALUES(186,'2026-12-23 23:33:48.260174','job:close_brief_late','briefing.published','close:2026-12-23:v3','null');
 INSERT INTO "audit_logs" VALUES(187,'2026-12-23 23:33:51.199405','job:pre_brief','briefing.published','pre:2026-12-24:v1','null');
 INSERT INTO "audit_logs" VALUES(188,'2026-12-24 07:01:04.183664','job:close_brief','briefing.withheld','close:2026-12-24:v2','null');
+INSERT INTO "audit_logs" VALUES(189,'2026-12-24 07:53:53.346256','ai:claude','source.add','275','{"grade": "A", "ref": "c20261224-034020-dart3q"}');
+INSERT INTO "audit_logs" VALUES(190,'2026-12-24 07:53:53.347078','ai:claude','source.add','276','{"grade": "A", "ref": "c20261224-034020-dart25"}');
+INSERT INTO "audit_logs" VALUES(191,'2026-12-24 07:53:53.347683','ai:claude','source.add','277','{"grade": "C", "ref": "c20261224-034020-dl3q"}');
+INSERT INTO "audit_logs" VALUES(192,'2026-12-24 07:53:53.348246','ai:claude','source.add','278','{"grade": "C", "ref": "c20261224-034020-zd3q"}');
+INSERT INTO "audit_logs" VALUES(193,'2026-12-24 07:53:53.348782','ai:claude','source.add','279','{"grade": "C", "ref": "c20261224-034020-ceo0819"}');
+INSERT INTO "audit_logs" VALUES(194,'2026-12-24 07:53:53.349342','ai:claude','source.add','280','{"grade": "C", "ref": "c20261224-034020-hk0314"}');
+INSERT INTO "audit_logs" VALUES(195,'2026-12-24 07:53:53.349859','ai:claude','source.add','281','{"grade": "C", "ref": "c20261224-034020-hkltpm"}');
+INSERT INTO "audit_logs" VALUES(196,'2026-12-24 07:53:53.350406','ai:claude','source.add','282','{"grade": "C", "ref": "c20261224-034020-md0526"}');
+INSERT INTO "audit_logs" VALUES(197,'2026-12-24 07:53:53.350912','ai:claude','source.add','283','{"grade": "C", "ref": "c20261224-034020-tm0115"}');
+INSERT INTO "audit_logs" VALUES(198,'2026-12-24 07:53:53.351456','ai:claude','source.add','284','{"grade": "C", "ref": "c20261224-034020-tm0804"}');
+INSERT INTO "audit_logs" VALUES(199,'2026-12-24 07:53:53.351961','ai:claude','source.add','285','{"grade": "C", "ref": "c20261224-034020-mtn0730"}');
+INSERT INTO "audit_logs" VALUES(200,'2026-12-24 07:53:53.352493','ai:claude','source.add','286','{"grade": "C", "ref": "c20261224-034020-dstv1117"}');
+INSERT INTO "audit_logs" VALUES(201,'2026-12-24 07:54:39.833304','ai:claude','source.add','287','{"grade": "C", "ref": "c20261224-034020-dd1130"}');
+INSERT INTO "audit_logs" VALUES(202,'2026-12-24 07:54:46.291150','ai:claude','research.submit','034020','{"status": "\ud1b5\uacfc", "version_id": 12}');
 COMMIT;

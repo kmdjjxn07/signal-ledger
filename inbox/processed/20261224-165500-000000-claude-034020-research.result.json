@@ -1,0 +1,23 @@
+{
+  "file": "20261224-165500-000000-claude-034020-research.json",
+  "processed_at": "2026-12-24T16:53:53+09:00",
+  "ok": true,
+  "messages": [
+    "1. source.add: 출처 #275 등록 (ref:c20261224-034020-dart3q)",
+    "2. source.add: 출처 #276 등록 (ref:c20261224-034020-dart25)",
+    "3. source.add: 출처 #277 등록 (ref:c20261224-034020-dl3q)",
+    "4. source.add: 출처 #278 등록 (ref:c20261224-034020-zd3q)",
+    "5. source.add: 출처 #279 등록 (ref:c20261224-034020-ceo0819)",
+    "6. source.add: 출처 #280 등록 (ref:c20261224-034020-hk0314)",
+    "7. source.add: 출처 #281 등록 (ref:c20261224-034020-hkltpm)",
+    "8. source.add: 출처 #282 등록 (ref:c20261224-034020-md0526)",
+    "9. source.add: 출처 #283 등록 (ref:c20261224-034020-tm0115)",
+    "10. source.add: 출처 #284 등록 (ref:c20261224-034020-tm0804)",
+    "11. source.add: 출처 #285 등록 (ref:c20261224-034020-mtn0730)",
+    "12. source.add: 출처 #286 등록 (ref:c20261224-034020-dstv1117)",
+    "13. source.add: 출처 #287 등록 (ref:c20261224-034020-dd1130)",
+    "14. research.submit: 심층검증 판 #12 저장: 통과"
+  ],
+  "error": null,
+  "author": "AI(Claude)"
+}

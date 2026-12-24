@@ -238,3 +238,23 @@ def test_ai_candidate_codes_reads_public_candidates(tmp_path, monkeypatch):
     assert jobs.ai_candidate_codes(2) == ["000660", "005930"]
     (tmp_path / "state" / "candidates.json").unlink()
     assert jobs.ai_candidate_codes(2) == []
+
+
+def test_dart_corp_code_sync_moves_up_when_watched_code_lacks_corp_code(db):
+    """평소엔 7일마다, 감시·AI 후보 중 고유번호 없는 종목이 있으면 하루 한 번까지 앞당겨 다시 받는다(ETF는 제외)."""
+    from datetime import datetime, timedelta
+
+    from app.ci import dart_sync_due
+    from app.models import Instrument
+    db.add_all([Instrument(code="111110", name="있음", market="KOSDAQ", corp_code="00000001", source="t"),
+                Instrument(code="222220", name="신규상장", market="KOSDAQ", source="t"),
+                Instrument(code="333330", name="ETF", market="KOSPI", is_etf=True, source="t")])
+    db.commit()
+    now = datetime(2026, 12, 24, 3, 0)
+    assert dart_sync_due(db, None, now, {"111110"})[0] == "주간 갱신"
+    assert dart_sync_due(db, now - timedelta(days=8), now, {"111110"})[0] == "주간 갱신"
+    assert dart_sync_due(db, now - timedelta(days=3), now, {"111110", "333330"}) == (None, [])
+    reason, missing = dart_sync_due(db, now - timedelta(days=3), now, {"111110", "222220"})
+    assert reason == "고유번호 없는 감시 종목" and missing == ["222220"]
+    # 하루 안에 이미 시도했으면 다시 받지 않는다(DART에 아직 없을 수도 있으므로)
+    assert dart_sync_due(db, now - timedelta(hours=5), now, {"222220"}) == (None, ["222220"])

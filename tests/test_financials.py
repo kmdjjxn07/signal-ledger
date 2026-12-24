@@ -88,3 +88,42 @@ def test_preferred_share_uses_common_corp_code(db, monkeypatch):
     got = {c: db.get(Instrument, c).corp_code for c in ("005930", "005935", "005380", "005385", "005387", "123450")}
     assert got == {"005930": "00126380", "005935": "00126380", "005380": "00164742", "005385": "00164742",
                    "005387": None, "123450": None}
+
+
+class TimeoutDart:
+    """모든 호출이 시간 초과인 DART(2026-12-22 16:00 실제 상황)."""
+    api_key = "k"
+
+    def __init__(self):
+        self.calls = 0
+
+    def key_accounts(self, corp, year, reprt):
+        self.calls += 1
+        return ProviderResult(PStatus.NETWORK_ERROR, detail="시간 초과")
+
+    def disclosures(self, corp, start, end):
+        self.calls += 1
+        return ProviderResult(PStatus.NETWORK_ERROR, detail="시간 초과")
+
+
+def test_dart_timeouts_stop_early(calendar_2026, tmp_path):
+    """DART가 연달아 시간 초과면 같은 실행의 나머지 호출은 건너뛴다(부르지 않은 건 fetch_logs에 안 남김)."""
+    from sqlalchemy import func, select
+    from app.models import FetchLog
+    from app.services.alerts import dart_watch
+    from app.services.financials import write_financials
+    db = calendar_2026
+    codes = []
+    for i in range(6):
+        code = f"10000{i}"
+        add_instrument(db, code, f"회사{i}")
+        db.get(Instrument, code).corp_code = f"0000000{i}"
+        codes.append(code)
+    fake = TimeoutDart()
+    out = dart_watch(db, codes, date(2026, 12, 22), provider=fake)
+    assert fake.calls == 2 and out["checked"] == 2
+    assert out["skipped_network"] == codes[2:]
+    assert db.scalar(select(func.count()).select_from(FetchLog)) == 2
+    fake = TimeoutDart()
+    res = write_financials(db, codes, tmp_path, date(2026, 12, 22), provider=fake)
+    assert fake.calls == 1 and res["updated"] == {codes[0]: "error"}

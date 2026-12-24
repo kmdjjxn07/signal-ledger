@@ -182,6 +182,7 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | | `test_candidates_not_overwritten_without_full_market_data` | 전체 시장 자료 없는 실행에서는 후보 목록을 덮어쓰지 않음 |
 | | `test_ai_alert_raise_checks_quote_and_downgrades_unverified` | AI 뉴스 경고: 원문 대조, 못 받으면 '주의'로 낮춤, 없는 인용은 거절 |
 | test_jobs_web_portability.py | `test_ai_candidate_codes_reads_public_candidates` | DART 감시에 AI 후보 상위 종목 포함 |
+| | `test_dart_corp_code_sync_moves_up_when_watched_code_lacks_corp_code` | 감시·AI 후보 중 DART 고유번호 없는 종목(ETF 제외)이 있으면 주간 갱신을 하루 한 번까지 앞당김 |
 | test_providers.py | `test_krx_retries_on_timeout` | KRX 시간 초과 시 재시도 |
 | test_financials.py | `test_build_and_write_financials` | DART 주요계정으로 `state/financials/<코드>.json` 작성 |
 | | `test_render_lines_formats_amounts` | 금액을 읽기 쉬운 단위로 표시 |

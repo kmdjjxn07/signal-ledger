@@ -322,13 +322,33 @@ def weekly_dart_sync(now: datetime) -> dict:
     from app.timeutil import utcnow
     if not get_settings().dart_api_key:
         return {"result": "skipped", "reason": "DART_API_KEY 없음"}
+    from app.jobs import ai_candidate_codes
+    from app.services.briefings import watch_codes
     with session_scope() as db:
         last = db.scalar(select(func.max(FetchLog.requested_at)).where(FetchLog.provider == "dart",
                                                                        FetchLog.operation == "corp_codes"))
-        if last and last > utcnow() - timedelta(days=7):
+        codes = set(watch_codes(db)) | set(ai_candidate_codes(15))
+        reason, missing = dart_sync_due(db, last, utcnow(), codes)
+        if reason is None:
             return {"result": "skipped", "reason": "최근 7일 안에 시도함"}
         n, err = sync_dart_corp_codes(db, "job:dart_corp_codes")
-        return {"result": "failed" if err else "ok", "updated": n, "error": err}
+        return {"result": "failed" if err else "ok", "updated": n, "error": err, "why": reason, "missing": missing}
+
+
+def dart_sync_due(db, last, now_utc: datetime, codes: set[str]) -> tuple[str | None, list[str]]:  # noqa: ANN001
+    """DART 고유번호 목록을 다시 받을 이유. (이유 또는 None, 고유번호 없는 감시 종목).
+    평소엔 7일마다. 감시·AI 후보 종목(ETF 제외) 중 고유번호가 없는 게 있으면 하루 한 번까지 앞당긴다
+    (신규 상장·새 후보가 다음 주까지 공시 감시에서 빠지지 않게)."""
+    from sqlalchemy import select
+
+    from app.models import Instrument
+    missing = sorted(i.code for i in db.scalars(select(Instrument).where(Instrument.code.in_(codes)))
+                     if not i.is_etf and not i.corp_code) if codes else []
+    if last is None or last <= now_utc - timedelta(days=7):
+        return "주간 갱신", missing
+    if missing and last <= now_utc - timedelta(days=1):
+        return "고유번호 없는 감시 종목", missing
+    return None, missing
 
 
 NOTIFY_FILE = ROOT / "_notify.md"

@@ -1,0 +1,10 @@
+{
+  "file": "20261224-234500-000000-claude-calendar-2027.json",
+  "processed_at": "2026-12-24T23:43:18+09:00",
+  "ok": true,
+  "messages": [
+    "1. calendar.year: 2027년 캘린더를 확인됨으로 등록했습니다(휴장일 16일)."
+  ],
+  "error": null,
+  "author": "소유자"
+}

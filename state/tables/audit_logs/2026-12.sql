@@ -194,4 +194,6 @@ INSERT INTO "audit_logs" VALUES(199,'2026-12-24 07:53:53.351961','ai:claude','so
 INSERT INTO "audit_logs" VALUES(200,'2026-12-24 07:53:53.352493','ai:claude','source.add','286','{"grade": "C", "ref": "c20261224-034020-dstv1117"}');
 INSERT INTO "audit_logs" VALUES(201,'2026-12-24 07:54:39.833304','ai:claude','source.add','287','{"grade": "C", "ref": "c20261224-034020-dd1130"}');
 INSERT INTO "audit_logs" VALUES(202,'2026-12-24 07:54:46.291150','ai:claude','research.submit','034020','{"status": "\ud1b5\uacfc", "version_id": 12}');
+INSERT INTO "audit_logs" VALUES(203,'2026-12-24 14:43:18.474180','owner:inbox','calendar.confirm_year','2027','{"holidays": 16, "source": "https://open.krx.co.kr/contents/MKD/01/0110/01100305/MKD01100305.jsp"}');
+INSERT INTO "audit_logs" VALUES(204,'2026-12-24 14:43:27.856559','job:dart_corp_codes','dart.corp_codes',NULL,'{"updated": 4}');
 COMMIT;

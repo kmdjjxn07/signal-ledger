@@ -145,8 +145,9 @@ def test_paper_chain_kst_aware_time_survives_roundtrip(calendar_2026, tmp_path):
         s.close()
 
 
-def test_paper_chain_accepts_legacy_kst_hash_only_before_fix(calendar_2026):
-    """버그 시기(12/23 전) 사건은 '저장값+KST'로 계산한 해시도 인정하되, 내용이 바뀌면 여전히 변조로 잡는다."""
+def test_paper_chain_accepts_legacy_kst_hash_until_fix_deployed(calendar_2026):
+    """옛 코드가 남긴 사건은 날짜와 상관없이(수정 반영이 늦어진 12/24 이후 포함) '저장값+KST' 해시도 인정하되,
+    내용이 바뀌면 여전히 변조로 잡는다."""
     from app.models import PaperEvent
     from app.paper.ledger import _hash, verify_chain
     from app.paper.lifecycle import register
@@ -167,11 +168,9 @@ def test_paper_chain_accepts_legacy_kst_hash_only_before_fix(calendar_2026):
     h = legacy_insert(datetime(2026, 12, 21, 8, 30), {"m": "예전"}, last.seq + 1, last.hash)
     ok, msg = verify_chain(db, exp.id)
     assert ok and "1건은 예전 시각 형식" in msg, msg
-    legacy_insert(datetime(2026, 12, 24, 8, 30), {"m": "수정 이후"}, last.seq + 2, h)
+    legacy_insert(datetime(2026, 12, 24, 15, 30), {"m": "반영 전 옛 코드"}, last.seq + 2, h)
     ok, msg = verify_chain(db, exp.id)
-    assert not ok and f"seq {last.seq + 2}" in msg
-    db.execute(PaperEvent.__table__.delete().where(PaperEvent.experiment_id == exp.id,
-                                                      PaperEvent.seq == last.seq + 2))
+    assert ok and "2건은 예전 시각 형식" in msg, msg
     db.execute(PaperEvent.__table__.update().where(PaperEvent.experiment_id == exp.id, PaperEvent.seq == last.seq + 1).values(payload={"m": "바뀜"}))
     db.commit()
     ok, msg = verify_chain(db, exp.id)

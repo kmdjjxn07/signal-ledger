@@ -21,9 +21,11 @@ TRADING_TYPES = {"decision", "order", "fill"}
 TERMINAL_STATUSES = {"정산대기", "검증완료", "폐기"}
 # 2026-12-22 이전 버그: 종가 체결·취소 사건의 시각(at)을 KST 시각대가 붙은 채로 해시하고, DB에는 시각대 없이
 # 저장했다(예: '2026-12-21 08:30 KST' → 저장값 '2026-12-21 08:30'). 그래서 저장값으로 다시 계산한 해시가 달라
-# '변조 의심'으로 보였다. 이 시점 이전 사건에 한해 '저장값 + KST'로 계산한 해시도 일치로 인정한다(내용은 그대로 검증).
+# '변조 의심'으로 보였다. 시각대 없는 저장값에 한해 '저장값 + KST'로 계산한 해시도 일치로 인정한다(내용은 그대로 검증).
+# 날짜로 끊지 않는다: 고친 코드가 실제로 반영되기 전까지는 옛 코드가 같은 형식으로 계속 기록하므로(12/23 이후에도),
+# 날짜를 정해 두면 반영이 늦어진 만큼의 정상 기록이 영영 '변조 의심'이 된다. 해시가 내용·순번·이전 해시를 모두 덮으므로
+# 시각대 해석만 하나 더 허용해도 내용 변조는 그대로 잡힌다.
 _KST = timezone(timedelta(hours=9))
-LEGACY_KST_AT_BEFORE = datetime(2026, 12, 23)
 
 
 def _db_time(at: datetime) -> datetime:
@@ -89,7 +91,7 @@ def verify_chain(db: Session, exp_id: int) -> tuple[bool, str]:
         if ev.prev_hash != prev:
             return False, f"seq {ev.seq}: 이전 해시 불일치"
         if ev.hash != _hash(prev, exp_id, ev.seq, ev.type, ev.at, ev.payload):
-            if (ev.at.tzinfo is None and ev.at < LEGACY_KST_AT_BEFORE
+            if (ev.at.tzinfo is None
                     and ev.hash == _hash(prev, exp_id, ev.seq, ev.type, ev.at.replace(tzinfo=_KST), ev.payload)):
                 legacy += 1
             else:

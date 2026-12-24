@@ -554,3 +554,23 @@ def test_add_on_buy_when_price_falls_ten_percent(world):
     spend = order.payload["quantity"] * 63_000
     assert cash_after_first * 0.35 < spend <= cash_after_first * 0.5, (spend, cash_after_first)
     assert first_qty > 0
+
+
+def test_settle_overdue_settles_pending_next_morning_only_for_past_end_dates(world):
+    """종료일 공식 종가가 다음 거래일 아침에 들어오면, 마감 후 정산(16:30)까지 기다리지 않고 개장 전에 정산한다."""
+    from app.jobs import settle_overdue
+    db = world
+    exp = register(db, "실험", CFG, "owner:t")
+    clock = clock_at_10am()
+    Engine(db, ai=FakeAI(ai_buy()), quote=FakeQuote(clock, [3]), clock=clock).run_cycle(exp)
+    db.commit()
+    assert end_and_settle(db, exp, date(2026, 11, 26))["result"] == "pending"  # 종료일 종가 미발표
+    db.commit()
+    assert settle_overdue(db, date(2026, 11, 26)) == {}  # 종료일 당일은 마감 후 정산 몫
+    out = settle_overdue(db, date(2026, 11, 27))
+    assert out[str(exp.id)]["result"] == "pending"  # 아직 자료 없음 → 계속 대기(기간 연장 없음)
+    add_price(db, "005930", date(2026, 11, 26), 72000)
+    db.commit()
+    out = settle_overdue(db, date(2026, 11, 27))
+    assert out[str(exp.id)]["result"] == "verified" and exp.status == "검증완료"
+    assert settle_overdue(db, date(2026, 11, 27)) == {}  # 한 번만 정산

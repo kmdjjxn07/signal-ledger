@@ -1,0 +1,17 @@
+{
+  "author": "owner",
+  "commands": [
+    {
+      "kind": "calendar.exception",
+      "payload": {
+        "day": "2027-01-04",
+        "kind": "special_hours",
+        "open_time": "10:00",
+        "close_time": "15:30",
+        "source_url": "https://news.bizwatch.co.kr/article/market/2026/12/17/0004",
+        "note": "새해 첫 거래일 10시 개장. 근거: 거래소 12/17 발표 언론 보도(비즈워치·미디어펜), KRX 원문 미확인. 소유자 1회 예외 승인(2026-12-24)"
+      }
+    }
+  ],
+  "submitted_at": "2026-12-24T23:50:00+09:00"
+}

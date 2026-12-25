@@ -10,12 +10,13 @@ AI 조사(Claude)가 회사 숫자를 기사 대신 공식 공시에서 바로 �
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Instrument
+from app.models import FetchLog, Instrument
 from app.providers.base import PStatus
 from app.providers.dart import REPORTS, DartProvider, render_lines
 
@@ -92,17 +93,34 @@ def _fresh(path: Path, today: date) -> bool:
         return False
 
 
+def _all_empty_today(db: Session, code: str, today: date) -> bool:
+    """오늘(한국 날짜) 이 종목 주요계정을 이미 물어봤고 답이 전부 '자료 없음'이었는지.
+
+    신규 상장 등으로 DART에 정기보고서가 아직 없는 종목은 파일이 안 생겨서, 30분마다 같은 질문(종목당 5번)을 되풀이했다.
+    자료 없음은 하루에 한 번만 다시 묻는다. 시간 초과·오류가 섞였으면 다음 실행에서 다시 묻는다.
+    """
+    start = datetime(today.year, today.month, today.day) - timedelta(hours=9)  # 한국 자정(UTC로 저장됨)
+    rows = db.scalars(select(FetchLog.status).where(
+        FetchLog.provider == "dart", FetchLog.operation.like(f"key_accounts:{code}:%"),
+        FetchLog.requested_at >= start, FetchLog.requested_at < start + timedelta(days=1))).all()
+    return bool(rows) and all(s == PStatus.EMPTY.value for s in rows)
+
+
 def write_financials(db: Session, codes: list[str], out_dir: Path, today: date, max_codes: int = 6,
                      provider: DartProvider | None = None) -> dict:
-    """새로 받을 필요가 있는 종목만(파일 없음 또는 7일 경과) 실행당 최대 max_codes개 갱신한다."""
+    """새로 받을 필요가 있는 종목만(파일 없음 또는 7일 경과) 실행당 최대 max_codes개 갱신한다.
+    오늘 이미 '자료 없음'만 받은 종목은 내일 다시 묻는다(empty_today)."""
     prov = provider or DartProvider()
     if not prov.api_key:
         return {"result": "skipped", "reason": "DART_API_KEY 없음"}
-    done, skipped = {}, 0
+    done, skipped, empty_today = {}, 0, []
     for code in codes:
         path = out_dir / f"{code}.json"
         if _fresh(path, today):
             skipped += 1
+            continue
+        if _all_empty_today(db, code, today):
+            empty_today.append(code)
             continue
         if len(done) >= max_codes:
             break
@@ -113,4 +131,7 @@ def write_financials(db: Session, codes: list[str], out_dir: Path, today: date, 
         if data["status"] == "ok":
             out_dir.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    return {"updated": done, "fresh": skipped}
+    out = {"updated": done, "fresh": skipped}
+    if empty_today:
+        out["empty_today"] = empty_today
+    return out

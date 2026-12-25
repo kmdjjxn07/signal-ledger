@@ -3127,4 +3127,14 @@ INSERT INTO "fetch_logs" VALUES(3160,'dart','key_accounts:480200:2025:11011','20
 INSERT INTO "fetch_logs" VALUES(3161,'dart','key_accounts:480200:2025:11014','2026-12-25 00:01:13.565238','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 INSERT INTO "fetch_logs" VALUES(3162,'dart','key_accounts:066570:2026:11014','2026-12-25 00:01:14.979913','ok',NULL,'',NULL,30);
 INSERT INTO "fetch_logs" VALUES(3163,'dart','key_accounts:066570:2025:11011','2026-12-25 00:01:16.426553','ok',NULL,'',NULL,30);
+INSERT INTO "fetch_logs" VALUES(3164,'dart','key_accounts:0091L0:2026:11014','2026-12-25 00:30:54.228750','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3165,'dart','key_accounts:0091L0:2026:11012','2026-12-25 00:30:54.994324','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3166,'dart','key_accounts:0091L0:2026:11013','2026-12-25 00:30:55.933925','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3167,'dart','key_accounts:0091L0:2025:11011','2026-12-25 00:30:56.859100','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3168,'dart','key_accounts:0091L0:2025:11014','2026-12-25 00:30:57.607174','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3169,'dart','key_accounts:480200:2026:11014','2026-12-25 00:30:58.544907','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3170,'dart','key_accounts:480200:2026:11012','2026-12-25 00:30:59.385669','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3171,'dart','key_accounts:480200:2026:11013','2026-12-25 00:31:00.143492','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3172,'dart','key_accounts:480200:2025:11011','2026-12-25 00:31:00.993281','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3173,'dart','key_accounts:480200:2025:11014','2026-12-25 00:31:01.790746','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 COMMIT;

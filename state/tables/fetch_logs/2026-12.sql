@@ -3227,4 +3227,14 @@ INSERT INTO "fetch_logs" VALUES(3260,'dart','key_accounts:480200:2026:11012','20
 INSERT INTO "fetch_logs" VALUES(3261,'dart','key_accounts:480200:2026:11013','2026-12-25 04:31:00.338791','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 INSERT INTO "fetch_logs" VALUES(3262,'dart','key_accounts:480200:2025:11011','2026-12-25 04:31:00.903284','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 INSERT INTO "fetch_logs" VALUES(3263,'dart','key_accounts:480200:2025:11014','2026-12-25 04:31:01.687711','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3264,'dart','key_accounts:0091L0:2026:11014','2026-12-25 05:01:14.512204','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3265,'dart','key_accounts:0091L0:2026:11012','2026-12-25 05:01:15.166986','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3266,'dart','key_accounts:0091L0:2026:11013','2026-12-25 05:01:15.791670','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3267,'dart','key_accounts:0091L0:2025:11011','2026-12-25 05:01:16.462662','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3268,'dart','key_accounts:0091L0:2025:11014','2026-12-25 05:01:17.069038','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3269,'dart','key_accounts:480200:2026:11014','2026-12-25 05:01:17.748637','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3270,'dart','key_accounts:480200:2026:11012','2026-12-25 05:01:18.375678','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3271,'dart','key_accounts:480200:2026:11013','2026-12-25 05:01:19.024588','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3272,'dart','key_accounts:480200:2025:11011','2026-12-25 05:01:19.663246','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3273,'dart','key_accounts:480200:2025:11014','2026-12-25 05:01:20.336010','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 COMMIT;

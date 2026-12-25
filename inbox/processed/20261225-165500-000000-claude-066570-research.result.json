@@ -1,0 +1,26 @@
+{
+  "file": "20261225-165500-000000-claude-066570-research.json",
+  "processed_at": "2026-12-25T16:53:56+09:00",
+  "ok": true,
+  "messages": [
+    "1. source.add: 출처 #288 등록 (ref:c20261225-066570-dart3q)",
+    "2. source.add: 출처 #289 등록 (ref:c20261225-066570-dart25)",
+    "3. source.add: 출처 #290 등록 (ref:c20261225-066570-nr3q)",
+    "4. source.add: 출처 #291 등록 (ref:c20261225-066570-nr1207)",
+    "5. source.add: 출처 #292 등록 (ref:c20261225-066570-care)",
+    "6. source.add: 출처 #293 등록 (ref:c20261225-066570-bw1029)",
+    "7. source.add: 출처 #294 등록 (ref:c20261225-066570-et1007)",
+    "8. source.add: 출처 #295 등록 (ref:c20261225-066570-zd0130)",
+    "9. source.add: 출처 #296 등록 (ref:c20261225-066570-in0109)",
+    "10. source.add: 출처 #297 등록 (ref:c20261225-066570-mt1126)",
+    "11. source.add: 출처 #298 등록 (ref:c20261225-066570-mt0716)",
+    "12. source.add: 출처 #299 등록 (ref:c20261225-066570-metro1006)",
+    "13. source.add: 출처 #300 등록 (ref:c20261225-066570-fn1008)",
+    "14. source.add: 출처 #301 등록 (ref:c20261225-066570-et0708)",
+    "15. source.add: 출처 #302 등록 (ref:c20261225-066570-in1101)",
+    "16. source.add: 출처 #303 등록 (ref:c20261225-066570-dl1007)",
+    "17. research.submit: 심층검증 판 #13 저장: 통과"
+  ],
+  "error": null,
+  "author": "AI(Claude)"
+}

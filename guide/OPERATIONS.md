@@ -46,6 +46,7 @@ KRX 정규장 가격 / NXT / 애프터마켓 / 호가 / 체결가 / 은행 고�
 | `paper_engine` | 정규장 중 10분 목표 | paper.trade | 모의판단 엔진 |
 | `settlement` | 관리자 설정 | paper.settle | 기간 종료 실험 정산 |
 | `official_retry` | 10~15시 정시(필요할 때만) | briefing.write, prices.write, hypothesis.evaluate, paper.trade | 개장 전 작업 뒤에도 직전 거래일 KRX 공식 자료가 비어 있으면 다시 받고, 들어오면 보류된 마감 브리핑·가설 판정·종가 체결 대기 주문을 이어서 처리. 개장 전 ETF 자료 확인이 연결 문제로 결론 없으면 한 번 더 확인 |
+| `etf_backfill` | 10~15시 정시(채울 날짜가 남아 있을 때만) | prices.write | 개장 전 작업이 성공하고 직전 거래일 자료가 들어온 날, KRX 공식 ETF 일별 자료를 지난 거래일로 5일씩 거슬러 받아 기록 중인 ETF만 저장(추적오차 60거래일 계산용, 2026-11-26 이전으로는 안 감). 빈 응답이면 휴장일 등록 누락 확인 필요 |
 | `dart_watch` | 관리자 설정 구간, 30분마다 | alerts.write | 가설·보유·AI 후보 종목의 DART 공시 감시(위험·주의 경고) |
 
 - 실행 잠금(`job_locks`, 만료 있음), 멱등성 키(`job_runs`의 작업명+슬롯 유일), 실패 시 같은 슬롯 재시도(작업별 최대 횟수),

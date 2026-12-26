@@ -1,6 +1,6 @@
 # 테스트 목록과 결과
 
-실행: `python -m pytest -q` (2026-12-23, Python 3 · Linux) → **164 passed** (테스트 166개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
+실행: `python -m pytest -q` (2026-12-25, Python 3 · Linux) → **167 passed** (테스트 169개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
 
 (2026-11-24 첫 작성 때는 91개. 그 뒤 추가된 테스트는 맨 아래 '2026-12 추가' 절에 모았습니다.)
 
@@ -218,7 +218,8 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | test_financials.py | `test_preferred_share_uses_common_corp_code` | 우선주는 이름이 맞을 때만 보통주 회사의 DART 고유번호로 연결(공시 감시) |
 | test_public_mode.py | `test_paper_chain_kst_aware_time_survives_roundtrip` | 시각대가 붙은 시각(KST)으로 남긴 모의투자 사건도 저장·복원 뒤 해시 체인 일치 |
 | test_financials.py | `test_dart_timeouts_stop_early` | DART가 연달아 시간 초과면 공시 감시·재무 자료 받기의 나머지 호출을 건너뜀 |
-| | `test_paper_chain_accepts_legacy_kst_hash_only_before_fix` | 12/23 전 '예전 시각 형식' 사건만 인정, 내용이 바뀌면 여전히 변조로 잡음 |
+| test_financials.py | `test_empty_financials_asked_once_a_day` | DART에 정기보고서가 없는 종목은 재무 자료를 하루 한 번만 다시 물음(시간 초과가 섞이면 다음 실행에 재시도) |
+| | `test_paper_chain_accepts_legacy_kst_hash_until_fix_deployed` | 시각대 없이 저장된 '예전 시각 형식' 사건은 날짜와 상관없이 인정, 내용이 바뀌면 여전히 변조로 잡음 |
 | test_etf_metrics.py | `test_window_uses_confirmed_trading_days_only` | ETF 계산 기간은 거래소 캘린더로 확인된 거래일만, 미등록 연도는 추측 안 함 |
 | | `test_metrics_pass_with_full_data` | 자료가 다 있으면 괴리율·추적오차·유동성 계산·통과, 국내/해외 구분 모르면 괴리율 판정 보류 |
 | | `test_metrics_fail_on_large_premium_and_tracking` | 괴리율·추적오차가 기준을 넘으면 불통과(해외형은 1.0% 기준) |
@@ -229,3 +230,4 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | | `test_etf_research_blocks_leverage_inverse_synthetic` | 레버리지·인버스·합성·ETN은 '차단' |
 | | `test_etf_research_e1_needs_full_profile_and_small_fund_fails_e7` | E1 구조 정보가 빠지면 미확인(괴리율 판정 보류), 순자산 50억 원 미만이면 E7 불통과 |
 | | `test_etf_research_rejects_non_etf_and_command_routes_by_kind` | 일반 종목엔 ETF 판 불가, `research.submit`의 `kind: "etf"`로만 ETF 판, 기업 경로는 계속 ETF 차단 |
+| test_paper.py | `test_settle_overdue_settles_pending_next_morning_only_for_past_end_dates` | 종료일이 지난 '정산대기' 실험만 다음 거래일 아침(공식 종가를 받은 뒤) 바로 다시 정산, 종료일 전 실험은 건드리지 않음 |

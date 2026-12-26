@@ -127,3 +127,39 @@ def test_dart_timeouts_stop_early(calendar_2026, tmp_path):
     fake = TimeoutDart()
     res = write_financials(db, codes, tmp_path, date(2026, 12, 22), provider=fake)
     assert fake.calls == 1 and res["updated"] == {codes[0]: "error"}
+
+
+class EmptyDart:
+    api_key = "k"
+
+    def __init__(self, status=PStatus.EMPTY):
+        self.calls = 0
+        self.status = status
+
+    def key_accounts(self, corp, year, reprt):
+        self.calls += 1
+        return ProviderResult(self.status, detail="013" if self.status == PStatus.EMPTY else "시간 초과")
+
+
+def test_empty_financials_asked_once_a_day(calendar_2026, tmp_path):
+    """DART에 정기보고서가 없는 종목(신규 상장 등)은 30분마다 같은 질문을 되풀이하지 않고 하루 한 번만 다시 묻는다."""
+    from datetime import datetime, timedelta, timezone
+    from app.models import FetchLog
+    from app.services.financials import write_financials
+    db = calendar_2026
+    add_instrument(db, "480200", "새회사")
+    db.get(Instrument, "480200").corp_code = "01234567"
+    today = (datetime.now(timezone.utc) + timedelta(hours=9)).date()  # 기록 시각(UTC)과 같은 한국 날짜
+    fake = EmptyDart()
+    first = write_financials(db, ["480200"], tmp_path, today, provider=fake)
+    assert first["updated"] == {"480200": "empty"} and fake.calls == 5
+    again = write_financials(db, ["480200"], tmp_path, today, provider=fake)
+    assert fake.calls == 5 and again["updated"] == {} and again["empty_today"] == ["480200"]
+    tomorrow = write_financials(db, ["480200"], tmp_path, today + timedelta(days=1), provider=fake)
+    assert fake.calls == 10 and tomorrow["updated"] == {"480200": "empty"}
+    # 시간 초과가 섞인 날은 다음 실행에서 다시 묻는다
+    db.query(FetchLog).delete()
+    timeout = EmptyDart(PStatus.NETWORK_ERROR)
+    write_financials(db, ["480200"], tmp_path, today, provider=timeout)
+    write_financials(db, ["480200"], tmp_path, today, provider=timeout)
+    assert timeout.calls == 2

@@ -251,6 +251,91 @@ def probe_etf_daily(db: Session, day: date) -> dict:
     return out
 
 
+# ETF 지난 날짜 채우기(백필)는 이 날짜보다 앞으로 가지 않는다. 2026년 휴장일 목록은 2026-11-26에 그날 이후 휴장일만
+# 등록돼서(추석·한글날 등 지난 휴장일 없음), 그 전 날짜는 캘린더로 거래일인지 확인할 수 없다(평일 = 거래일로 보지 않음).
+# 2026년 지난 휴장일까지 KRX 공식 자료로 등록되면 이 날짜를 앞당길 수 있다.
+ETF_BACKFILL_FLOOR = date(2026, 11, 26)
+ETF_BACKFILL_PER_RUN = 5  # 한 번에 받는 지난 날짜 수(KRX 호출 수·작업 시간 제한)
+_BACKFILL_OP = "etf_backfill:"
+
+
+def etf_backfill_missing(db: Session, day: date) -> list[date] | None:
+    """추적오차(E3) 계산 기간(직전 거래일까지 61거래일) 중 ETF 일별 자료가 하루치도 없는 지난 거래일(최근 날짜부터).
+    직전 거래일은 개장 전 확인(etf_probe)이 맡으므로 빼고, 이미 백필로 받아 본 날(정상·빈 응답)도 다시 받지 않는다.
+    캘린더 미확인이면 None."""
+    from app.models import EtfDailyPrice, FetchLog
+    from app.services.calendar import previous_trading_day
+    from app.services.etf_metrics import TRACKING_DAYS, last_trading_days
+    prev = previous_trading_day(db, day)
+    if prev is None:
+        return None
+    window = last_trading_days(db, prev, TRACKING_DAYS + 1)
+    if window is None:
+        return None
+    candidates = [d for d in window if ETF_BACKFILL_FLOOR <= d < prev]
+    if not candidates:
+        return []
+    have = set(db.scalars(select(EtfDailyPrice.trading_date).where(EtfDailyPrice.trading_date.in_(candidates))
+                          .distinct()))
+    tried = set(db.scalars(select(FetchLog.operation).where(FetchLog.provider == "krx",
+                                                            FetchLog.operation.like(_BACKFILL_OP + "%"),
+                                                            FetchLog.status.in_(["ok", "empty"]))))
+    return [d for d in reversed(candidates) if d not in have and f"{_BACKFILL_OP}{d.isoformat()}" not in tried]
+
+
+def backfill_etf_daily(db: Session, day: date, max_days: int = ETF_BACKFILL_PER_RUN) -> dict:
+    """KRX 공식 ETF 일별 자료를 지난 거래일로 거슬러 하루씩 받아 채운다(이미 기록 중인 ETF만 저장, 새 종목은 늘리지 않음).
+    값은 KRX 공식 응답 그대로이고, 없는 날을 추측해 만들지 않는다. 연결 문제가 나면 그 실행에서 멈추고 다음 실행에서 이어 받는다."""
+    from app.config import get_settings
+    from app.models import EtfDailyPrice
+    from app.providers.krx import KrxDailyProvider
+    from app.services.market_data import log_fetch, save_etf_daily
+    from app.services.sources import store_raw
+    if not get_settings().krx_api_key:
+        return {"result": "skipped", "reason": "KRX_API_KEY 없음"}
+    if db.scalar(select(EtfDailyPrice.id).limit(1)) is None:
+        return {"result": "skipped", "reason": "아직 기록 중인 ETF 없음(개장 전 확인이 먼저 저장해야 함)"}
+    missing = etf_backfill_missing(db, day)
+    if missing is None:
+        return {"result": "skipped", "reason": "캘린더 미확인 날짜가 있어 기간을 정할 수 없음"}
+    if not missing:
+        return {"result": "skipped", "reason": "채울 날짜 없음"}
+    provider = KrxDailyProvider()
+    done: list[dict] = []
+    for d in missing[:max_days]:
+        try:
+            res = provider.etf_daily(d)
+        except Exception as e:  # noqa: BLE001 — 백필이 다른 작업을 막지 않게 한다
+            done.append({"date": d.isoformat(), "result": "error", "detail": type(e).__name__})
+            break
+        rows = len(res.data) if res.ok else 0
+        raw_sha = store_raw(db, "krx", res.url, res.raw_text or "") if res.ok else None
+        log_fetch(db, "krx", f"{_BACKFILL_OP}{d.isoformat()}", res, record_count=rows, raw_sha=raw_sha)
+        item = {"date": d.isoformat(), "result": res.status.value, "rows": rows}
+        if res.ok:
+            item["saved"] = save_etf_daily(db, res.data, "krx", res.url, top_n=0)
+        elif res.status.value == "empty":
+            item["note"] = "캘린더상 거래일인데 KRX 응답이 비어 있음 — 휴장일 등록 누락인지 확인 필요"
+        db.commit()
+        done.append(item)
+        if not res.ok and res.status.value != "empty":
+            break  # 인증·연결 문제는 다음 실행에서 다시
+    return {"days": done, "remaining": len(missing) - sum(1 for x in done if x["result"] in ("ok", "empty"))}
+
+
+def _etf_backfill_needed(db: Session, day: date) -> bool:
+    from app.config import get_settings
+    from app.models import EtfDailyPrice
+    if not get_settings().krx_api_key:
+        return False
+    pre = db.scalar(select(JobRun).where(JobRun.job_name == "pre_brief", JobRun.slot_key == day.isoformat()))
+    if pre is None or pre.status != "succeeded" or previous_official_missing(db, day):
+        return False  # 오늘 자료부터 받고, KRX가 불안정한 날은 미룬다
+    if db.scalar(select(EtfDailyPrice.id).limit(1)) is None:
+        return False
+    return bool(etf_backfill_missing(db, day))
+
+
 def _job_close(db: Session, day: date, now: datetime) -> dict:
     from app.services.briefings import run_close_brief
     from app.services.evaluation import evaluate_due
@@ -360,6 +445,8 @@ JOBS: dict[str, JobSpec] = {
                               _job_official_retry),
     "dart_watch": JobSpec("dart_watch", "DART 공시 감시(위험·주의 경고)", frozenset({"alerts.write"}), 300, 2,
                           _job_dart_watch),
+    "etf_backfill": JobSpec("etf_backfill", "ETF 지난 날짜 공식 자료 채우기(추적오차 계산용)",
+                            frozenset({"prices.write"}), 600, 1, lambda db, day, now: backfill_etf_daily(db, day)),
 }
 
 
@@ -446,6 +533,9 @@ def due_slots(db: Session, moment: datetime | None = None) -> list[tuple[str, st
             # 개장 전 작업이 끝났는데도 직전 거래일 공식 자료가 비어 있으면 같은 정시에 한 번 더 받아 본다
             if slot <= now < slot + timedelta(minutes=50) and _official_retry_needed(db, day):
                 out.append(("official_retry", slot.strftime("%Y-%m-%dT%H:%M")))
+            # ETF 지난 날짜 채우기: 정시마다 몇 날짜씩(오늘 자료를 받은 뒤, 채울 날짜가 남아 있을 때만)
+            if slot <= now < slot + timedelta(minutes=50) and _etf_backfill_needed(db, day):
+                out.append(("etf_backfill", slot.strftime("%Y-%m-%dT%H:%M")))
         w_start, w_end = sched.get("dart_watch_start"), sched.get("dart_watch_end")
         if w_start and w_end and _at(day, w_start) <= now <= _at(day, w_end):
             step = int(sched.get("dart_watch_interval_min", 30))

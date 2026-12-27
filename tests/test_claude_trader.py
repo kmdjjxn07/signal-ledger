@@ -164,6 +164,32 @@ def test_notify_handles_amount_based_buy_order(world):
     assert collect(db) == []  # 알림 위치가 앞으로 나아감(다시 보내지 않음)
 
 
+def _etf_verdict(db, code, status):
+    """ETF 검증 판 한 줄(합성). 상태만 의미 있음 — 판정 자체는 test_etf_research.py에서 검사."""
+    from app.models import EtfResearchVersion
+    from app.timeutil import utcnow
+    db.add(EtfResearchVersion(code=code, checked_at=utcnow(), items={}, status=status, created_by="t"))
+    db.flush()
+
+
+def test_etf_buy_needs_latest_passing_etf_research(world):
+    """ETF는 최신 ETF 검증 판이 '통과'일 때만 매수(레버리지·인버스·합성은 '차단' 판정이라 여기서 막힘). 매도는 막지 않음."""
+    db, exp = world
+    add_instrument(db, "069500", "합성200", sector=None, etf=True)
+    add_price(db, "069500", date(2026, 11, 23), 40_000)
+    db.commit()
+    with pytest.raises(DecisionError, match="검증 판 없음"):
+        submit_decision(db, {"market_view": VIEW, "orders": [buy("069500", 3000)]}, AT_1440)
+    _etf_verdict(db, "069500", "통과")
+    _etf_verdict(db, "069500", "차단")  # 최신 판 기준 — 예전 통과는 소용없음
+    with pytest.raises(DecisionError, match="'차단'"):
+        submit_decision(db, {"market_view": VIEW, "orders": [buy("069500", 3000), buy("005930", 3000)]}, AT_1440)
+    assert db.query(PaperEvent).filter_by(experiment_id=exp.id, type="decision").count() == 0  # 파일 전체 거부
+    _etf_verdict(db, "069500", "통과")
+    msgs = submit_decision(db, {"market_view": VIEW, "orders": [buy("069500", 3000)]}, AT_1440)
+    assert "매수 1건" in msgs[0]
+
+
 def test_etf_sell_has_no_transaction_tax_and_verifies(world):
     """ETF 매도에는 증권거래세가 없다: 수수료만 차감하고 체결 기록에 ETF 표시를 남겨 정산 검증도 같은 값으로 한다."""
     from app.models import Instrument
@@ -172,6 +198,7 @@ def test_etf_sell_has_no_transaction_tax_and_verifies(world):
     db, exp = world
     assert real_trade_cost(1_000_000, "sell", etf=True) == 140  # 수수료만
     add_instrument(db, "069500", "합성200", sector=None, etf=True)
+    _etf_verdict(db, "069500", "통과")
     add_price(db, "069500", date(2026, 11, 23), 40_000)
     submit_decision(db, {"market_view": VIEW, "orders": [buy("069500", 5000), buy("005930", 4000)]}, AT_1440)
     add_price(db, "069500", DAY, 40_000)

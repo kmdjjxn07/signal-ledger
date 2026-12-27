@@ -214,4 +214,5 @@ INSERT INTO "audit_logs" VALUES(219,'2026-12-25 07:53:56.456452','ai:claude','so
 INSERT INTO "audit_logs" VALUES(220,'2026-12-25 07:53:56.456845','ai:claude','source.add','302','{"grade": "C", "ref": "c20261225-066570-in1101"}');
 INSERT INTO "audit_logs" VALUES(221,'2026-12-25 07:54:34.380274','ai:claude','source.add','303','{"grade": "C", "ref": "c20261225-066570-dl1007"}');
 INSERT INTO "audit_logs" VALUES(222,'2026-12-25 07:54:38.791074','ai:claude','research.submit','066570','{"status": "\ud1b5\uacfc", "version_id": 13}');
+INSERT INTO "audit_logs" VALUES(223,'2026-12-27 22:04:41.524672','job:dart_corp_codes','dart.corp_codes',NULL,'{"updated": 1}');
 COMMIT;

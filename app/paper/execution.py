@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 
 from sqlalchemy.orm import Session
 
-from app.models import Experiment, Observation
+from app.models import Experiment, Instrument, Observation
 from app.money import experiment_cost
 from app.paper import risk
 from app.paper.ledger import PaperViolation, append_event, replay
@@ -23,6 +23,17 @@ from app.services.market_data import record_observation
 from app.timeutil import utcnow
 
 POLICY = {"policyVersion": "active-paper-v2", "executionPolicy": "immediate-paper-v1", "executionType": "immediate"}
+
+
+def is_etf(db: Session, code: str) -> bool:
+    """종목 마스터의 ETF 표시. 마스터에 없으면 ETF로 보지 않는다(매도세를 매기는 쪽 = 보수적)."""
+    inst = db.get(Instrument, code)
+    return bool(inst is not None and inst.is_etf)
+
+
+def etf_fields(db: Session, code: str) -> dict:
+    """체결 기록에 남길 ETF 표시. 주식은 빈 dict(예전 기록과 같은 모양 유지)."""
+    return {"etf": True} if is_etf(db, code) else {}
 
 
 class Clock:
@@ -85,7 +96,8 @@ def execute_immediate(db: Session, exp: Experiment, order: dict, fetch: Callable
     fill = {
         "order_id": order["order_id"], "code": order["code"], "side": order["side"],
         "quantity": order["quantity"], "fill_price": chosen.price,
-        "cost": experiment_cost(exp, order["side"], order["quantity"] * chosen.price),
+        "cost": experiment_cost(exp, order["side"], order["quantity"] * chosen.price, etf=is_etf(db, order["code"])),
+        **etf_fields(db, order["code"]),
         "observation_id": chosen.id, "observedAt": observed_at.isoformat(), "filledAt": observed_at.isoformat(),
         "sourceGrade": "B", "executionEvidenceVersion": "source-krx-observation-v1", "priceType": "immediate",
         "raw_sha256": chosen.raw_sha256, **POLICY,
@@ -172,7 +184,9 @@ def fill_close_orders(db: Session, exp: Experiment, now: datetime, cfg: dict, *,
         close_at = datetime.combine(t, _t(15, 30), tzinfo=KST)
         fill = {
             "order_id": oid, "code": order["code"], "side": order["side"], "quantity": qty,
-            "fill_price": row.close, "cost": experiment_cost(exp, order["side"], qty * row.close),
+            "fill_price": row.close, "cost": experiment_cost(exp, order["side"], qty * row.close,
+                                                             etf=is_etf(db, order["code"])),
+            **etf_fields(db, order["code"]),
             "official_price_id": row.id, "observedAt": close_at.isoformat(), "filledAt": close_at.isoformat(),
             "recordedAt": now.isoformat(), "sourceGrade": "A", "executionEvidenceVersion": "krx-official-close-v1",
             "priceType": "official_close", "raw_sha256": row.raw_sha256, **CLOSE_POLICY,

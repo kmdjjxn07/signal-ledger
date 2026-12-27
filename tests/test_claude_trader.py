@@ -162,3 +162,36 @@ def test_notify_handles_amount_based_buy_order(world):
     assert any("체결: 매수 합성전자(005930) 8주" in x and "71,000원" in x for x in lines), lines
     assert any("체결: 매수 합성하이닉스(000660) 1주" in x for x in lines), lines
     assert collect(db) == []  # 알림 위치가 앞으로 나아감(다시 보내지 않음)
+
+
+def test_etf_sell_has_no_transaction_tax_and_verifies(world):
+    """ETF 매도에는 증권거래세가 없다: 수수료만 차감하고 체결 기록에 ETF 표시를 남겨 정산 검증도 같은 값으로 한다."""
+    from app.models import Instrument
+    from app.money import real_trade_cost
+    from app.paper.lifecycle import try_verify
+    db, exp = world
+    assert real_trade_cost(1_000_000, "sell", etf=True) == 140  # 수수료만
+    add_instrument(db, "069500", "합성200", sector=None, etf=True)
+    add_price(db, "069500", date(2026, 11, 23), 40_000)
+    submit_decision(db, {"market_view": VIEW, "orders": [buy("069500", 5000), buy("005930", 4000)]}, AT_1440)
+    add_price(db, "069500", DAY, 40_000)
+    add_price(db, "005930", DAY, 70_000)
+    db.commit()
+    fill_pending_close_orders(db, datetime(2026, 11, 24, 8, 0))
+    nxt = datetime(2026, 11, 25, 5, 0)
+    submit_decision(db, {"market_view": VIEW, "orders": [
+        {"code": "069500", "side": "sell", "fraction_bp": 10_000, "reason": "판단 변경"},
+        {"code": "005930", "side": "sell", "fraction_bp": 10_000, "reason": "판단 변경"}]}, nxt)
+    add_price(db, "069500", date(2026, 11, 25), 41_000)
+    add_price(db, "005930", date(2026, 11, 25), 70_000)
+    db.commit()
+    fill_pending_close_orders(db, datetime(2026, 11, 25, 8, 0))
+    sells = {f.payload["code"]: f.payload for f in db.query(PaperEvent).filter_by(experiment_id=exp.id, type="fill")
+             if f.payload["side"] == "sell"}
+    etf, stock = sells["069500"], sells["005930"]
+    assert etf["etf"] is True and etf["cost"] == real_trade_cost(etf["quantity"] * 41_000, "sell", etf=True)
+    assert "etf" not in stock and stock["cost"] == real_trade_cost(stock["quantity"] * 70_000, "sell")  # 주식은 그대로
+    assert not [p for p in try_verify(db, exp, "test").get("problems", []) if "비용" in p or "ETF" in p]
+    db.get(Instrument, "069500").is_etf = False  # 마스터와 기록이 어긋나면 검증에서 잡는다
+    db.flush()
+    assert any("ETF로 기록" in p for p in try_verify(db, exp, "test").get("problems", []))

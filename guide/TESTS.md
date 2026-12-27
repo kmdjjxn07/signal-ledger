@@ -1,6 +1,6 @@
 # 테스트 목록과 결과
 
-실행: `python -m pytest -q` (2026-12-26, Python 3 · Linux) → **169 passed** (테스트 171개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
+실행: `python -m pytest -q` (2026-12-27, Python 3 · Linux) → **170 passed** (테스트 172개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
 
 (2026-11-24 첫 작성 때는 91개. 그 뒤 추가된 테스트는 맨 아래 '2026-12 추가' 절에 모았습니다.)
 
@@ -156,6 +156,7 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | | `test_engine_owned_new_experiment_is_claimed_and_skipped_by_engine` | 첫 판단 전 실험은 Claude가 넘겨받고 규칙 엔진은 건드리지 않음 |
 | | `test_portfolio_snapshot_for_scheduled_task` | 예약 작업용 `state/paper_claude.json`(현금·보유·대기 주문) |
 | | `test_notify_handles_amount_based_buy_order` | 금액으로 낸 매수 주문도 알림에 '…원어치'로 표시(알림 멈춤 방지) |
+| | `test_etf_sell_has_no_transaction_tax_and_verifies` | ETF 매도는 증권거래세 없이 수수료만, 체결 기록에 ETF 표시 → 정산 검증 통과, 마스터와 어긋나면 잡음 |
 | test_paper.py | `test_real_cost_model_commission_and_sell_tax` | 수수료 0.0140527%(매수·매도) + 매도세 0.20%, 원 미만 절사 |
 | | `test_register_without_limits_uses_auto_and_real_cost` | 종목 수·비중 제한 없이 등록, 실제 비용 모델 사용 |
 | | `test_single_candidate_can_take_most_of_cash_in_daily_mode` | 후보 1개면 한 종목에 몰아서 매수(한도 없음) |

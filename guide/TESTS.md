@@ -1,6 +1,6 @@
 # 테스트 목록과 결과
 
-실행: `python -m pytest -q` (2026-12-28, Python 3 · Linux) → **172 passed** (테스트 174개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
+실행: `python -m pytest -q` (2026-12-28, Python 3 · Linux) → **175 passed** (테스트 177개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
 
 (2026-11-24 첫 작성 때는 91개. 그 뒤 추가된 테스트는 맨 아래 '2026-12 추가' 절에 모았습니다.)
 
@@ -235,4 +235,7 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | | `test_etf_research_blocks_leverage_inverse_synthetic` | 레버리지·인버스·합성·ETN은 '차단' |
 | | `test_etf_research_e1_needs_full_profile_and_small_fund_fails_e7` | E1 구조 정보가 빠지면 미확인(괴리율 판정 보류), 순자산 50억 원 미만이면 E7 불통과 |
 | | `test_etf_research_rejects_non_etf_and_command_routes_by_kind` | 일반 종목엔 ETF 판 불가, `research.submit`의 `kind: "etf"`로만 ETF 판, 기업 경로는 계속 ETF 차단 |
+| test_etf_hypotheses.py | `test_etf_hypothesis_uses_etf_research_and_official_etf_close` | ETF 가설은 ETF 검증 판에 연결하고 기준가격·판정을 KRX 공식 ETF 종가로(판정일 값 없으면 보류, 고정 필드 불변, 주식 가격으로 정정 불가, 내보내기에 ETF 표시) |
+| | `test_etf_hypothesis_rejections` | ETF 검증 판 없음·'차단' 판·더 최근 판 있음·기업 검증 판 번호를 붙이면 발행 거부 |
+| | `test_hypothesis_command_links_latest_etf_research` | `hypothesis.issue`에서 ETF는 "latest"면 최신 ETF 검증 판에 연결, 주식 경로는 그대로 |
 | test_paper.py | `test_settle_overdue_settles_pending_next_morning_only_for_past_end_dates` | 종료일이 지난 '정산대기' 실험만 다음 거래일 아침(공식 종가를 받은 뒤) 바로 다시 정산, 종료일 전 실험은 건드리지 않음 |

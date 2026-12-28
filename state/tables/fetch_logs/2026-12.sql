@@ -3605,4 +3605,7 @@ INSERT INTO "fetch_logs" VALUES(3638,'dart','watch:100790','2026-12-28 01:31:21.
 INSERT INTO "fetch_logs" VALUES(3639,'dart','watch:263860','2026-12-28 01:31:24.809210','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 INSERT INTO "fetch_logs" VALUES(3640,'dart','watch:402340','2026-12-28 01:31:25.704264','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 INSERT INTO "fetch_logs" VALUES(3641,'dart','watch:480200','2026-12-28 01:31:26.584007','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3642,'dart','key_accounts:0158J0:2026:11014','2026-12-28 02:01:11.160070','network_error',NULL,'시간 초과',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3643,'dart','watch:000660','2026-12-28 02:01:19.559580','network_error',NULL,'시간 초과',NULL,0);
+INSERT INTO "fetch_logs" VALUES(3644,'dart','watch:005380','2026-12-28 02:01:27.596359','network_error',NULL,'시간 초과',NULL,0);
 COMMIT;

@@ -44,6 +44,53 @@ def latest_official_on_or_before(db: Session, code: str, d: date) -> OfficialPri
     return latest_official(db, code, last_date) if last_date else None
 
 
+# ---- 모의투자 체결·평가용 공식 종가 (주식: official_prices, ETF: etf_daily_prices)
+# KRX 주식 일별 자료(stk/ksq_bydd_trd)에는 ETF가 없으므로, 종목 마스터가 ETF인데 주식 표에 값이 없으면
+# 같은 KRX 공식 API의 ETF 일별 자료(etf_bydd_trd) 종가를 쓴다. 주식 표에 값이 있으면 언제나 그것이 먼저다.
+
+def _is_etf_code(db: Session, code: str) -> bool:
+    inst = db.get(Instrument, code)
+    return bool(inst is not None and inst.is_etf)
+
+
+def latest_etf_daily(db: Session, code: str, d: date) -> EtfDailyPrice | None:
+    """(ETF, 거래일)의 최신판(정정 반영) 공식 ETF 일별 값."""
+    return db.scalar(select(EtfDailyPrice).where(EtfDailyPrice.code == code, EtfDailyPrice.trading_date == d)
+                     .order_by(EtfDailyPrice.id.desc()).limit(1))
+
+
+def paper_close(db: Session, code: str, d: date) -> OfficialPrice | EtfDailyPrice | None:
+    """모의투자 체결·평가에 쓰는 그 거래일 KRX 공식 종가 행. 다른 날 값으로 대체하지 않는다."""
+    row = latest_official(db, code, d)
+    if row is None and _is_etf_code(db, code):
+        return latest_etf_daily(db, code, d)
+    return row
+
+
+def paper_close_on_or_before(db: Session, code: str, d: date) -> OfficialPrice | EtfDailyPrice | None:
+    row = latest_official_on_or_before(db, code, d)
+    if row is None and _is_etf_code(db, code):
+        last_date = db.scalar(select(func.max(EtfDailyPrice.trading_date))
+                              .where(EtfDailyPrice.code == code, EtfDailyPrice.trading_date <= d))
+        return latest_etf_daily(db, code, last_date) if last_date else None
+    return row
+
+
+def price_ref(row: OfficialPrice | EtfDailyPrice) -> dict:
+    """체결·취소 기록에 남길 가격 출처 칸. 주식은 예전과 같은 official_price_id, ETF는 etf_daily_price_id."""
+    if isinstance(row, EtfDailyPrice):
+        return {"etf_daily_price_id": row.id}
+    return {"official_price_id": row.id}
+
+
+def is_full_day_for(db: Session, code: str, d: date) -> bool:
+    """그날 이 종목이 들어 있어야 할 공식 자료를 다 받았는지. ETF는 그날 ETF 일별 자료가 하나라도 저장됐는지로 본다
+    (검증 판이 있거나 보유 중인 ETF는 저장 대상이라, 그날 자료를 받았는데 없으면 거래정지 등)."""
+    if _is_etf_code(db, code) and latest_official_on_or_before(db, code, d) is None:
+        return db.scalar(select(EtfDailyPrice.id).where(EtfDailyPrice.trading_date == d).limit(1)) is not None
+    return is_full_day(db, d)
+
+
 def save_official_row(db: Session, row: DailyRow, provider: str, url: str | None) -> tuple[str, OfficialPrice]:
     """반환: ('created' | 'duplicate' | 'corrected', 행)"""
     content_hash = sha256_text(canonical_json(row.raw))

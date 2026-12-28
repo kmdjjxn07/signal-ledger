@@ -268,3 +268,4 @@ footer.site .inner { border-top: 1px solid var(--line); padding-top: 20px; }
   .kpi .value.text { font-size: 16px; }
 }
 @media (max-width: 360px) { .kpis { grid-template-columns: 1fr; } }
+.btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }

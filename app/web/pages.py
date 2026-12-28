@@ -138,7 +138,8 @@ def company_page(code: str, request: Request, db: Session = Depends(get_db)):  #
 @router.get("/paper", response_class=HTMLResponse)
 def paper_page(request: Request, db: Session = Depends(get_db)):  # noqa: ANN201
     exps = db.scalars(select(Experiment).order_by(Experiment.id.desc())).all()
-    return page(request, "paper.html", exps=exps, summary=verified_summary(db))
+    from app.config import get_settings
+    return page(request, "paper.html", exps=exps, summary=verified_summary(db), site_repo=get_settings().safe_site_repo)
 
 
 @router.get("/paper/{eid}", response_class=HTMLResponse)

@@ -414,4 +414,5 @@ INSERT INTO "job_runs" VALUES(437,'dart_watch','2026-12-28T11:00','succeeded',1,
 INSERT INTO "job_runs" VALUES(438,'paper_engine','2026-12-28T11:00','succeeded',1,'2026-12-28 02:01:27.607364','2026-12-28 02:01:27.630897','{"flows": {"result": "skipped", "reason": "KIS \ud0a4 \uc5c6\uc74c"}, "elapsed_sec": 0.0, "timeout_exceeded": false}',NULL);
 INSERT INTO "job_runs" VALUES(439,'dart_watch','2026-12-28T11:30','succeeded',1,'2026-12-28 02:31:24.767938','2026-12-28 02:31:34.865329','{"checked": 15, "new_alerts": [], "no_corp_code": [], "errors": {}, "elapsed_sec": 10.1, "timeout_exceeded": false}',NULL);
 INSERT INTO "job_runs" VALUES(440,'paper_engine','2026-12-28T11:30','succeeded',1,'2026-12-28 02:31:34.870025','2026-12-28 02:31:34.898283','{"flows": {"result": "skipped", "reason": "KIS \ud0a4 \uc5c6\uc74c"}, "elapsed_sec": 0.0, "timeout_exceeded": false}',NULL);
+INSERT INTO "job_runs" VALUES(441,'paper_engine','2026-12-28T11:40','succeeded',1,'2026-12-28 02:43:20.386744','2026-12-28 02:43:20.409990','{"flows": {"result": "skipped", "reason": "KIS \ud0a4 \uc5c6\uc74c"}, "elapsed_sec": 0.0, "timeout_exceeded": false}',NULL);
 COMMIT;

@@ -1,6 +1,6 @@
 # 테스트 목록과 결과
 
-실행: `python -m pytest -q` (2026-12-27, Python 3 · Linux) → **171 passed** (테스트 173개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
+실행: `python -m pytest -q` (2026-12-28, Python 3 · Linux) → **172 passed** (테스트 174개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
 
 (2026-11-24 첫 작성 때는 91개. 그 뒤 추가된 테스트는 맨 아래 '2026-12 추가' 절에 모았습니다.)
 
@@ -157,6 +157,7 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | | `test_portfolio_snapshot_for_scheduled_task` | 예약 작업용 `state/paper_claude.json`(현금·보유·대기 주문) |
 | | `test_notify_handles_amount_based_buy_order` | 금액으로 낸 매수 주문도 알림에 '…원어치'로 표시(알림 멈춤 방지) |
 | | `test_etf_buy_needs_latest_passing_etf_research` | ETF 매수는 최신 ETF 검증 판이 '통과'일 때만(판 없음·최신 '차단'이면 파일 전체 거부) |
+| | `test_etf_fills_and_values_at_krx_official_etf_close` | ETF는 KRX 공식 ETF 일별 종가로 체결·평가(주식 자료만 들어온 날은 대기, 그날 ETF 자료에 없으면 만료) |
 | | `test_etf_sell_has_no_transaction_tax_and_verifies` | ETF 매도는 증권거래세 없이 수수료만, 체결 기록에 ETF 표시 → 정산 검증 통과, 마스터와 어긋나면 잡음 |
 | test_paper.py | `test_real_cost_model_commission_and_sell_tax` | 수수료 0.0140527%(매수·매도) + 매도세 0.20%, 원 미만 절사 |
 | | `test_register_without_limits_uses_auto_and_real_cost` | 종목 수·비중 제한 없이 등록, 실제 비용 모델 사용 |

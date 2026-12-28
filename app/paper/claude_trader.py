@@ -23,7 +23,7 @@ from app.paper.ledger import append_event, events, replay
 from app.paper.lifecycle import LifecycleError, lock_on_first_decision
 from app.services.calendar import day_info
 from app.services.etf_research import latest_etf_for_code
-from app.services.market_data import latest_official_on_or_before
+from app.services.market_data import paper_close_on_or_before
 from app.timeutil import to_kst, utcnow
 
 OWNER = "claude"
@@ -139,7 +139,7 @@ def _apply(db: Session, exp: Experiment, today, now: datetime, view: str, orders
         raise DecisionError(f"실험 #{exp.id}: 이전 거래일 종가 체결 대기 주문이 있습니다(공식 종가 미발표).")
     prices, missing = {}, []
     for p in st.held:
-        row = latest_official_on_or_before(db, p.code, today - timedelta(days=1))
+        row = paper_close_on_or_before(db, p.code, today - timedelta(days=1))
         if row is None:
             missing.append(p.code)
         else:

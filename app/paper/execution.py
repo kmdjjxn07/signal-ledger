@@ -135,7 +135,7 @@ def fill_close_orders(db: Session, exp: Experiment, now: datetime, cfg: dict, *,
     체결하고(다른 날 가격으로 대체하지 않음), 그날 전체 종목 자료를 받았는데 이 종목만 없으면(거래정지 등) 만료한다."""
     from datetime import date as _date, time as _t
 
-    from app.services.market_data import is_full_day, latest_official, latest_official_on_or_before
+    from app.services.market_data import is_full_day_for, paper_close, paper_close_on_or_before, price_ref
     from app.timeutil import KST, to_kst
     out = []
     today = to_kst(now).date()
@@ -143,9 +143,9 @@ def fill_close_orders(db: Session, exp: Experiment, now: datetime, cfg: dict, *,
         if order.get("executionPolicy") != CLOSE_POLICY["executionPolicy"]:
             continue
         t = _date.fromisoformat(order["trade_date"])
-        row = latest_official(db, order["code"], t)
+        row = paper_close(db, order["code"], t)  # ETF는 KRX 공식 ETF 일별 종가
         if row is None:
-            if is_full_day(db, t) or (today - t).days > CLOSE_EXPIRE_DAYS:
+            if is_full_day_for(db, order["code"], t) or (today - t).days > CLOSE_EXPIRE_DAYS:
                 append_event(db, exp, "expiry", {"order_id": oid, "reason": f"{t} KRX 공식 종가 없음(거래정지 등) — 다른 날 "
                              "가격으로 대체하지 않음"}, now, actor=actor, idempotency_key=f"end:{oid}")
                 out.append({"order_id": oid, "result": "expired"})
@@ -155,7 +155,7 @@ def fill_close_orders(db: Session, exp: Experiment, now: datetime, cfg: dict, *,
         st = replay(db, exp)
         prices = {}
         for p in st.held:
-            r = latest_official_on_or_before(db, p.code, t)
+            r = paper_close_on_or_before(db, p.code, t)
             if r:
                 prices[p.code] = r.close
         prices[order["code"]] = row.close
@@ -164,7 +164,7 @@ def fill_close_orders(db: Session, exp: Experiment, now: datetime, cfg: dict, *,
             qty = risk.max_affordable_qty(exp, st.cash, int(order["amount_krw"]), row.close)
             if qty <= 0:
                 append_event(db, exp, "cancel", {"order_id": oid, "reason": f"금액 {order['amount_krw']:,}원·현금 "
-                             f"{st.cash:,}원으로 종가 {row.close:,}원 1주를 살 수 없음", "official_price_id": row.id},
+                             f"{st.cash:,}원으로 종가 {row.close:,}원 1주를 살 수 없음", **price_ref(row)},
                              now, actor=actor, idempotency_key=f"end:{oid}")
                 out.append({"order_id": oid, "result": "cancelled"})
                 continue
@@ -177,7 +177,7 @@ def fill_close_orders(db: Session, exp: Experiment, now: datetime, cfg: dict, *,
             violations = risk.check_sell(st, order["code"], qty)
         if violations:
             append_event(db, exp, "cancel", {"order_id": oid, "reason": "종가 기준 위험 재검증 실패: " + "; ".join(violations),
-                                             "official_price_id": row.id}, now, actor=actor,
+                                             **price_ref(row)}, now, actor=actor,
                          idempotency_key=f"end:{oid}")
             out.append({"order_id": oid, "result": "cancelled"})
             continue
@@ -187,7 +187,7 @@ def fill_close_orders(db: Session, exp: Experiment, now: datetime, cfg: dict, *,
             "fill_price": row.close, "cost": experiment_cost(exp, order["side"], qty * row.close,
                                                              etf=is_etf(db, order["code"])),
             **etf_fields(db, order["code"]),
-            "official_price_id": row.id, "observedAt": close_at.isoformat(), "filledAt": close_at.isoformat(),
+            **price_ref(row), "observedAt": close_at.isoformat(), "filledAt": close_at.isoformat(),
             "recordedAt": now.isoformat(), "sourceGrade": "A", "executionEvidenceVersion": "krx-official-close-v1",
             "priceType": "official_close", "raw_sha256": row.raw_sha256, **CLOSE_POLICY,
         }

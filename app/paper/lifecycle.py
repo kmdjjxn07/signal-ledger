@@ -20,7 +20,7 @@ from app.paper.execution import is_etf
 from app.paper.ledger import append_event, events, replay, verify_chain
 from app.services.audit import audit
 from app.services.calendar import CalendarUnknown, add_trading_days
-from app.services.market_data import latest_official
+from app.services.market_data import paper_close
 from app.timeutil import utcnow
 
 LIMITS = {
@@ -134,7 +134,7 @@ def try_verify(db: Session, exp: Experiment, actor: str) -> dict:
             problems.append(f"fill seq {f.seq}: 비용 재계산 불일치")
     prices, missing = {}, []
     for p in st.held:
-        row = latest_official(db, p.code, exp.end_date)
+        row = paper_close(db, p.code, exp.end_date)
         if row is None:
             missing.append(p.code)
         else:

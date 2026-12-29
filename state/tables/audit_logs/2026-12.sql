@@ -235,4 +235,6 @@ INSERT INTO "audit_logs" VALUES(240,'2026-12-28 07:55:29.846442','ai:claude','so
 INSERT INTO "audit_logs" VALUES(241,'2026-12-28 07:55:29.846831','ai:claude','source.add','328','{"grade": "C", "ref": "c20261228-035420-viva1210"}');
 INSERT INTO "audit_logs" VALUES(242,'2026-12-28 07:55:58.246717','ai:claude','source.add','329','{"grade": "C", "ref": "c20261228-035420-n2d1007"}');
 INSERT INTO "audit_logs" VALUES(243,'2026-12-28 07:56:03.144737','ai:claude','research.submit','035420','{"status": "\ud1b5\uacfc", "version_id": 14}');
+INSERT INTO "audit_logs" VALUES(244,'2026-12-28 23:31:55.717099','job:close_brief_late','briefing.published','close:2026-12-28:v3','null');
+INSERT INTO "audit_logs" VALUES(245,'2026-12-28 23:31:58.378295','job:pre_brief','briefing.published','pre:2026-12-29:v1','null');
 COMMIT;

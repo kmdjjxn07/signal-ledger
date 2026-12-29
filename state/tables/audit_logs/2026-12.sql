@@ -237,4 +237,5 @@ INSERT INTO "audit_logs" VALUES(242,'2026-12-28 07:55:58.246717','ai:claude','so
 INSERT INTO "audit_logs" VALUES(243,'2026-12-28 07:56:03.144737','ai:claude','research.submit','035420','{"status": "\ud1b5\uacfc", "version_id": 14}');
 INSERT INTO "audit_logs" VALUES(244,'2026-12-28 23:31:55.717099','job:close_brief_late','briefing.published','close:2026-12-28:v3','null');
 INSERT INTO "audit_logs" VALUES(245,'2026-12-28 23:31:58.378295','job:pre_brief','briefing.published','pre:2026-12-29:v1','null');
+INSERT INTO "audit_logs" VALUES(246,'2026-12-29 06:51:29.504839','job:close_brief','briefing.withheld','close:2026-12-29:v2','null');
 COMMIT;

@@ -61,6 +61,18 @@ def test_due_slots_respect_calendar_and_settings(calendar_2026):
     assert not any(s == "paper_engine" for s, _ in due_slots(db, datetime(2026, 11, 24, 15, 40, tzinfo=KST)))
 
 
+def test_due_slots_special_open_delays_paper_engine(calendar_2026):
+    # 2027-01-04처럼 10시 개장하는 날: 9시대엔 모의 엔진을 돌리지 않고, 10시부터 돌린다
+    from app.jobs import due_slots
+    from app.models import CalendarException
+    db = calendar_2026
+    db.add(CalendarException(day=date(2026, 11, 24), kind="special_hours", open_time="10:00", close_time="15:30",
+                             source_url="https://example.test/special"))
+    db.commit()
+    assert not any(s == "paper_engine" for s, _ in due_slots(db, datetime(2026, 11, 24, 9, 35, tzinfo=KST)))
+    assert ("paper_engine", "2026-11-24T10:00") in due_slots(db, datetime(2026, 11, 24, 10, 5, tzinfo=KST))
+
+
 # ---------------------------------------------------------------- 웹·보안
 
 @pytest.fixture()

@@ -5886,4 +5886,9 @@ INSERT INTO "fetch_logs" VALUES(5919,'dart','key_accounts:273940:2026:11012','20
 INSERT INTO "fetch_logs" VALUES(5920,'dart','key_accounts:273940:2026:11013','2026-12-30 22:01:23.553273','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 INSERT INTO "fetch_logs" VALUES(5921,'dart','key_accounts:273940:2025:11011','2026-12-30 22:01:24.272640','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
 INSERT INTO "fetch_logs" VALUES(5922,'dart','key_accounts:273940:2025:11014','2026-12-30 22:01:24.984281','empty',NULL,'DART status 013: 조회된 데이타가 없습니다.',NULL,0);
+INSERT INTO "fetch_logs" VALUES(5923,'krx','stock_daily:KOSPI','2026-12-30 22:31:10.174391','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
+INSERT INTO "fetch_logs" VALUES(5924,'krx','index_daily:KOSPI','2026-12-30 22:31:10.601838','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
+INSERT INTO "fetch_logs" VALUES(5925,'krx','stock_daily:KOSDAQ','2026-12-30 22:31:12.176614','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
+INSERT INTO "fetch_logs" VALUES(5926,'krx','index_daily:KOSDAQ','2026-12-30 22:31:12.518390','not_published',NULL,'거래일이지만 아직 발행되지 않음',NULL,0);
+INSERT INTO "fetch_logs" VALUES(5927,'dart','key_accounts:0091L0:2026:11014','2026-12-30 22:31:20.554349','network_error',NULL,'시간 초과',NULL,0);
 COMMIT;

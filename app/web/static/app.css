@@ -241,6 +241,11 @@ button.danger { background: var(--bad-ink); color: #fff; }
 .chart .line { fill: none; stroke: var(--accent); stroke-width: 1.8; }
 .chart .bar { fill: var(--ink-3); opacity: .35; }
 .chart .bar.missing { fill: none; stroke: var(--bad-ink); stroke-dasharray: 2 2; }
+.chart .bar.over { fill: var(--bad-ink); opacity: .7; }
+.chart .zero { stroke: var(--ink-3); stroke-width: 1; }
+.chart .limit { stroke: var(--warn-ink); stroke-width: 1; stroke-dasharray: 4 3; }
+.chart .track-bar { fill: var(--accent); }
+.chart .track-bar.over { fill: var(--bad-ink); }
 
 .login-wrap { max-width: 380px; margin: 10vh auto; }
 .quote-box[data-state="loading"] .quote-body::after { content: "불러오는 중…"; color: var(--ink-3); }
@@ -268,3 +273,4 @@ footer.site .inner { border-top: 1px solid var(--line); padding-top: 20px; }
   .kpi .value.text { font-size: 16px; }
 }
 @media (max-width: 360px) { .kpis { grid-template-columns: 1fr; } }
+.btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }

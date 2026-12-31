@@ -30,7 +30,7 @@ from app.models import (
 from app.money import pct_change
 from app.paper.ledger import _event_day, events, replay
 from app.services.calendar import CalendarUnknown, previous_trading_day, trading_days_between
-from app.services.market_data import latest_official
+from app.services.market_data import latest_official, paper_close
 from app.timeutil import KST, to_kst, utcnow
 
 ACTOR = "job:weekly_report"
@@ -82,7 +82,7 @@ def _nav(db: Session, exp: Experiment, day: date) -> tuple[int | None, list[str]
     st = replay(db, exp, until=day)
     prices, missing = {}, []
     for p in st.held:
-        row = latest_official(db, p.code, day)
+        row = paper_close(db, p.code, day)
         if row is None:
             missing.append(p.code)
         else:

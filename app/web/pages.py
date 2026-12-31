@@ -20,7 +20,7 @@ from app.security import COOKIE_NAME, end_session
 from app.services import dashboard, evaluation, holdings as holdings_svc, macro_outlook, research
 from app.services.briefings import KIND_LABEL, STATUS_LABEL, archive, latest_any, latest_published
 from app.services.calendar import day_info, previous_trading_day
-from app.services.market_data import latest_official, log_fetch, record_observation
+from app.services.market_data import log_fetch, record_observation
 from app.services.portability import export_compat
 from app.services.research import ITEM_LABEL, ITEMS
 from app.timeutil import now_kst, today_kst, utcnow
@@ -138,7 +138,8 @@ def company_page(code: str, request: Request, db: Session = Depends(get_db)):  #
 @router.get("/paper", response_class=HTMLResponse)
 def paper_page(request: Request, db: Session = Depends(get_db)):  # noqa: ANN201
     exps = db.scalars(select(Experiment).order_by(Experiment.id.desc())).all()
-    return page(request, "paper.html", exps=exps, summary=verified_summary(db))
+    from app.config import get_settings
+    return page(request, "paper.html", exps=exps, summary=verified_summary(db), site_repo=get_settings().safe_site_repo)
 
 
 @router.get("/paper/{eid}", response_class=HTMLResponse)
@@ -151,10 +152,10 @@ def paper_detail(eid: int, request: Request, db: Session = Depends(get_db)):  # 
     chain_ok, chain_msg = verify_chain(db, exp.id)
     marks = {}
     for p in st.held:
-        row = latest_official(db, p.code, exp.end_date) if exp.end_date else None
+        from app.services.market_data import paper_close, paper_close_on_or_before
+        row = paper_close(db, p.code, exp.end_date) if exp.end_date else None
         if row is None:
-            from app.services.market_data import latest_official_on_or_before
-            row = latest_official_on_or_before(db, p.code, today_kst())
+            row = paper_close_on_or_before(db, p.code, today_kst())
         if row:
             marks[p.code] = row
     nav = st.nav({c: r.close for c, r in marks.items()}) if len(marks) == len(st.held) else None
@@ -220,6 +221,10 @@ def stock_page(code: str, request: Request, db: Session = Depends(get_db)):  # n
     for p in prices:
         latest_by_day[p.trading_date] = p
     series = [latest_by_day[d] for d in sorted(latest_by_day)][-120:]
+    etf = _etf_view(db, code) if inst.is_etf else None
+    price_source = "official"
+    if inst.is_etf and not series:  # ETF는 주식 일별 자료에 없음 → KRX 공식 ETF 일별 종가로 그린다
+        series, price_source = etf["series"], "etf"
     gaps = []
     for a, b in zip(series, series[1:]):
         try:
@@ -245,7 +250,107 @@ def stock_page(code: str, request: Request, db: Session = Depends(get_db)):  # n
         else:
             disc_status = f"{res.status.value}: {res.detail}"
     return page(request, "stock.html", inst=inst, series=series, gaps=gaps, disclosures=disclosures,
-                disc_status=disc_status, chart=_chart_svg(series))
+                disc_status=disc_status, chart=_chart_svg(series), etf=etf, price_source=price_source)
+
+
+def _etf_view(db: Session, code: str) -> dict:
+    """ETF 종목 화면(설계 guide/ETF_설계.md 5장 6단계): 최신 ETF 검증 판의 E1~E8 표 + 실행기가 지금 다시 계산한
+    괴리율·추적오차·유동성. 값은 모두 KRX 공식 ETF 일별 자료에서만 계산하고, 없는 날은 빈칸으로 둔다."""
+    from app.models import EtfDailyPrice
+    from app.services import etf_metrics as em
+    from app.services.etf_research import ETF_ITEM_LABEL, NUMERIC_LABEL, REQUIRED, latest_data_date, latest_etf_for_code
+    rv = latest_etf_for_code(db, code)
+    overseas = None
+    if rv is not None and rv.items.get("E1", {}).get("fully_verified") and rv.profile.get("underlying"):
+        overseas = rv.profile["underlying"] == "overseas"
+    as_of = latest_data_date(db, code)
+    rows = db.scalars(select(EtfDailyPrice).where(EtfDailyPrice.code == code)
+                      .order_by(EtfDailyPrice.trading_date, EtfDailyPrice.id)).all()
+    by_day = {}
+    for r in rows:
+        by_day[r.trading_date] = r  # id 순 → 마지막이 정정본
+    series = [by_day[d] for d in sorted(by_day)][-120:]
+    now = em.numeric_checks(db, code, as_of, overseas=overseas) if as_of else None
+    labels = {**ETF_ITEM_LABEL, **NUMERIC_LABEL}
+    table = []
+    for k in ("E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8"):
+        row = {"key": k, "label": labels[k], "required": k in REQUIRED, "result": None, "detail": ""}
+        if rv is not None:
+            if k in NUMERIC_LABEL:
+                n = rv.numeric.get(k) or {}
+                row["result"] = {"pass": "통과", "fail": "기준 미달"}.get(n.get("result"), "판정 보류")
+                row["detail"] = _etf_numeric_text(k, n)
+            else:
+                it = rv.items.get(k) or {}
+                row["result"] = "확인됨" if it.get("fully_verified") else "미확인"
+                row["detail"] = it.get("conclusion") or it.get("reason") or ""
+                if not it.get("fully_verified") and it.get("reason") and it.get("conclusion"):
+                    row["detail"] += f" — {it['reason']}"
+                if k == "E7":
+                    auto = rv.numeric.get("E7_auto") or {}
+                    if auto.get("result") == "fail":
+                        row["result"] = "기준 미달"
+                    if auto.get("net_assets") is not None:
+                        row["detail"] += f" (순자산 {auto['net_assets']:,}원, 50억 원 기준)"
+        table.append(row)
+    prem = em.daily_premiums(db, code, as_of) if as_of else {"days": [], "missing": [], "reason": "자료 없음"}
+    limit = None if overseas is None else em.LIMITS["premium_pct_overseas" if overseas else "premium_pct_domestic"]
+    return {"version": rv, "as_of": as_of, "overseas": overseas, "series": series, "now": now, "table": table,
+            "premiums": prem, "premium_limit": limit, "premium_chart": _premium_svg(prem["days"], limit),
+            "tracking_chart": _tracking_svg(now["E3"] if now else None, em.LIMITS["tracking_error_pctp"])}
+
+
+def _etf_numeric_text(k: str, n: dict) -> str:
+    if n.get("result") not in ("pass", "fail"):
+        txt = n.get("reason") or "자료 부족"
+        if k == "E2" and n.get("avg_abs_pct") is not None:
+            txt = f"평균 |괴리율| {n['avg_abs_pct']:.2f}% — {txt}"
+        return txt
+    if k == "E2":
+        return f"최근 {n['days']}거래일 평균 |괴리율| {n['avg_abs_pct']:.2f}% (기준 {n['limit_pct']}% 이하)"
+    if k == "E3":
+        return f"최근 {n['days']}거래일 추적오차 {n['tracking_error_pctp']:.2f}%p (기준 {n['limit_pctp']}%p 이하)"
+    return (f"20일 평균 거래대금 {n['avg_trading_value']:,}원 (기준 10억 원 이상), "
+            f"순자산 {n['net_assets']:,}원 (기준 500억 원 이상)")
+
+
+def _premium_svg(days: list[dict], limit: float | None) -> dict | None:
+    """날짜별 괴리율 막대(0 기준 위·아래). 자료 없는 날은 빈 자리로 두고 회색 표시만 한다."""
+    vals = [d["pct"] for d in days if d["pct"] is not None]
+    if not vals:
+        return None
+    w, h, pad = 640, 120, 6
+    scale = max(max(abs(v) for v in vals), limit or 0, 0.05)
+    mid = h / 2
+    bw = (w - 2 * pad) / len(days)
+    bars = []
+    for i, d in enumerate(days):
+        x = round(pad + i * bw, 1)
+        if d["pct"] is None:
+            bars.append({"x": x, "y": pad, "w": round(max(bw - 2, 1), 1), "h": h - 2 * pad, "missing": True,
+                         "label": f"{d['date']} 자료 없음"})
+            continue
+        bh = abs(d["pct"]) / scale * (mid - pad)
+        y = mid - bh if d["pct"] >= 0 else mid
+        bars.append({"x": x, "y": round(y, 1), "w": round(max(bw - 2, 1), 1), "h": round(max(bh, 0.5), 1),
+                     "missing": False, "over": limit is not None and abs(d["pct"]) > limit,
+                     "label": f"{d['date']} {d['pct']:+.2f}%"})
+    lines = []
+    if limit is not None:
+        off = limit / scale * (mid - pad)
+        lines = [round(mid - off, 1), round(mid + off, 1)]
+    return {"w": w, "h": h, "mid": mid, "bars": bars, "limit_lines": lines, "scale": round(scale, 2)}
+
+
+def _tracking_svg(e3: dict | None, limit: float) -> dict | None:
+    """추적오차 한 값을 기준선(2%p)과 함께 가로 막대로."""
+    if not e3 or e3.get("status") != "ok":
+        return None
+    v = e3["tracking_error_pctp"]
+    w, h, pad = 640, 36, 6
+    scale = max(v, limit) * 1.25
+    return {"w": w, "h": h, "bar_w": round((w - 2 * pad) * v / scale, 1), "pad": pad,
+            "limit_x": round(pad + (w - 2 * pad) * limit / scale, 1), "over": v > limit, "value": v}
 
 
 def _chart_svg(series: list[OfficialPrice]) -> dict | None:
@@ -286,6 +391,8 @@ def recorded_codes(db: Session) -> list[str]:
     from app.models import PaperEvent, ResearchVersion
     codes = {c for (c,) in db.execute(select(ResearchVersion.code).distinct())}
     codes |= {c for (c,) in db.execute(select(Hypothesis.code).distinct())}
+    from app.models import EtfResearchVersion
+    codes |= {c for (c,) in db.execute(select(EtfResearchVersion.code).distinct())}
     for (payload,) in db.execute(select(PaperEvent.payload)):
         if isinstance(payload, dict) and isinstance(payload.get("code"), str):
             codes.add(payload["code"])

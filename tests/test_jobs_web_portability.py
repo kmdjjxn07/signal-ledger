@@ -258,3 +258,9 @@ def test_dart_corp_code_sync_moves_up_when_watched_code_lacks_corp_code(db):
     assert reason == "고유번호 없는 감시 종목" and missing == ["222220"]
     # 하루 안에 이미 시도했으면 다시 받지 않는다(DART에 아직 없을 수도 있으므로)
     assert dart_sync_due(db, now - timedelta(hours=5), now, {"222220"}) == (None, ["222220"])
+
+
+def test_local_paper_page_keeps_direct_form(client):
+    login(client)
+    html = client.get("/paper").text
+    assert 'action="/admin/experiments"' in html and "data-gh-register" not in html

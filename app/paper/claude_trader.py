@@ -22,7 +22,8 @@ from app.paper.execution import CLOSE_POLICY
 from app.paper.ledger import append_event, events, replay
 from app.paper.lifecycle import LifecycleError, lock_on_first_decision
 from app.services.calendar import day_info
-from app.services.market_data import latest_official_on_or_before
+from app.services.etf_research import latest_etf_for_code
+from app.services.market_data import paper_close_on_or_before
 from app.timeutil import to_kst, utcnow
 
 OWNER = "claude"
@@ -105,6 +106,13 @@ def submit_decision(db: Session, payload: dict, now: datetime | None = None) -> 
         inst = db.get(Instrument, o["code"])
         if inst is None:
             raise DecisionError(f"{o['code']}: 종목 마스터에 없는 코드")
+        if inst.is_etf and o["side"] == "buy":
+            # ETF는 최신 ETF 검증 판(E1~E8)이 '통과'일 때만 새로 산다(guide/ETF_설계.md 5단계).
+            # 통과 판정이 레버리지·인버스·합성·선물형·ETN을 막으므로 레버리지 금지도 여기서 지켜진다. 매도(정리)는 막지 않는다.
+            rv = latest_etf_for_code(db, o["code"])
+            if rv is None or rv.status != "통과":
+                state = "검증 판 없음" if rv is None else f"최신 검증 판 #{rv.id} '{rv.status}'"
+                raise DecisionError(f"{o['code']}: ETF는 ETF 검증(E1~E8) 통과 후에만 매수할 수 있습니다({state}).")
     exps = claude_experiments(db)
     target_ids = payload.get("experiment_ids")
     if target_ids not in (None, "", "all"):
@@ -131,7 +139,7 @@ def _apply(db: Session, exp: Experiment, today, now: datetime, view: str, orders
         raise DecisionError(f"실험 #{exp.id}: 이전 거래일 종가 체결 대기 주문이 있습니다(공식 종가 미발표).")
     prices, missing = {}, []
     for p in st.held:
-        row = latest_official_on_or_before(db, p.code, today - timedelta(days=1))
+        row = paper_close_on_or_before(db, p.code, today - timedelta(days=1))
         if row is None:
             missing.append(p.code)
         else:

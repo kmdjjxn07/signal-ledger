@@ -1,6 +1,6 @@
 # 테스트 목록과 결과
 
-실행: `python -m pytest -q` (2026-12-23, Python 3 · Linux) → **164 passed** (테스트 166개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
+실행: `python -m pytest -q` (2026-12-30, Python 3 · Linux) → **182 passed** (테스트 184개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
 
 (2026-11-24 첫 작성 때는 91개. 그 뒤 추가된 테스트는 맨 아래 '2026-12 추가' 절에 모았습니다.)
 
@@ -87,6 +87,7 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 - `test_job_slot_idempotent_and_lock`
 - `test_job_failure_retry_limit`
 - `test_due_slots_respect_calendar_and_settings`
+- `test_due_slots_special_open_delays_paper_engine` — 10시 개장일(2027-01-04 등)엔 9시대 모의 엔진을 돌리지 않음
 - `test_auth_required`
 - `test_login_rejects_bad_password_and_csrf`
 - `test_all_pages_render_and_secrets_hidden`
@@ -156,6 +157,9 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | | `test_engine_owned_new_experiment_is_claimed_and_skipped_by_engine` | 첫 판단 전 실험은 Claude가 넘겨받고 규칙 엔진은 건드리지 않음 |
 | | `test_portfolio_snapshot_for_scheduled_task` | 예약 작업용 `state/paper_claude.json`(현금·보유·대기 주문) |
 | | `test_notify_handles_amount_based_buy_order` | 금액으로 낸 매수 주문도 알림에 '…원어치'로 표시(알림 멈춤 방지) |
+| | `test_etf_buy_needs_latest_passing_etf_research` | ETF 매수는 최신 ETF 검증 판이 '통과'일 때만(판 없음·최신 '차단'이면 파일 전체 거부) |
+| | `test_etf_fills_and_values_at_krx_official_etf_close` | ETF는 KRX 공식 ETF 일별 종가로 체결·평가(주식 자료만 들어온 날은 대기, 그날 ETF 자료에 없으면 만료) |
+| | `test_etf_sell_has_no_transaction_tax_and_verifies` | ETF 매도는 증권거래세 없이 수수료만, 체결 기록에 ETF 표시 → 정산 검증 통과, 마스터와 어긋나면 잡음 |
 | test_paper.py | `test_real_cost_model_commission_and_sell_tax` | 수수료 0.0140527%(매수·매도) + 매도세 0.20%, 원 미만 절사 |
 | | `test_register_without_limits_uses_auto_and_real_cost` | 종목 수·비중 제한 없이 등록, 실제 비용 모델 사용 |
 | | `test_single_candidate_can_take_most_of_cash_in_daily_mode` | 후보 1개면 한 종목에 몰아서 매수(한도 없음) |
@@ -208,6 +212,8 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | | `test_krx_etf_daily_missing_fields_and_errors` | ETF 응답 필드 누락·권한 없음·키 없음 구분 |
 | | `test_etf_probe_failure_logs_status_without_storing` | ETF 자료를 못 받으면(권한 없음·오류) 기록만 남기고 아무것도 저장 안 함 |
 | | `test_etf_probe_saves_rows_on_success` | 개장 전 ETF 자료를 받으면 ETF 일별 표에 저장하고 원본 해시를 기록 |
+| | `test_etf_backfill_fills_past_trading_days_only_for_tracked_codes` | ETF 지난 날짜 채우기: 최근 날짜부터 5일씩, 기록 중인 ETF만, 연결 문제면 멈춤, 받아 본 날·바닥(11/26) 앞은 다시 안 감 |
+| | `test_etf_backfill_slot_after_pre_brief_while_days_missing` | 개장 전 작업 성공 뒤, 채울 날짜가 남아 있을 때만 정시에 백필 작업 예약 |
 | | `test_save_etf_daily_keeps_top_n_and_tracked_append_only` | ETF는 순자산 상위 N개+기록 중인 것만 저장, 같은 내용 재저장 없음, 정정은 새 행 |
 | | `test_save_etf_daily_keeps_researched_etf_outside_top_n` | ETF 검증 판이 제출된 ETF는 순자산 상위 밖이어도 저장 |
 | test_weekly_report.py | `test_waits_until_friday_close_published_and_pre_brief_done` | 주간 성적표는 금요일 공식 종가 발표·개장 전 작업 성공 뒤에만 |
@@ -218,7 +224,8 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | test_financials.py | `test_preferred_share_uses_common_corp_code` | 우선주는 이름이 맞을 때만 보통주 회사의 DART 고유번호로 연결(공시 감시) |
 | test_public_mode.py | `test_paper_chain_kst_aware_time_survives_roundtrip` | 시각대가 붙은 시각(KST)으로 남긴 모의투자 사건도 저장·복원 뒤 해시 체인 일치 |
 | test_financials.py | `test_dart_timeouts_stop_early` | DART가 연달아 시간 초과면 공시 감시·재무 자료 받기의 나머지 호출을 건너뜀 |
-| | `test_paper_chain_accepts_legacy_kst_hash_only_before_fix` | 12/23 전 '예전 시각 형식' 사건만 인정, 내용이 바뀌면 여전히 변조로 잡음 |
+| test_financials.py | `test_empty_financials_asked_once_a_day` | DART에 정기보고서가 없는 종목은 재무 자료를 하루 한 번만 다시 물음(시간 초과가 섞이면 다음 실행에 재시도) |
+| | `test_paper_chain_accepts_legacy_kst_hash_until_fix_deployed` | 시각대 없이 저장된 '예전 시각 형식' 사건은 날짜와 상관없이 인정, 내용이 바뀌면 여전히 변조로 잡음 |
 | test_etf_metrics.py | `test_window_uses_confirmed_trading_days_only` | ETF 계산 기간은 거래소 캘린더로 확인된 거래일만, 미등록 연도는 추측 안 함 |
 | | `test_metrics_pass_with_full_data` | 자료가 다 있으면 괴리율·추적오차·유동성 계산·통과, 국내/해외 구분 모르면 괴리율 판정 보류 |
 | | `test_metrics_fail_on_large_premium_and_tracking` | 괴리율·추적오차가 기준을 넘으면 불통과(해외형은 1.0% 기준) |
@@ -229,3 +236,10 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | | `test_etf_research_blocks_leverage_inverse_synthetic` | 레버리지·인버스·합성·ETN은 '차단' |
 | | `test_etf_research_e1_needs_full_profile_and_small_fund_fails_e7` | E1 구조 정보가 빠지면 미확인(괴리율 판정 보류), 순자산 50억 원 미만이면 E7 불통과 |
 | | `test_etf_research_rejects_non_etf_and_command_routes_by_kind` | 일반 종목엔 ETF 판 불가, `research.submit`의 `kind: "etf"`로만 ETF 판, 기업 경로는 계속 ETF 차단 |
+| test_etf_hypotheses.py | `test_etf_hypothesis_uses_etf_research_and_official_etf_close` | ETF 가설은 ETF 검증 판에 연결하고 기준가격·판정을 KRX 공식 ETF 종가로(판정일 값 없으면 보류, 고정 필드 불변, 주식 가격으로 정정 불가, 내보내기에 ETF 표시) |
+| | `test_etf_hypothesis_rejections` | ETF 검증 판 없음·'차단' 판·더 최근 판 있음·기업 검증 판 번호를 붙이면 발행 거부 |
+| | `test_hypothesis_command_links_latest_etf_research` | `hypothesis.issue`에서 ETF는 "latest"면 최신 ETF 검증 판에 연결, 주식 경로는 그대로 |
+| test_etf_stock_page.py | `test_etf_stock_page_shows_checks_and_bars` | ETF 종목 화면에 최신 검증 판의 E1~E8 표·괴리율 막대(기준선)·추적오차 막대·ETF 공식 종가 차트, ETF 검증 판만 있어도 공개 사이트에 화면 생성 |
+| | `test_etf_stock_page_without_version_or_full_data_does_not_fill` | 검증 판이 없거나 자료가 모자라면 '판정 보류'·빈칸으로 두고 채우지 않음, E1 미확인이면 괴리율 기준선 없음 |
+| | `test_non_etf_stock_page_unchanged` | 일반 종목 화면은 그대로 |
+| test_paper.py | `test_settle_overdue_settles_pending_next_morning_only_for_past_end_dates` | 종료일이 지난 '정산대기' 실험만 다음 거래일 아침(공식 종가를 받은 뒤) 바로 다시 정산, 종료일 전 실험은 건드리지 않음 |

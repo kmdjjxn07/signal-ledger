@@ -143,3 +143,22 @@ def numeric_checks(db: Session, code: str, as_of: date, *, overseas: bool | None
         out["E4"] = {"result": "pass" if ok else "fail", "min_avg_trading_value": LIMITS["min_avg_trading_value"],
                      "min_net_assets": LIMITS["min_net_assets"], **q}
     return out
+
+
+def daily_premiums(db: Session, code: str, as_of: date, n: int = PREMIUM_DAYS) -> dict:
+    """화면용 날짜별 괴리율(%). 최근 n거래일 중 자료가 있는 날만 값을 주고, 없는 날은 빈칸으로 남긴다(채우지 않음).
+    캘린더 미확인 날짜가 끼면 기간을 정할 수 없으므로 빈 목록."""
+    days = last_trading_days(db, as_of, n)
+    if days is None:
+        return {"days": [], "missing": [], "reason": "거래소 캘린더 미확인 날짜가 있어 기간을 정할 수 없음"}
+    got = _rows(db, code, days)
+    out, missing = [], []
+    for d in days:
+        r = got.get(d)
+        if r is None or not r.nav_x100:
+            missing.append(d)
+            out.append({"date": d, "pct": None})
+            continue
+        nav = r.nav_x100 / 100
+        out.append({"date": d, "pct": round((r.close - nav) / nav * 100, 4)})
+    return {"days": out, "missing": missing, "reason": ""}

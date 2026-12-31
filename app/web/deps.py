@@ -25,7 +25,7 @@ def _fmt_index(v: int | None) -> str:
 def _price(row) -> str:  # noqa: ANN001
     if row is None:
         return "확인 안 됨"
-    return _fmt_index(row.close) if row.scale == 100 else fmt_krw(row.close)
+    return _fmt_index(row.close) if getattr(row, "scale", 1) == 100 else fmt_krw(row.close)
 
 
 def _status_ko(s: str | None) -> str:

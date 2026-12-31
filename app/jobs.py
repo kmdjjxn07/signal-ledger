@@ -431,6 +431,11 @@ def _job_settlement(db: Session, day: date, now: datetime) -> dict:
     return out
 
 
+def _job_late_close(db: Session, day: date, now: datetime) -> dict:  # noqa: ARG001
+    from app.services.briefings import late_close_brief
+    return {"late_close_brief": late_close_brief(db, day)}
+
+
 JOBS: dict[str, JobSpec] = {
     "pre_brief": JobSpec("pre_brief", "개장 전 브리핑", frozenset({"briefing.write", "paper.settle"}), 600, 3, _job_pre_brief),
     "close": JobSpec("close", "장 마감 후 브리핑·공식가격·가설평가",
@@ -445,6 +450,8 @@ JOBS: dict[str, JobSpec] = {
                               _job_official_retry),
     "dart_watch": JobSpec("dart_watch", "DART 공시 감시(위험·주의 경고)", frozenset({"alerts.write"}), 300, 2,
                           _job_dart_watch),
+    "late_close": JobSpec("late_close", "휴장일에 직전 거래일 마감 브리핑 발행(자료가 늦게 들어온 경우)",
+                          frozenset({"briefing.write"}), 300, 2, _job_late_close),
     "etf_backfill": JobSpec("etf_backfill", "ETF 지난 날짜 공식 자료 채우기(추적오차 계산용)",
                             frozenset({"prices.write"}), 600, 1, lambda db, day, now: backfill_etf_daily(db, day)),
 }
@@ -545,7 +552,25 @@ def due_slots(db: Session, moment: datetime | None = None) -> list[tuple[str, st
             step = int(sched.get("engine_interval_min", 10))
             minute = (now.minute // step) * step
             out.append(("paper_engine", now.replace(minute=minute, second=0, microsecond=0).strftime("%Y-%m-%dT%H:%M")))
+    elif _holiday_late_close_needed(db, day):
+        # 휴장일·주말: 직전 거래일 KRX 자료가 들어왔는데 그날 마감 브리핑이 보류된 채면 다음 거래일 아침까지 기다리지 않고 낸다
+        out.append(("late_close", day.isoformat()))
     return out
+
+
+def _holiday_late_close_needed(db: Session, day: date) -> bool:
+    """거래일이 아닌 날(캘린더로 확인된 휴장일·주말)에, 직전 거래일 마감 브리핑이 아직 없고 KRX 지수 자료는 들어왔는가."""
+    from app.services.briefings import latest_published
+    from app.services.calendar import CalendarUnknown, previous_trading_day
+    from app.services.market_data import latest_official
+    try:
+        prev = previous_trading_day(db, day)
+    except CalendarUnknown:
+        return False
+    if prev is None or latest_published(db, "close", prev) is not None:
+        return False
+    return all(latest_official(db, c, prev) is not None for c in ("IDX:KOSPI", "IDX:KOSDAQ"))
+
 
 
 def _official_retry_needed(db: Session, day: date) -> bool:

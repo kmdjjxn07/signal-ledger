@@ -1,6 +1,6 @@
 # 테스트 목록과 결과
 
-실행: `python -m pytest -q` (2026-12-31, Python 3 · Linux) → **183 passed** (테스트 185개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
+실행: `python -m pytest -q` (2026-12-31, Python 3 · Linux) → **184 passed** (테스트 186개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
 
 (2026-11-24 첫 작성 때는 91개. 그 뒤 추가된 테스트는 맨 아래 '2026-12 추가' 절에 모았습니다.)
 
@@ -88,6 +88,7 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 - `test_job_failure_retry_limit`
 - `test_due_slots_respect_calendar_and_settings`
 - `test_due_slots_special_open_delays_paper_engine` — 10시 개장일(2027-01-04 등)엔 9시대 모의 엔진을 돌리지 않음
+- `test_holiday_publishes_withheld_close_brief_without_waiting` — 휴장일에 직전 거래일 자료가 들어오면 보류된 마감 브리핑을 다음 거래일까지 안 기다리고 한 번 발행(거래일엔 기존대로)
 - `test_auth_required`
 - `test_login_rejects_bad_password_and_csrf`
 - `test_all_pages_render_and_secrets_hidden`

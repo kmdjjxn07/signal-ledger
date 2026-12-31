@@ -276,3 +276,26 @@ def test_local_paper_page_keeps_direct_form(client):
     login(client)
     html = client.get("/paper").text
     assert 'action="/admin/experiments"' in html and "data-gh-register" not in html
+
+
+def test_holiday_publishes_withheld_close_brief_without_waiting(calendar_2026):
+    """12/30 마감 브리핑이 KRX 미발표로 보류됐고 12/31·1/1이 휴장이면, 자료가 들어온 휴장일에 바로 낸다(1/4까지 안 기다림)."""
+    from app import jobs
+    from app.services.briefings import latest_published, run_close_brief
+    from tests.conftest import add_price
+    db = calendar_2026
+    prev, hol = date(2026, 12, 30), date(2026, 12, 31)
+    assert run_close_brief(db, prev)["result"] == "withheld"
+    db.commit()
+    at = datetime(2026, 12, 31, 8, 1, tzinfo=KST)
+    assert jobs.due_slots(db, at) == []  # 자료가 아직 없으면 휴장일엔 아무것도 안 함
+    add_price(db, "IDX:KOSPI", prev, 265032, scale=100)
+    add_price(db, "IDX:KOSDAQ", prev, 84510, scale=100)
+    db.commit()
+    assert jobs.due_slots(db, at) == [("late_close", "2026-12-31")]
+    assert not any(s == "late_close" for s, _ in jobs.due_slots(db, datetime(2026, 12, 30, 7, 31, tzinfo=KST)))  # 거래일엔 기존대로
+    r = jobs.run_job("late_close", "2026-12-31", hol, at)
+    assert r.status == "succeeded" and r.summary["late_close_brief"]["result"] == "published"
+    db.expire_all()
+    assert latest_published(db, "close", prev).created_by == "job:close_brief_late"
+    assert jobs.due_slots(db, at) == []  # 한 번만

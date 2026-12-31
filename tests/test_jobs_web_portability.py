@@ -61,6 +61,18 @@ def test_due_slots_respect_calendar_and_settings(calendar_2026):
     assert not any(s == "paper_engine" for s, _ in due_slots(db, datetime(2026, 11, 24, 15, 40, tzinfo=KST)))
 
 
+def test_due_slots_special_open_delays_paper_engine(calendar_2026):
+    # 2027-01-04처럼 10시 개장하는 날: 9시대엔 모의 엔진을 돌리지 않고, 10시부터 돌린다
+    from app.jobs import due_slots
+    from app.models import CalendarException
+    db = calendar_2026
+    db.add(CalendarException(day=date(2026, 11, 24), kind="special_hours", open_time="10:00", close_time="15:30",
+                             source_url="https://example.test/special"))
+    db.commit()
+    assert not any(s == "paper_engine" for s, _ in due_slots(db, datetime(2026, 11, 24, 9, 35, tzinfo=KST)))
+    assert ("paper_engine", "2026-11-24T10:00") in due_slots(db, datetime(2026, 11, 24, 10, 5, tzinfo=KST))
+
+
 # ---------------------------------------------------------------- 웹·보안
 
 @pytest.fixture()
@@ -258,3 +270,9 @@ def test_dart_corp_code_sync_moves_up_when_watched_code_lacks_corp_code(db):
     assert reason == "고유번호 없는 감시 종목" and missing == ["222220"]
     # 하루 안에 이미 시도했으면 다시 받지 않는다(DART에 아직 없을 수도 있으므로)
     assert dart_sync_due(db, now - timedelta(hours=5), now, {"222220"}) == (None, ["222220"])
+
+
+def test_local_paper_page_keeps_direct_form(client):
+    login(client)
+    html = client.get("/paper").text
+    assert 'action="/admin/experiments"' in html and "data-gh-register" not in html

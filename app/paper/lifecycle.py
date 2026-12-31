@@ -16,10 +16,11 @@ from sqlalchemy.orm import Session
 
 from app.models import Experiment
 from app.money import REAL_COST_MODEL, experiment_cost, pct_change
+from app.paper.execution import is_etf
 from app.paper.ledger import append_event, events, replay, verify_chain
 from app.services.audit import audit
 from app.services.calendar import CalendarUnknown, add_trading_days
-from app.services.market_data import latest_official
+from app.services.market_data import paper_close
 from app.timeutil import utcnow
 
 LIMITS = {
@@ -126,11 +127,14 @@ def try_verify(db: Session, exp: Experiment, actor: str) -> dict:
             problems.append(f"{p.code} 수량이 음수입니다.")
     for f in events(db, exp.id, "fill"):
         pl = f.payload
-        if pl["cost"] != experiment_cost(exp, pl["side"], pl["quantity"] * pl["fill_price"]):
+        etf = bool(pl.get("etf"))  # 체결 때 기록한 ETF 표시(매도세 없음). 마스터의 현재 표시와도 맞아야 한다.
+        if etf and not is_etf(db, pl["code"]):
+            problems.append(f"fill seq {f.seq}: ETF로 기록됐지만 종목 마스터에는 ETF가 아님")
+        if pl["cost"] != experiment_cost(exp, pl["side"], pl["quantity"] * pl["fill_price"], etf=etf):
             problems.append(f"fill seq {f.seq}: 비용 재계산 불일치")
     prices, missing = {}, []
     for p in st.held:
-        row = latest_official(db, p.code, exp.end_date)
+        row = paper_close(db, p.code, exp.end_date)
         if row is None:
             missing.append(p.code)
         else:

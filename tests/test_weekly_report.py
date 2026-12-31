@@ -128,3 +128,23 @@ def test_reports_pages_and_notification(week, monkeypatch):
     d = c.get("/reports/2026-W48")
     assert d.status_code == 200 and "모의투자 성적" in d.text and "가설 검증 결과" in d.text
     assert c.get("/reports/2026-W01").status_code == 404
+
+
+def test_year_end_week_spans_two_years(calendar_2026):
+    """2026-12-28(월)~2027-01-03(일): 12/31·1/1 휴장이라 마지막 거래일은 12/30. 1/4(월) 개장 전 작업 뒤 'W53'으로 만든다."""
+    db = calendar_2026
+    add_instrument(db, "IDX:KOSPI", "코스피", market="INDEX")
+    add_instrument(db, "IDX:KOSDAQ", "코스닥", market="INDEX")
+    add_price(db, "IDX:KOSPI", date(2026, 12, 24), 250_000, scale=100)
+    add_price(db, "IDX:KOSDAQ", date(2026, 12, 24), 80_000, scale=100)
+    now = datetime(2027, 1, 4, 0, 30)  # UTC = 1/4(월) 09:30 KST
+    assert readiness(db, now)[1] == "2026-12-30 KRX 공식 종가 미발표"  # 12/31(휴장)로 넘어가지 않음
+    add_price(db, "IDX:KOSPI", date(2026, 12, 30), 255_000, scale=100)
+    add_price(db, "IDX:KOSDAQ", date(2026, 12, 30), 80_000, scale=100)
+    _pre_brief_done(db, day=date(2027, 1, 4))
+    assert maybe_generate(db, now) == {"result": "created", "week_id": "2026-W53"}
+    c = db.query(WeeklyReport).one().content
+    assert c["period"]["first_trading_day"] == "2026-12-28" and c["period"]["last_trading_day"] == "2026-12-30"
+    assert c["period"]["previous_close_day"] == "2026-12-24" and c["period"]["trading_days"] == 3
+    assert {m["name"]: m["week_change_pct"] for m in c["market"]}["코스피"] == "2.00"
+    assert "2026년 12월 28일~30일 주간" in render_markdown(c)

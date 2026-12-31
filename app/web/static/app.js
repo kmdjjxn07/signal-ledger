@@ -30,3 +30,64 @@
     }
   });
 })();
+
+// 공개 사이트 '새 실험 등록': 입력값으로 inbox/ 제출 파일을 미리 채운 GitHub '새 파일' 화면을 연다.
+// 저장(Commit)은 저장소에 쓸 권한이 있는 사람만 할 수 있으므로 여기에는 토큰·비밀값이 없다.
+(function () {
+  const box = document.querySelector("[data-gh-register]");
+  if (!box) return;
+  const repo = box.dataset.repo;
+  const branch = box.dataset.branch || "main";
+  const link = box.querySelector("[data-gh-register-link]");
+  const msg = box.querySelector("[data-gh-register-msg]");
+  const field = (n) => box.querySelector(`input[name="${n}"]`);
+  const posInt = (v) => {
+    const s = String(v).replace(/[,\s원]/g, "");
+    return /^[1-9][0-9]*$/.test(s) ? Number(s) : null;
+  };
+  const kstStamp = () => {
+    const d = new Date(Date.now() + 9 * 3600 * 1000).toISOString(); // 2026-12-29T02:20:48.123Z (KST 값)
+    return `${d.slice(0, 4)}${d.slice(5, 7)}${d.slice(8, 10)}-${d.slice(11, 13)}${d.slice(14, 16)}${d.slice(17, 19)}-${d.slice(20, 23)}000`;
+  };
+  const kstIso = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 19) + "+09:00";
+
+  function check() {
+    const name = field("name").value.trim();
+    const capital = posInt(field("initial_capital").value);
+    const days = posInt(field("duration_trading_days").value);
+    if (!name || name.length > 100) return { error: "실험 이름(1~100자)을 적어 주세요." };
+    if (capital === null) return { error: "가상 자본은 1 이상의 숫자로 적어 주세요(예: 1000000)." };
+    if (days === null) return { error: "운용 기간은 1 이상의 거래일 수로 적어 주세요(예: 20)." };
+    return { name, capital, days };
+  }
+
+  function refresh() {
+    const r = check();
+    if (r.error) {
+      msg.textContent = r.error;
+      link.setAttribute("aria-disabled", "true");
+      return null;
+    }
+    msg.textContent = `${r.name} · 가상 자본 ${r.capital.toLocaleString("ko-KR")}원 · ${r.days}거래일`;
+    link.removeAttribute("aria-disabled");
+    return r;
+  }
+
+  box.addEventListener("input", refresh);
+  refresh();
+  link.addEventListener("click", (ev) => {
+    const r = refresh();
+    if (!r) { ev.preventDefault(); field("name").focus(); return; }
+    const rand = Math.floor(Math.random() * 0x10000).toString(16).padStart(4, "0");
+    const filename = `inbox/${kstStamp()}-${rand}-experiment-register.json`;
+    const body = JSON.stringify({
+      commands: [{ kind: "experiment.register",
+                   payload: { name: r.name, initial_capital: r.capital, duration_trading_days: r.days } }],
+      submitted_at: kstIso(),
+      submitted_via: "public-site",
+    }, null, 2) + "\n";
+    const url = `https://github.com/${repo}/new/${encodeURIComponent(branch)}` +
+      `?filename=${encodeURIComponent(filename)}&value=${encodeURIComponent(body)}`;
+    link.href = url; // 기본 동작(새 탭 열기)이 바뀐 주소로 진행된다
+  });
+})();

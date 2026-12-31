@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -71,6 +72,14 @@ class Settings:
     kakao_refresh_token: str = field(default_factory=lambda: _env("KAKAO_REFRESH_TOKEN", "").strip())
     kakao_redirect_uri: str = field(default_factory=lambda: _env(
         "KAKAO_REDIRECT_URI", "https://kmdjjxn07.github.io/signal-ledger/").strip())
+    # 공개 사이트의 '새 실험 등록' 버튼이 여는 GitHub 저장소(소유자/이름). Actions에서는 GITHUB_REPOSITORY가 자동으로 들어온다.
+    site_repo: str = field(default_factory=lambda: (os.environ.get("SL_SITE_REPO") or os.environ.get("GITHUB_REPOSITORY")
+                                                    or "kmdjjxn07/signal-ledger").strip())
+
+    @property
+    def safe_site_repo(self) -> str:
+        """'소유자/이름' 모양일 때만 쓴다(링크 주소에 엉뚱한 값이 들어가지 않게)."""
+        return self.site_repo if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", self.site_repo) else "kmdjjxn07/signal-ledger"
     # 공개 상태 파일 중 공급자 자료(종목·KRX 가격·시세)를 암호화하는 열쇠. GitHub Secrets와 내 .env에만 둔다.
     state_key: str = field(default_factory=lambda: _env("SL_STATE_KEY", "").strip())
     # direct: 화면 입력을 내 DB에 바로 반영 / editor: inbox/ 제출 파일로 저장(공개 원장은 GitHub 실행기만 씀)

@@ -33,7 +33,7 @@ from app.paper.ledger import PaperViolation, append_event, events, replay
 from app.paper.lifecycle import LifecycleError, lock_on_first_decision
 from app.providers.ai import GeminiProvider
 from app.services.calendar import is_in_regular_session
-from app.services.market_data import latest_official_on_or_before
+from app.services.market_data import latest_official_on_or_before, paper_close_on_or_before
 from app.services.settings_store import get_setting
 from app.services.sources import independent_ac_count, load_sources
 from app.timeutil import to_kst
@@ -275,7 +275,7 @@ class Engine:
 
         prices = {c.code: c.official_close for c in candidates if c.official_close}
         for p in st.held:
-            row = latest_official_on_or_before(db, p.code, today - timedelta(days=1))
+            row = paper_close_on_or_before(db, p.code, today - timedelta(days=1))
             if row:
                 prices[p.code] = row.close
         material = {

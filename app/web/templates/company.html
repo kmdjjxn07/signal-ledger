@@ -54,8 +54,13 @@
   <section class="card">
     <h3><span class="mono">{{ h.uid }}</span> · {{ "상승" if h.direction == "up" else "하락" }} 가설 {{ status_chip(h.status) }}{% if h.issued_by and h.issued_by.startswith("ai:") %} <span class="chip">AI 판단(Claude)</span>{% endif %}</h3>
     <dl class="kv">
+      {% if h.etf_research_version_id %}
+      <dt>연구 참조</dt><dd>ETF 검증 판 #{{ h.etf_research_version_id }} ({{ h.research_code }}, {{ h.research_checked_at | kst }})</dd>
+      <dt>기준가격</dt><dd>{{ h.base_price | krw }} — KRX 공식 ETF 종가 {{ h.base_date.isoformat() }} (ETF 가격 ID {{ h.base_etf_price_id }})</dd>
+      {% else %}
       <dt>연구 참조</dt><dd>판 #{{ h.research_version_id }} ({{ h.research_code }}, {{ h.research_checked_at | kst }})</dd>
       <dt>기준가격</dt><dd>{{ h.base_price | krw }} — KRX 공식 종가 {{ h.base_date.isoformat() }} (가격 ID {{ h.base_price_id }})</dd>
+      {% endif %}
       <dt>판정일 (고정)</dt><dd>단기 {{ h.short_date.isoformat() }} · 중기 {{ h.medium_date.isoformat() }}</dd>
       <dt>등급·점수</dt><dd>{{ h.quality_tier }} · {{ h.quality_score }}/10 ({% for k, v in h.score_breakdown.items() %}{{ k }} {{ v }}{% if not loop.last %}, {% endif %}{% endfor %}) · 확신도 {{ h.confidence }}</dd>
       <dt>핵심 촉매</dt><dd>{{ h.catalyst }}</dd>

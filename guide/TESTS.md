@@ -1,6 +1,6 @@
 # 테스트 목록과 결과
 
-실행: `python -m pytest -q` (2026-12-30, Python 3 · Linux) → **182 passed** (테스트 184개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
+실행: `python -m pytest -q` (2026-12-31, Python 3 · Linux) → **183 passed** (테스트 185개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
 
 (2026-11-24 첫 작성 때는 91개. 그 뒤 추가된 테스트는 맨 아래 '2026-12 추가' 절에 모았습니다.)
 
@@ -221,6 +221,7 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | | `test_waits_for_pending_close_fill` | 그 주 종가 체결 대기 주문이 있으면 기다림 |
 | | `test_unpriced_holding_is_not_guessed` | 공식 종가 없는 보유 종목은 추측하지 않고 '평가 불가' |
 | | `test_reports_pages_and_notification` | 공개 사이트 성적표 모음·상세 화면, 발행 알림 |
+| | `test_year_end_week_spans_two_years` | 해를 넘는 주(12/28~1/3, 12/31·1/1 휴장): 마지막 거래일 12/30 종가를 기다렸다가 2026-W53으로 발행 |
 | test_financials.py | `test_preferred_share_uses_common_corp_code` | 우선주는 이름이 맞을 때만 보통주 회사의 DART 고유번호로 연결(공시 감시) |
 | test_public_mode.py | `test_paper_chain_kst_aware_time_survives_roundtrip` | 시각대가 붙은 시각(KST)으로 남긴 모의투자 사건도 저장·복원 뒤 해시 체인 일치 |
 | test_financials.py | `test_dart_timeouts_stop_early` | DART가 연달아 시간 초과면 공시 감시·재무 자료 받기의 나머지 호출을 건너뜀 |

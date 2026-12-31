@@ -372,3 +372,69 @@ def test_etf_probe_saves_rows_on_success(calendar_2026, monkeypatch):
     assert (row.code, row.trading_date, row.close) == ("069500", d, 10_000)
     log = calendar_2026.query(FetchLog).filter_by(operation="etf_daily").one()
     assert log.status == "ok" and log.raw_sha256
+
+
+def test_etf_backfill_fills_past_trading_days_only_for_tracked_codes(calendar_2026, monkeypatch):
+    from app import jobs
+    from app.models import EtfDailyPrice, FetchLog
+    from app.providers import krx
+    from app.providers.base import ProviderResult
+    from app.services.market_data import save_etf_daily
+    db = calendar_2026
+    day = date(2026, 12, 3)  # 직전 거래일 12/2. 바닥(11/26) 이후 지난 거래일: 11/26·27·30, 12/1
+    monkeypatch.delenv("KRX_API_KEY", raising=False)
+    assert jobs.backfill_etf_daily(db, day)["result"] == "skipped"
+    monkeypatch.setenv("KRX_API_KEY", "k")
+    assert "기록 중인 ETF 없음" in jobs.backfill_etf_daily(db, day)["reason"]
+    save_etf_daily(db, [_etf_row("069500", 10**12, date(2026, 12, 2))], "krx", "https://x")
+    db.commit()
+    assert jobs.etf_backfill_missing(db, day) == [date(2026, 12, 1), date(2026, 11, 30), date(2026, 11, 27),
+                                                  date(2026, 11, 26)]
+    calls = []
+
+    def fake(self, d):
+        calls.append(d)
+        if d == date(2026, 11, 27):
+            return ProviderResult(PStatus.NETWORK_ERROR, detail="timeout")
+        # 기록 중이 아닌 ETF(순자산이 더 커도)는 지난 날짜에서 새로 늘리지 않는다
+        return ProviderResult(PStatus.OK, data=[_etf_row("069500", 10**12, d), _etf_row("NEW001", 10**13, d)],
+                              url="https://x", raw_text="{}")
+    monkeypatch.setattr(krx.KrxDailyProvider, "etf_daily", fake)
+    out = jobs.backfill_etf_daily(db, day)
+    assert calls == [date(2026, 12, 1), date(2026, 11, 30), date(2026, 11, 27)]  # 연결 문제에서 멈춤
+    assert [x["result"] for x in out["days"]] == ["ok", "ok", "network_error"] and out["remaining"] == 2
+    assert {r.code for r in db.query(EtfDailyPrice).all()} == {"069500"}
+    assert db.query(FetchLog).filter_by(operation="etf_backfill:2026-11-27", status="network_error").count() == 1
+    calls.clear()
+    monkeypatch.setattr(krx.KrxDailyProvider, "etf_daily",
+                        lambda self, d: calls.append(d) or ProviderResult(PStatus.EMPTY, data=[], url="https://x"))
+    out = jobs.backfill_etf_daily(db, day)
+    assert calls == [date(2026, 11, 27), date(2026, 11, 26)] and "휴장일" in out["days"][0]["note"]
+    # 빈 응답도 한 번 받아 본 날은 다시 묻지 않고, 바닥(11/26) 앞 날짜(11/25)로는 가지 않는다
+    assert jobs.etf_backfill_missing(db, day) == []
+    assert jobs.backfill_etf_daily(db, day)["reason"] == "채울 날짜 없음"
+
+
+def test_etf_backfill_slot_after_pre_brief_while_days_missing(calendar_2026, monkeypatch):
+    from datetime import datetime
+
+    from app import jobs
+    from app.models import JobRun
+    from app.services.market_data import mark_full_day, save_etf_daily
+    from app.timeutil import KST
+    from tests.conftest import add_instrument, add_price
+    db = calendar_2026
+    at = datetime(2026, 12, 3, 11, 5, tzinfo=KST)
+    names = lambda: [s for s, _ in jobs.due_slots(db, at)]  # noqa: E731
+    monkeypatch.setenv("KRX_API_KEY", "k")
+    save_etf_daily(db, [_etf_row("069500", 10**12, date(2026, 12, 2))], "krx", "https://x")
+    add_instrument(db, "IDX:KOSPI", "코스피", market="INDEX")
+    add_price(db, "IDX:KOSPI", date(2026, 12, 2), 250_000, scale=100)
+    mark_full_day(db, date(2026, 12, 2))
+    db.commit()
+    assert "etf_backfill" not in names()  # 개장 전 작업이 아직 안 돌았음
+    db.add(JobRun(job_name="pre_brief", slot_key="2026-12-03", status="succeeded", attempts=1))
+    db.commit()
+    assert ("etf_backfill", "2026-12-03T11:00") in jobs.due_slots(db, at)
+    monkeypatch.delenv("KRX_API_KEY", raising=False)
+    assert "etf_backfill" not in names()

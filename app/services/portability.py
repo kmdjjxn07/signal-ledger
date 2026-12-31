@@ -74,6 +74,9 @@ def export_compat(db: Session) -> dict:
                      "evaluations": {hz: ({"outcome": e.outcome, "changePct": e.change_pct, "close": e.close,
                                            "judgementDate": e.judgement_date.isoformat()} if e else None)
                                      for hz, e in evs.items()}})
+        if h.base_etf_price_id is not None:  # ETF 가설: 기준가격은 KRX 공식 ETF 종가 행
+            hyps[-1].update({"etf": True, "baseEtfPriceId": h.base_etf_price_id,
+                             "etfResearchVersionId": h.etf_research_version_id})
     stats = statistics(db, today)
     macro = []
     from app.services.macro_outlook import list_outlooks

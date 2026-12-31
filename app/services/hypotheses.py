@@ -6,6 +6,8 @@
 - Exploration: 6점 이상 7점 미만 + 확신도 '낮음' + 신규 A~C 촉매·유동성·KRX 기준가격·무효화 조건
 - 활성 카드 최대 3개, 그중 Exploration 최대 1개
 - 새 기업 가설은 해당 종목의 '최신' 심층검증 판이 통과여야 하고, 그 판과 정확히 연결(researchRef)
+- ETF 가설은 그 ETF의 '최신' ETF 검증 판(E1~E8, etf_research_versions)이 통과여야 하고, 기준가격은 KRX 공식
+  ETF 일별 종가(etf_daily_prices). 레버리지·인버스·합성·선물형·ETN은 검증 판에서 '차단'이라 여기서 막힌다.
 - 수급·가격 부재, D등급 단독, 관리종목 위험, 명백한 거시 역풍이면 발행하지 않는다.
 - 판정일(단기 3·중기 20거래일, 새 서비스 기본값)은 발행 시 실제 캘린더로 고정한다.
 """
@@ -16,10 +18,11 @@ from datetime import date
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.models import Hypothesis, Instrument, InvestorFlow, ResearchVersion
+from app.models import EtfDailyPrice, EtfResearchVersion, Hypothesis, Instrument, InvestorFlow, ResearchVersion
 from app.services.audit import audit
 from app.services.calendar import CalendarUnknown, add_trading_days, day_info
-from app.services.market_data import latest_official_on_or_before
+from app.services.etf_research import latest_etf_for_code
+from app.services.market_data import latest_official_on_or_before, paper_close_on_or_before
 from app.services.research import latest_for_code
 from app.services.settings_store import get_setting
 from app.services.sources import independent_ac_count, load_sources, only_d_grade
@@ -65,20 +68,25 @@ def issue(db: Session, payload: dict, actor: str, today: date | None = None) -> 
     inst = db.get(Instrument, code)
     if inst is None:
         raise IssueRejected(["종목 마스터에 없는 코드입니다."])
-    if inst.is_etf:
-        reasons.append("ETF 가설 검증 경로가 아직 구현되지 않아 발행할 수 없습니다.")
+    etf = bool(inst.is_etf)
     if inst.managed_issue:
         reasons.append("관리종목·거래정지 등 위험 표시 종목입니다.")
 
-    # 연구 연결
-    rv = db.get(ResearchVersion, int(payload.get("research_version_id") or 0))
-    latest = latest_for_code(db, code)
+    # 연구 연결 (기업: 9항목 판, ETF: E1~E8 판 — 서로 섞지 않는다)
+    if etf:
+        rv = db.get(EtfResearchVersion, int(payload.get("etf_research_version_id") or 0))
+        latest = latest_etf_for_code(db, code)
+        label = "ETF 검증"
+    else:
+        rv = db.get(ResearchVersion, int(payload.get("research_version_id") or 0))
+        latest = latest_for_code(db, code)
+        label = "심층검증"
     if rv is None or rv.code != code:
-        reasons.append("이 종목의 심층검증 판과 연결되지 않았습니다.")
+        reasons.append(f"이 종목의 {label} 판과 연결되지 않았습니다.")
     elif rv.status != "통과":
-        reasons.append("연결한 심층검증이 통과 상태가 아닙니다.")
+        reasons.append(f"연결한 {label}이 통과 상태가 아닙니다.")
     elif latest is not None and latest.id != rv.id:
-        reasons.append("더 최근 심층검증 판이 있습니다. 최신 판 기준으로 다시 확인하세요.")
+        reasons.append(f"더 최근 {label} 판이 있습니다. 최신 판 기준으로 다시 확인하세요.")
 
     # 필수 서술
     for f, label in (("catalyst", "핵심 촉매"), ("not_priced_reason", "아직 가격에 반영되지 않았다고 보는 이유"),
@@ -114,7 +122,9 @@ def issue(db: Session, payload: dict, actor: str, today: date | None = None) -> 
         reasons.append("신규 A~C 촉매 근거가 없습니다.")
 
     # 가격·유동성·수급
-    price = latest_official_on_or_before(db, code, today)
+    # ETF는 주식 일별 자료에 없으므로 KRX 공식 ETF 일별 종가(paper_close_on_or_before와 같은 규칙)를 쓴다.
+    price = paper_close_on_or_before(db, code, today) if etf else latest_official_on_or_before(db, code, today)
+    etf_price = isinstance(price, EtfDailyPrice)
     if price is None:
         reasons.append("KRX 공식 기준가격이 없습니다.")
     elif not price.trading_value:
@@ -153,15 +163,17 @@ def issue(db: Session, payload: dict, actor: str, today: date | None = None) -> 
         uid=_uid(db, today), code=code, name=inst.name, issued_at=utcnow(),
         catalyst=payload["catalyst"].strip(), not_priced_reason=payload["not_priced_reason"].strip(),
         counter_scenario=payload["counter_scenario"].strip(), invalidation=payload["invalidation"].strip(),
-        next_check=payload["next_check"].strip(), base_price=price.close, base_price_id=price.id,
+        next_check=payload["next_check"].strip(), base_price=price.close,
+        base_price_id=None if etf_price else price.id, base_etf_price_id=price.id if etf_price else None,
         base_date=price.trading_date, direction=direction, short_date=short_date, medium_date=medium_date,
         quality_tier=tier, quality_score=total, score_breakdown={a: payload["scores"][a] for a in AXES},
-        confidence=confidence, research_version_id=rv.id, research_code=rv.code,
+        confidence=confidence, research_version_id=None if etf else rv.id,
+        etf_research_version_id=rv.id if etf else None, research_code=rv.code,
         research_checked_at=rv.checked_at, source_ids=source_ids, evaluation_policy="absolute-price-v1",
         status="활성", issued_by=actor)
     db.add(h)
     db.flush()
-    audit(db, actor, "hypothesis.issue", h.uid, {"tier": tier, "score": total})
+    audit(db, actor, "hypothesis.issue", h.uid, {"tier": tier, "score": total, **({"etf": True} if etf else {})})
     return h
 
 

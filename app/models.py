@@ -342,6 +342,7 @@ HYPOTHESIS_IMMUTABLE = {
     "base_price", "base_price_id", "base_date", "direction", "short_date", "medium_date",
     "quality_tier", "quality_score", "score_breakdown", "confidence", "research_version_id",
     "research_code", "research_checked_at", "source_ids", "evaluation_policy", "issued_by",
+    "etf_research_version_id", "base_etf_price_id",
 }
 
 
@@ -359,7 +360,9 @@ class Hypothesis(Base):
     next_check: Mapped[str] = mapped_column(Text)  # 다음 확인 일정 (변경 시 감사로그)
     issued_by: Mapped[str | None] = mapped_column(String(100), nullable=True)  # "owner:…" / "ai:claude"
     base_price: Mapped[int] = mapped_column(BigInteger)
-    base_price_id: Mapped[int] = mapped_column(ForeignKey("official_prices.id"))
+    # 기업: official_prices 행. ETF: 비우고 base_etf_price_id(etf_daily_prices 행)를 쓴다.
+    base_price_id: Mapped[int | None] = mapped_column(ForeignKey("official_prices.id"), nullable=True)
+    base_etf_price_id: Mapped[int | None] = mapped_column(ForeignKey("etf_daily_prices.id"), nullable=True)
     base_date: Mapped[date] = mapped_column(Date)
     direction: Mapped[str] = mapped_column(String(4))  # up/down
     short_date: Mapped[date] = mapped_column(Date)
@@ -368,7 +371,10 @@ class Hypothesis(Base):
     quality_score: Mapped[int] = mapped_column(Integer)
     score_breakdown: Mapped[dict] = mapped_column(JSON)
     confidence: Mapped[str] = mapped_column(String(10))
-    research_version_id: Mapped[int] = mapped_column(ForeignKey("research_versions.id"))
+    # 기업: 9항목 검증 판. ETF: 비우고 etf_research_version_id(E1~E8 판)를 쓴다.
+    research_version_id: Mapped[int | None] = mapped_column(ForeignKey("research_versions.id"), nullable=True)
+    etf_research_version_id: Mapped[int | None] = mapped_column(ForeignKey("etf_research_versions.id"),
+                                                                nullable=True)
     research_code: Mapped[str] = mapped_column(String(12))
     research_checked_at: Mapped[datetime] = mapped_column(DateTime)
     source_ids: Mapped[list] = mapped_column(JSON)
@@ -384,6 +390,7 @@ class HypothesisEvaluation(Base):
     horizon: Mapped[str] = mapped_column(String(10))  # short/medium
     judgement_date: Mapped[date] = mapped_column(Date)
     price_id: Mapped[int | None] = mapped_column(ForeignKey("official_prices.id"), nullable=True)
+    etf_price_id: Mapped[int | None] = mapped_column(ForeignKey("etf_daily_prices.id"), nullable=True)
     close: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     change_pct: Mapped[str | None] = mapped_column(String(20), nullable=True)  # Decimal 문자열
     outcome: Mapped[str] = mapped_column(String(10))

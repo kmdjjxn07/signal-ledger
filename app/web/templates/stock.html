@@ -11,8 +11,58 @@
   <pre class="quote-body mono" aria-live="polite"></pre>
 </section>{% endif %}
 
+{% if etf %}{% set chipcls = {"통과": "ok", "확인됨": "ok", "기준 미달": "bad", "미확인": "warn", "판정 보류": "warn"} %}
+<section class="card etf-checks">
+  <h2>ETF 확인 항목 E1~E8 <span class="grade">A</span></h2>
+  {% if etf.version %}{% set v = etf.version %}
+  <p>최신 검증 판 #{{ v.id }} · {{ v.checked_at | kst }} ·
+    <span class="chip {{ 'ok' if v.status == '통과' else ('bad' if v.status == '차단' else 'warn') }}">{{ v.status }}</span>
+    {% if v.as_of %}<small class="muted">숫자 계산 기준일 {{ v.as_of }}</small>{% endif %}</p>
+  {% else %}<div class="notice info">아직 이 ETF의 검증 판이 없습니다. 아래 숫자는 실행기가 KRX 공식 자료로 계산한 참고값이며, 검증 판 없이는 통과로 보지 않습니다.</div>{% endif %}
+  <div class="table-wrap"><table><tr><th>항목</th><th>필수</th><th>판정</th><th>내용</th></tr>
+  {% for r in etf.table %}<tr><td><b>{{ r.key }}</b> {{ r.label }}</td><td>{{ "필수" if r.required else "기록만" }}</td>
+    <td>{% if r.result %}<span class="chip {{ chipcls.get(r.result, 'info') }}">{{ r.result }}</span>{% else %}—{% endif %}</td>
+    <td>{{ r.detail or "—" }}</td></tr>{% endfor %}
+  </table></div>
+  {% if etf.version and etf.version.failed_reasons %}<details><summary>통과 못 한 이유 {{ etf.version.failed_reasons | length }}개</summary>
+    <ul>{% for f in etf.version.failed_reasons %}<li>{{ f }}</li>{% endfor %}</ul></details>{% endif %}
+  <p class="muted"><small>E2 괴리율·E3 추적오차·E4 유동성과 E7 순자산 기준은 실행기가 KRX 공식 ETF 일별 자료로 직접 계산합니다(AI가 적은 숫자는 쓰지 않음).
+    자료가 모자라면 통과가 아니라 '판정 보류'입니다.</small></p>
+</section>
+
 <section class="card chart">
-  <h2>KRX 공식 일별 종가·거래량 <span class="grade">A</span></h2>
+  <h2>지금 다시 계산한 값 <span class="grade">A</span>{% if etf.as_of %} <small class="muted">마지막 공식 자료 {{ etf.as_of }}</small>{% endif %}</h2>
+  {% if not etf.as_of %}<div class="empty">이 ETF의 KRX 공식 일별 자료가 아직 저장되지 않았습니다.</div>{% else %}
+  <h3>괴리율(종가와 NAV의 차이) — 최근 {{ etf.premiums.days | length }}거래일</h3>
+  {% if etf.premium_chart %}{% set c = etf.premium_chart %}
+  <svg viewBox="0 0 {{ c.w }} {{ c.h }}" role="img" aria-label="날짜별 괴리율 막대">
+    <line class="zero" x1="0" x2="{{ c.w }}" y1="{{ c.mid }}" y2="{{ c.mid }}"/>
+    {% for y in c.limit_lines %}<line class="limit" x1="0" x2="{{ c.w }}" y1="{{ y }}" y2="{{ y }}"/>{% endfor %}
+    {% for b in c.bars %}<rect class="bar{% if b.missing %} missing{% elif b.over %} over{% endif %}" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}"><title>{{ b.label }}</title></rect>{% endfor %}
+  </svg>
+  <p class="muted"><small>위쪽은 종가가 NAV보다 비싼 날, 아래쪽은 싼 날 · 세로 폭 ±{{ c.scale }}%
+    {% if etf.premium_limit is not none %}· 점선은 기준 ±{{ etf.premium_limit }}%({{ "해외 지수형" if etf.overseas else "국내" }}){% else %}· 국내/해외 구분(E1)이 확인되지 않아 기준선을 그리지 않았습니다{% endif %}</small></p>
+  {% else %}<div class="empty">{{ etf.premiums.reason or "괴리율을 계산할 자료가 없습니다." }}</div>{% endif %}
+  {% if etf.premiums.missing %}<div class="notice warn">자료 없는 거래일 {{ etf.premiums.missing | length }}일: {{ etf.premiums.missing[:10] | join(", ") }} — 빈칸으로 두었습니다.</div>{% endif %}
+
+  <h3>추적오차(NAV가 기초지수를 얼마나 잘 따라가는지)</h3>
+  {% if etf.tracking_chart %}{% set t = etf.tracking_chart %}
+  <svg viewBox="0 0 {{ t.w }} {{ t.h }}" role="img" aria-label="추적오차 {{ t.value }}%p, 기준 2%p">
+    <rect class="track-bar{% if t.over %} over{% endif %}" x="{{ t.pad }}" y="10" width="{{ t.bar_w }}" height="16"/>
+    <line class="limit" x1="{{ t.limit_x }}" x2="{{ t.limit_x }}" y1="2" y2="{{ t.h - 2 }}"/>
+  </svg>
+  <p class="muted"><small>{{ "%.2f" | format(t.value) }}%p · 점선은 기준 2%p(이하면 통과)</small></p>
+  {% else %}<div class="empty">판정 보류: {{ etf.now.E3.reason if etf.now else "자료 없음" }}</div>{% endif %}
+
+  {% if etf.now and etf.now.E4.status == "ok" %}<p>유동성: 20일 평균 거래대금 {{ etf.now.E4.avg_trading_value | krw }} · 순자산 {{ etf.now.E4.net_assets | krw }}
+    <span class="chip {{ 'ok' if etf.now.E4.result == 'pass' else 'bad' }}">{{ "기준 충족" if etf.now.E4.result == "pass" else "기준 미달" }}</span></p>
+  {% elif etf.now %}<p class="muted">유동성: 판정 보류 — {{ etf.now.E4.reason }}</p>{% endif %}
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="card chart">
+  <h2>KRX 공식 일별 {{ "ETF " if price_source == "etf" else "" }}종가·거래량 <span class="grade">A</span></h2>
   {% if chart %}
   <svg viewBox="0 0 {{ chart.w }} {{ chart.h }}" role="img" aria-label="공식 종가 추이 {{ chart.first }}부터 {{ chart.last }}까지">
     <polyline class="line" points="{{ chart.points }}"/></svg>

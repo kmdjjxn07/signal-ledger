@@ -1,7 +1,7 @@
 {
  "rule": "직전 공식 거래일 KRX 거래대금 상위 30종목(ETF·지수·관리종목 등 위험 표시 제외)",
  "data_source": "KRX 통계정보(한국거래소 OPEN API) — 순위만 공개하고 수치는 공개하지 않음",
- "as_of": "2026-12-29",
+ "as_of": "2026-12-30",
  "candidates": [
   {
    "rank": 1,
@@ -51,6 +51,22 @@
   },
   {
    "rank": 3,
+   "code": "263860",
+   "name": "지니언스",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 4,
+   "code": "005935",
+   "name": "삼성전자우",
+   "market": "KOSPI",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 5,
    "code": "0091L0",
    "name": "엔키화이트햇",
    "market": "KOSDAQ",
@@ -70,22 +86,6 @@
      "기관 배정 물량 보호예수 해제 일정과 KRX 투자자별 매매동향 확인"
     ]
    },
-   "active_hypothesis": null
-  },
-  {
-   "rank": 4,
-   "code": "005935",
-   "name": "삼성전자우",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 5,
-   "code": "0158J0",
-   "name": "제논",
-   "market": "KOSDAQ",
-   "last_research": null,
    "active_hypothesis": null
   },
   {
@@ -135,45 +135,6 @@
   },
   {
    "rank": 8,
-   "code": "006400",
-   "name": "삼성SDI",
-   "market": "KOSPI",
-   "last_research": {
-    "date": "2026-12-23",
-    "status": "통과",
-    "by": "AI(Claude)",
-    "failed_reasons": [],
-    "next_checks": [
-     "DART 2026년 3분기보고서 본문 현금흐름표에서 영업활동현금흐름·유형자산 취득(설비투자)·차입금 변화 확인(비용·현금흐름 지속성 보강)",
-     "DART 사업보고서 본문에서 주요 매출처(BMW 등) 매출 비중과 원재료 가격-판매가 연동 구조 확인",
-     "2027년 1월 말 4분기·연간 실적 발표에서 흑자 유지 여부와 AMPC 제외 영업이익 확인",
-     "SNE리서치 2026년 연간 자료로 중국 밖 전기차 배터리 점유율 추이 재확인"
-    ]
-   },
-   "active_hypothesis": null
-  },
-  {
-   "rank": 9,
-   "code": "009830",
-   "name": "한화솔루션",
-   "market": "KOSPI",
-   "last_research": {
-    "date": "2026-12-30",
-    "status": "통과",
-    "by": "AI(Claude)",
-    "failed_reasons": [],
-    "next_checks": [
-     "DART 2026년 3분기보고서 본문에서 부문별 매출원가·감가상각비와 3분기 누적 현금흐름표(영업활동현금흐름·CAPEX) 확인",
-     "2027년 초 4분기·연간 실적 발표에서 실제 영업손실 규모, AMPC 반영액, 순차입금 감축 실적 확인",
-     "순차입금/EBITDA 재무약정 대출(약 2.2조원)의 연말 충족 여부와 대주단 조치 공시 확인",
-     "미국 상무부의 한국산 태양광 셀 우회관세 조사 개시·판정 여부와 퍼스트솔라 특허(ITC) 사건 진행 확인",
-     "마이크로소프트 등 장기 공급계약의 가격 조건과 2028년 인도분 계약단가를 회사 외 독립 출처로 확인"
-    ]
-   },
-   "active_hypothesis": null
-  },
-  {
-   "rank": 10,
    "code": "480200",
    "name": "인터엑스",
    "market": "KOSDAQ",
@@ -181,23 +142,7 @@
    "active_hypothesis": null
   },
   {
-   "rank": 11,
-   "code": "060720",
-   "name": "KH바텍",
-   "market": "KOSDAQ",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 12,
-   "code": "178320",
-   "name": "서진시스템",
-   "market": "KOSDAQ",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 13,
+   "rank": 9,
    "code": "273940",
    "name": "데스틴파워",
    "market": "KOSDAQ",
@@ -205,7 +150,7 @@
    "active_hypothesis": null
   },
   {
-   "rank": 14,
+   "rank": 10,
    "code": "064400",
    "name": "LG씨엔에스",
    "market": "KOSPI",
@@ -228,7 +173,31 @@
    "active_hypothesis": null
   },
   {
-   "rank": 15,
+   "rank": 11,
+   "code": "178320",
+   "name": "서진시스템",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 12,
+   "code": "054920",
+   "name": "한컴위드",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 13,
+   "code": "0012G0",
+   "name": "다비오",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 14,
    "code": "402340",
    "name": "SK스퀘어",
    "market": "KOSPI",
@@ -251,37 +220,7 @@
    "active_hypothesis": null
   },
   {
-   "rank": 16,
-   "code": "005380",
-   "name": "현대차",
-   "market": "KOSPI",
-   "last_research": {
-    "date": "2026-12-22",
-    "status": "관찰 보류",
-    "by": "AI(Claude)",
-    "failed_reasons": [
-     "핵심 항목 미통과: 수익구조와 전문용어"
-    ],
-    "next_checks": [
-     "DART 2026년 3분기보고서 본문 현금흐름표에서 영업활동현금흐름·유형자산 취득(설비투자)·잉여현금흐름 확인(비용·현금흐름 지속성)",
-     "DART 3분기보고서 본문에서 매출원가·판매관리비·연구개발비 금액과 자동차·금융 부문별 영업이익 확인(비용구조 수치화)",
-     "2027년 1월 4분기·연간 실적 발표에서 2026년 연간 영업이익(3년 연속 감소 여부)과 2027년 가이던스·투자 계획 확인",
-     "S&P Global Mobility 등 독립 자료로 현대차 미국 재구매율(브랜드 충성도) 수치와 순위 확인(전환비용 순위 추론 보강)",
-     "파업·부품사 화재로 생긴 미출고 물량이 4분기에 실제로 판매됐는지 12월 판매 실적으로 확인"
-    ]
-   },
-   "active_hypothesis": null
-  },
-  {
-   "rank": 17,
-   "code": "356680",
-   "name": "엑스게이트",
-   "market": "KOSDAQ",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 18,
+   "rank": 15,
    "code": "018260",
    "name": "삼성에스디에스",
    "market": "KOSPI",
@@ -303,106 +242,42 @@
    "active_hypothesis": null
   },
   {
-   "rank": 19,
-   "code": "0012G0",
-   "name": "다비오",
-   "market": "KOSDAQ",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 20,
-   "code": "027360",
-   "name": "아주IB투자",
-   "market": "KOSDAQ",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 21,
-   "code": "347700",
-   "name": "스피어",
-   "market": "KOSDAQ",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 22,
-   "code": "012450",
-   "name": "한화에어로스페이스",
+   "rank": 16,
+   "code": "207940",
+   "name": "삼성바이오로직스",
    "market": "KOSPI",
    "last_research": null,
    "active_hypothesis": null
   },
   {
-   "rank": 23,
-   "code": "322000",
-   "name": "HD현대에너지솔루션",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 24,
-   "code": "010060",
-   "name": "OCI홀딩스",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 25,
-   "code": "036930",
-   "name": "주성엔지니어링",
-   "market": "KOSDAQ",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 26,
-   "code": "263860",
-   "name": "지니언스",
-   "market": "KOSDAQ",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 27,
-   "code": "272210",
-   "name": "한화시스템",
-   "market": "KOSPI",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 28,
-   "code": "196170",
-   "name": "알테오젠",
-   "market": "KOSDAQ",
-   "last_research": null,
-   "active_hypothesis": null
-  },
-  {
-   "rank": 29,
-   "code": "012330",
-   "name": "현대모비스",
+   "rank": 17,
+   "code": "006400",
+   "name": "삼성SDI",
    "market": "KOSPI",
    "last_research": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "status": "통과",
     "by": "AI(Claude)",
     "failed_reasons": [],
     "next_checks": [
-     "DART 2026년 3분기보고서 본문 현금흐름표에서 영업활동현금흐름·유형자산 취득(설비투자) 확인(비용·현금흐름 지속성 보강)",
-     "DART 2026년 3분기보고서 본문 부문별 정보에서 모듈·핵심부품과 A/S 부품의 매출·영업이익 숫자 확인(언론 보도 숫자 대조)",
-     "2027년 1월 말 4분기·연간 실적 발표에서 2026년 그룹 외 수주 실적(145억 달러 전망)과 2027년 목표 확인",
-     "현대차·기아 매출 비중 최신치(2026년)를 DART 사업보고서 주요 고객 항목에서 확인"
+     "DART 2026년 3분기보고서 본문 현금흐름표에서 영업활동현금흐름·유형자산 취득(설비투자)·차입금 변화 확인(비용·현금흐름 지속성 보강)",
+     "DART 사업보고서 본문에서 주요 매출처(BMW 등) 매출 비중과 원재료 가격-판매가 연동 구조 확인",
+     "2027년 1월 말 4분기·연간 실적 발표에서 흑자 유지 여부와 AMPC 제외 영업이익 확인",
+     "SNE리서치 2026년 연간 자료로 중국 밖 전기차 배터리 점유율 추이 재확인"
     ]
    },
    "active_hypothesis": null
   },
   {
-   "rank": 30,
+   "rank": 18,
+   "code": "356680",
+   "name": "엑스게이트",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 19,
    "code": "068270",
    "name": "셀트리온",
    "market": "KOSPI",
@@ -419,6 +294,132 @@
      "회사 발표가 아닌 독립 자료(IQVIA 공개 보도자료 등)로 유럽·미국 점유율 재확인"
     ]
    },
+   "active_hypothesis": null
+  },
+  {
+   "rank": 20,
+   "code": "100790",
+   "name": "미래에셋벤처투자",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 21,
+   "code": "0015S0",
+   "name": "페스카로",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 22,
+   "code": "005380",
+   "name": "현대차",
+   "market": "KOSPI",
+   "last_research": {
+    "date": "2026-12-22",
+    "status": "관찰 보류",
+    "by": "AI(Claude)",
+    "failed_reasons": [
+     "핵심 항목 미통과: 수익구조와 전문용어"
+    ],
+    "next_checks": [
+     "DART 2026년 3분기보고서 본문 현금흐름표에서 영업활동현금흐름·유형자산 취득(설비투자)·잉여현금흐름 확인(비용·현금흐름 지속성)",
+     "DART 3분기보고서 본문에서 매출원가·판매관리비·연구개발비 금액과 자동차·금융 부문별 영업이익 확인(비용구조 수치화)",
+     "2027년 1월 4분기·연간 실적 발표에서 2026년 연간 영업이익(3년 연속 감소 여부)과 2027년 가이던스·투자 계획 확인",
+     "S&P Global Mobility 등 독립 자료로 현대차 미국 재구매율(브랜드 충성도) 수치와 순위 확인(전환비용 순위 추론 보강)",
+     "파업·부품사 화재로 생긴 미출고 물량이 4분기에 실제로 판매됐는지 12월 판매 실적으로 확인"
+    ]
+   },
+   "active_hypothesis": null
+  },
+  {
+   "rank": 23,
+   "code": "028050",
+   "name": "삼성E&A",
+   "market": "KOSPI",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 24,
+   "code": "053300",
+   "name": "한국정보인증",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 25,
+   "code": "035420",
+   "name": "NAVER",
+   "market": "KOSPI",
+   "last_research": {
+    "date": "2026-12-28",
+    "status": "통과",
+    "by": "AI(Claude)",
+    "failed_reasons": [],
+    "next_checks": [
+     "DART 2026년 3분기 분기보고서 본문 현금흐름표에서 영업활동현금흐름·유형자산 취득(CAPEX) 숫자 직접 확인(잉여현금흐름 적자 규모 검증)",
+     "DART 분기보고서 영업비용 세부(인건비·지급수수료·감가상각비·마케팅비) 규모 확인",
+     "2027년 초 4분기 실적 발표에서 2027년 CAPEX·이익률 가이던스와 주주환원 계획 확인",
+     "2027-02-26 네이버파이낸셜·두나무 임시주주총회와 공정위 기업결합 심사 결과, 거래소 대주주 지분 상한 입법 진행 확인",
+     "2027년 상반기 AI 팩토리 매출 실제 반영 여부 확인"
+    ]
+   },
+   "active_hypothesis": null
+  },
+  {
+   "rank": 26,
+   "code": "009830",
+   "name": "한화솔루션",
+   "market": "KOSPI",
+   "last_research": {
+    "date": "2026-12-30",
+    "status": "통과",
+    "by": "AI(Claude)",
+    "failed_reasons": [],
+    "next_checks": [
+     "DART 2026년 3분기보고서 본문에서 부문별 매출원가·감가상각비와 3분기 누적 현금흐름표(영업활동현금흐름·CAPEX) 확인",
+     "2027년 초 4분기·연간 실적 발표에서 실제 영업손실 규모, AMPC 반영액, 순차입금 감축 실적 확인",
+     "순차입금/EBITDA 재무약정 대출(약 2.2조원)의 연말 충족 여부와 대주단 조치 공시 확인",
+     "미국 상무부의 한국산 태양광 셀 우회관세 조사 개시·판정 여부와 퍼스트솔라 특허(ITC) 사건 진행 확인",
+     "마이크로소프트 등 장기 공급계약의 가격 조건과 2028년 인도분 계약단가를 회사 외 독립 출처로 확인"
+    ]
+   },
+   "active_hypothesis": null
+  },
+  {
+   "rank": 27,
+   "code": "203650",
+   "name": "드림시큐리티",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 28,
+   "code": "450080",
+   "name": "에코프로머티",
+   "market": "KOSPI",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 29,
+   "code": "086520",
+   "name": "에코프로",
+   "market": "KOSDAQ",
+   "last_research": null,
+   "active_hypothesis": null
+  },
+  {
+   "rank": 30,
+   "code": "0126Z0",
+   "name": "삼성에피스홀딩스",
+   "market": "KOSPI",
+   "last_research": null,
    "active_hypothesis": null
   }
  ]

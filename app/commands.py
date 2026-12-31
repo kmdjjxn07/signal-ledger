@@ -371,16 +371,22 @@ def _check_ai_evidence(db: Session, item: dict, evidence) -> dict:  # noqa: ANN0
 
 def h_hypothesis(db, p, actor):  # noqa: ANN001, ANN201
     from app.services.hypotheses import AXES, IssueRejected, issue
+    from app.models import Instrument
+    from app.services.etf_research import latest_etf_for_code
     from app.services.research import latest_for_code
     code = str(p.get("code") or "").strip()
-    rvid = p.get("research_version_id")
+    inst = db.get(Instrument, code)
+    etf = bool(inst is not None and inst.is_etf)
+    # ETF는 E1~E8 검증 판(etf_research_version_id)과 연결한다. "latest"면 그 ETF의 최신 판.
+    key = "etf_research_version_id" if etf else "research_version_id"
+    rvid = p.get(key)
     if rvid in (None, "", "latest"):
-        latest = latest_for_code(db, code)
+        latest = latest_etf_for_code(db, code) if etf else latest_for_code(db, code)
         rvid = latest.id if latest else 0
     payload = {k: str(p.get(k) or "") for k in ("code", "catalyst", "not_priced_reason", "counter_scenario",
                                                  "invalidation", "next_check", "direction", "confidence")}
     scores = p.get("scores") or {}
-    payload.update({"research_version_id": _int(rvid, "research_version_id"),
+    payload.update({key: _int(rvid, key),
                     "scores": {a: _int(scores.get(a), f"scores.{a}") if scores.get(a) not in (None, "") else -1
                                for a in AXES},
                     "source_ids": resolve_source_ids(db, p.get("source_ids")),

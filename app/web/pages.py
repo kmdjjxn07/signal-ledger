@@ -20,7 +20,7 @@ from app.security import COOKIE_NAME, end_session
 from app.services import dashboard, evaluation, holdings as holdings_svc, macro_outlook, research
 from app.services.briefings import KIND_LABEL, STATUS_LABEL, archive, latest_any, latest_published
 from app.services.calendar import day_info, previous_trading_day
-from app.services.market_data import latest_official, log_fetch, record_observation
+from app.services.market_data import log_fetch, record_observation
 from app.services.portability import export_compat
 from app.services.research import ITEM_LABEL, ITEMS
 from app.timeutil import now_kst, today_kst, utcnow
@@ -138,7 +138,8 @@ def company_page(code: str, request: Request, db: Session = Depends(get_db)):  #
 @router.get("/paper", response_class=HTMLResponse)
 def paper_page(request: Request, db: Session = Depends(get_db)):  # noqa: ANN201
     exps = db.scalars(select(Experiment).order_by(Experiment.id.desc())).all()
-    return page(request, "paper.html", exps=exps, summary=verified_summary(db))
+    from app.config import get_settings
+    return page(request, "paper.html", exps=exps, summary=verified_summary(db), site_repo=get_settings().safe_site_repo)
 
 
 @router.get("/paper/{eid}", response_class=HTMLResponse)
@@ -151,10 +152,10 @@ def paper_detail(eid: int, request: Request, db: Session = Depends(get_db)):  # 
     chain_ok, chain_msg = verify_chain(db, exp.id)
     marks = {}
     for p in st.held:
-        row = latest_official(db, p.code, exp.end_date) if exp.end_date else None
+        from app.services.market_data import paper_close, paper_close_on_or_before
+        row = paper_close(db, p.code, exp.end_date) if exp.end_date else None
         if row is None:
-            from app.services.market_data import latest_official_on_or_before
-            row = latest_official_on_or_before(db, p.code, today_kst())
+            row = paper_close_on_or_before(db, p.code, today_kst())
         if row:
             marks[p.code] = row
     nav = st.nav({c: r.close for c, r in marks.items()}) if len(marks) == len(st.held) else None

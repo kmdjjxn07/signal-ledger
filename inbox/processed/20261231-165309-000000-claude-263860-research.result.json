@@ -1,0 +1,24 @@
+{
+  "file": "20261231-165309-000000-claude-263860-research.json",
+  "processed_at": "2026-12-31T16:55:19+09:00",
+  "ok": true,
+  "messages": [
+    "1. source.add: 출처 #385 등록 (ref:c20261231-263860-dart3q)",
+    "2. source.add: 출처 #386 등록 (ref:c20261231-263860-dart25)",
+    "3. source.add: 출처 #387 등록 (ref:c20261231-263860-mtn3q)",
+    "4. source.add: 출처 #388 등록 (ref:c20261231-263860-ddaily3q)",
+    "5. source.add: 출처 #389 등록 (ref:c20261231-263860-byline3q)",
+    "6. source.add: 출처 #390 등록 (ref:c20261231-263860-mtnceo)",
+    "7. source.add: 출처 #391 등록 (ref:c20261231-263860-hkedr)",
+    "8. source.add: 출처 #392 등록 (ref:c20261231-263860-asiaeyj)",
+    "9. source.add: 출처 #393 등록 (ref:c20261231-263860-yjpdf)",
+    "10. source.add: 출처 #394 등록 (ref:c20261231-263860-yuanta)",
+    "11. source.add: 출처 #395 등록 (ref:c20261231-263860-ira)",
+    "12. source.add: 출처 #396 등록 (ref:c20261231-263860-hk2509)",
+    "13. source.add: 출처 #397 등록 (ref:c20261231-263860-asiaesy)",
+    "14. source.add: 출처 #398 등록 (ref:c20261231-263860-topstar)",
+    "15. research.submit: 심층검증 판 #17 저장: 관찰 보류 — 핵심 항목 미통과: 고객 전환비용과 경쟁사 대비 순위 추론"
+  ],
+  "error": null,
+  "author": "AI(Claude)"
+}

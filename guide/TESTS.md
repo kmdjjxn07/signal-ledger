@@ -1,6 +1,6 @@
 # 테스트 목록과 결과
 
-실행: `python -m pytest -q` (2026-12-31, Python 3 · Linux) → **184 passed** (테스트 186개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
+실행: `python -m pytest -q` (2027-01-01, Python 3 · Linux) → **186 passed** (테스트 188개; PyYAML이 없으면 워크플로 테스트 2개는 건너뜀)
 
 (2026-11-24 첫 작성 때는 91개. 그 뒤 추가된 테스트는 맨 아래 '2026-12 추가' 절에 모았습니다.)
 
@@ -245,3 +245,5 @@ config 잠금, 공급자 미연결=운영 오류(판단 없음), 전체 즉시 �
 | | `test_etf_stock_page_without_version_or_full_data_does_not_fill` | 검증 판이 없거나 자료가 모자라면 '판정 보류'·빈칸으로 두고 채우지 않음, E1 미확인이면 괴리율 기준선 없음 |
 | | `test_non_etf_stock_page_unchanged` | 일반 종목 화면은 그대로 |
 | test_paper.py | `test_settle_overdue_settles_pending_next_morning_only_for_past_end_dates` | 종료일이 지난 '정산대기' 실험만 다음 거래일 아침(공식 종가를 받은 뒤) 바로 다시 정산, 종료일 전 실험은 건드리지 않음 |
+| test_financials.py | `test_report_candidates_only_reports_that_can_exist` | DART 재무는 기간이 끝나고 공시 여유일(분기 14일·사업보고서 45일)이 지난 보고서만 최근 것부터 물음(1월에 새해 보고서를 묻지 않음) |
+| | `test_build_financials_in_january_keeps_previous_annual` | 1월에도 최신 3분기 + 직전 사업보고서 두 개를 받음 |

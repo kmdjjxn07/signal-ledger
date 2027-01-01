@@ -1,0 +1,448 @@
+{
+ "author": "claude",
+ "commands": [
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://opendart.fss.or.kr/api/fnlttSinglAcnt.json?corp_code=00126308&bsns_year=2026&reprt_code=11014",
+    "title": "2026 3분기보고서 주요계정",
+    "provider": "금융감독원 DART",
+    "grade": "A",
+    "is_company_claim": true,
+    "origin_key": "dart-20261116001232",
+    "checked_at": "2027-01-01T16:52",
+    "published_at": "2026-11-16T00:00",
+    "ref": "c20270101-028050-dart3q"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://opendart.fss.or.kr/api/fnlttSinglAcnt.json?corp_code=00126308&bsns_year=2025&reprt_code=11011",
+    "title": "2025 사업보고서 주요계정",
+    "provider": "금융감독원 DART",
+    "grade": "A",
+    "is_company_claim": true,
+    "origin_key": "dart-20260311003927",
+    "checked_at": "2027-01-01T16:52",
+    "published_at": "2026-03-11T00:00",
+    "ref": "c20270101-028050-dart25"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://india.samsungena.com/en/news/view?idx=15777",
+    "title": "SAMSUNG E&A records operating profit of KRW 792.1 billion in 2025…exceeds target",
+    "provider": "삼성E&A 뉴스룸",
+    "grade": "A",
+    "is_company_claim": true,
+    "origin_key": "samsungena-fy25",
+    "checked_at": "2027-01-01T16:52",
+    "published_at": "2026-01-23T00:00",
+    "ref": "c20270101-028050-ir25"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.samsungena.com/en/newsroom/news/view?idx=15577",
+    "title": "SAMSUNG E&A wins major USD 6 billion Aramco Fadhili Gas Project",
+    "provider": "삼성E&A 뉴스룸",
+    "grade": "A",
+    "is_company_claim": true,
+    "origin_key": "samsungena-fadhili-2024",
+    "checked_at": "2027-01-01T16:52",
+    "published_at": "2024-04-03T00:00",
+    "ref": "c20270101-028050-fadhili"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://news.mtn.co.kr/article/2026102214021095837",
+    "title": "삼성E&A, 3분기만에 연간 경영목표 초과달성…특별 주주환원 실시",
+    "provider": "MTN 머니투데이방송",
+    "grade": "C",
+    "is_company_claim": true,
+    "origin_key": "samsungena-3q26",
+    "checked_at": "2027-01-01T16:52",
+    "published_at": "2026-10-22T14:23",
+    "ref": "c20270101-028050-mtn1022"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://sateconomy.co.kr/news/view/1065587484141309",
+    "title": "삼성E&A, 3분기 영업이익률 17.2%…연간 1.4조 달성에 4분기 4381억 필요",
+    "provider": "토요경제",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "sateconomy-3q26-analysis",
+    "checked_at": "2027-01-01T16:52",
+    "published_at": "2026-10-22T14:05",
+    "ref": "c20270101-028050-sat1022"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.ceoscoredaily.com/page/view/2026121516394039208",
+    "title": "삼성E&A, 올해 신규 수주 17조원 돌파…창사 이래 최대",
+    "provider": "CEO스코어데일리",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "ceoscore-20261216",
+    "checked_at": "2027-01-01T16:52",
+    "published_at": "2026-12-16T07:00",
+    "ref": "c20270101-028050-cs1216"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.ceoscoredaily.com/page/view/2026091815020456484",
+    "title": "삼성E&A 상반기 해외 수주액 5.3조…회사 전체 수주액의 69%",
+    "provider": "CEO스코어데일리",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "ceoscore-20260918",
+    "checked_at": "2027-01-01T16:52",
+    "published_at": "2026-09-18T17:30",
+    "ref": "c20270101-028050-cs0918"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.ceoscoredaily.com/page/view/2025011016035147009",
+    "title": "삼성E&A, 해외건설 수주액 120억 달러 돌파 '1위'",
+    "provider": "CEO스코어데일리",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "ceoscore-20250110",
+    "checked_at": "2027-01-01T16:52",
+    "published_at": "2025-01-10T17:45",
+    "ref": "c20270101-028050-cs250110"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.ceoscoredaily.com/page/view/2026102616185239632",
+    "title": "삼성E&A, 올해 발행주식 8.3% 자사주 매입·소각…현금배당도 실시",
+    "provider": "CEO스코어데일리",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "ceoscore-20261026",
+    "checked_at": "2027-01-01T16:52",
+    "published_at": "2026-10-26T17:43",
+    "ref": "c20270101-028050-cs1026"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://newstomato.com/ReadNews.aspx?no=1288190",
+    "title": "(건설 해외수주 진단)②삼성물산·E&A, '탑티어'에도 충당금 0원",
+    "provider": "IB토마토",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "ibtomato-20260121",
+    "checked_at": "2027-01-01T16:52",
+    "published_at": "2026-01-21T06:00",
+    "ref": "c20270101-028050-nt0121"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.ibtomato.com/mobile/mExternalView.aspx?no=20395&type=1",
+    "title": "삼성E&A, 페트로팩 사업 지분 인수…10년 묵은 해외 현장 '뒷정리'",
+    "provider": "IB토마토",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "ibtomato-20261210",
+    "checked_at": "2027-01-01T16:52",
+    "published_at": "2026-12-10T06:00",
+    "ref": "c20270101-028050-ib1210"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://theguru.co.kr/mobile/article.html?no=105531",
+    "title": "삼성E&A, 하반기 해외 플랜트 수주 모멘텀 기대감",
+    "provider": "더구루",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "theguru-20260809",
+    "checked_at": "2027-01-01T16:52",
+    "published_at": "2026-08-09T00:00",
+    "ref": "c20270101-028050-guru0809"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://view.asiae.co.kr/article/2026070811053596720",
+    "title": "[클릭 e종목]수주 쌓이는 추천 건설주는?",
+    "provider": "아시아경제",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "ls-securities-20260709",
+    "checked_at": "2027-01-01T16:52",
+    "published_at": "2026-07-09T07:35",
+    "ref": "c20270101-028050-asiae0709"
+   }
+  },
+  {
+   "kind": "source.add",
+   "payload": {
+    "url": "https://www.fnnews.com/news/202605070804577004",
+    "title": "삼성E&A, 내년 영업익 1兆 넘는다-KB證",
+    "provider": "파이낸셜뉴스",
+    "grade": "C",
+    "is_company_claim": false,
+    "origin_key": "kb-securities-20260508",
+    "checked_at": "2027-01-01T16:52",
+    "published_at": "2026-05-08T05:59",
+    "ref": "c20270101-028050-fn0508"
+   }
+  },
+  {
+   "kind": "research.submit",
+   "payload": {
+    "code": "028050",
+    "liquidity_ok": "auto",
+    "sector": "건설·플랜트",
+    "red_flags": [],
+    "next_checks": [
+     "DART 2026년 3분기보고서 본문 현금흐름표에서 영업활동현금흐름과 미청구공사(계약자산) 증감 확인(비용·현금흐름 지속성)",
+     "DART 3분기보고서 본문에서 매출원가 구성(자재·외주·인건비)과 부문별 매출총이익 확인(비용구조)",
+     "2027년 1월 말 4분기·연간 실적 발표에서 영업이익 1.4조원 전망 달성 여부와 2027년 수주·이익 가이던스 확인",
+     "태국 타이오일 정유 사업 SIAC 중재 결과와 관련 충당부채 여부 확인",
+     "외국인·기관 수급 자료(KRX 투자자별 매매동향) 확인"
+    ],
+    "items": {
+     "revenue_model": {
+      "conclusion": "삼성E&A는 석유화학·가스·비료 같은 화공 플랜트와 반도체·바이오 공장 같은 첨단산업 시설을 설계·조달·시공(EPC: 설계부터 완공까지 한 번에 맡는 방식)해 돈을 번다. 계약을 따면 '수주잔고'(앞으로 매출이 될 남은 일감)로 쌓였다가 공사 진행률만큼 매출로 바뀐다. DART 3분기보고서(2026-11-16 공시) 기준 1~3분기 누적 매출은 약 7.79조원이고, 3분기 말 수주잔고 27.2조원은 지난해 매출(약 9조원)의 약 3배라는 보도가 있다. 3분기에는 화공 매출이 줄고 첨단산업·뉴에너지 매출이 크게 늘어 매출 구성이 바뀌는 중이라는 점이 해석상 중요하다.",
+      "verified": true,
+      "source_ids": "ref:c20270101-028050-dart3q, ref:c20270101-028050-mtn1022, ref:c20270101-028050-cs1216, ref:c20270101-028050-sat1022",
+      "evidence": [
+       {
+        "source": "ref:c20270101-028050-dart3q",
+        "quote": "[연결재무제표] 매출액 제 60 기3분기 누적: 7,787,183,695,150원"
+       },
+       {
+        "source": "ref:c20270101-028050-mtn1022",
+        "quote": "3분기 말 수주잔고는 27조2000억원으로 지난해 매출 기준(9조원) 약 3년 치에 해당하는 일감을 확보했다."
+       },
+       {
+        "source": "ref:c20270101-028050-cs1216",
+        "quote": "삼성E&A의 3분기 기준 수주잔고는 총 27조2000억원으로"
+       },
+       {
+        "source": "ref:c20270101-028050-sat1022",
+        "quote": "첨단산업 매출은 1조705억원으로 전년 동기보다 166% 증가했고 뉴에너지 매출도 7910억원으로 141.7% 늘었다."
+       }
+      ]
+     },
+     "competitors": {
+      "conclusion": "국내에서 해외 플랜트 수주를 두고 겨루는 곳은 현대엔지니어링과 삼성물산이다. 2024년 해외건설 수주액에서 삼성E&A가 1위, 현대엔지니어링·삼성물산이 뒤를 이었다는 보도가 있다. 해외 입찰에서는 인도 L&T, 일본 JGC 같은 글로벌 EPC 회사와 맞붙으며, 사우디 암모니아 입찰에서 기술력·납기 안정성·가격 경쟁력에서 앞선다는 평가가 보도됐다. KB증권 분석을 전한 기사는 글로벌 EPC 기업과 비교해도 매출총이익률이 상위권이라고 했다(해석: 수익성 면의 차이).",
+      "verified": true,
+      "source_ids": "ref:c20270101-028050-cs250110, ref:c20270101-028050-guru0809, ref:c20270101-028050-fn0508",
+      "evidence": [
+       {
+        "source": "ref:c20270101-028050-cs250110",
+        "quote": "삼성E&A는 120억 달러 이상을 수주하며 업계 1위를 차지했고, 현대엔지니어링과 삼성물산이 그 뒤를 이었다."
+       },
+       {
+        "source": "ref:c20270101-028050-guru0809",
+        "quote": "삼성E&A는 입찰에 참여한 인도 L&T, 일본 JGC 등과 경쟁하고 있는데 기술력, 납기 안정성, 가격 경쟁력 등에서 앞서 유력 후보로 꼽힌다."
+       },
+       {
+        "source": "ref:c20270101-028050-fn0508",
+        "quote": "글로벌 EPC 기업과 비교해도 삼성E&A의 매출총이익률은 상위권을 유지하고 있으며"
+       }
+      ]
+     },
+     "edge": {
+      "conclusion": "장점은 기본설계(FEED: 본공사 전에 하는 기본 설계) 단계부터 참여해 EPC로 이어 가는 구조, 모듈(공장에서 미리 만든 부품 덩어리) 적용 확대로 공기를 줄이는 수행 방식, 사우디 아람코 가스 사업을 연달아 수행한 실적이다. KB증권 연구원은 설계 강화→모듈러→공기 단축→반복 수주의 선순환이 작동한다고 봤다. 회사는 2021년 자푸라 가스처리 사업에 이어 파드힐리 사업을 땄다고 밝혔다. 현재 의미(해석): 중동 발주처가 대형 가스·비료 사업을 낼 때 검증된 수행 실적이 입찰 경쟁력으로 작용한다.",
+      "verified": true,
+      "source_ids": "ref:c20270101-028050-fn0508, ref:c20270101-028050-fadhili, ref:c20270101-028050-guru0809",
+      "evidence": [
+       {
+        "source": "ref:c20270101-028050-fn0508",
+        "quote": "그 전제인 조기 설계 확정을 위해서는 FEED-to-EPC 구조와 AI·디지털 설계 자동화에 누적 투자해왔다."
+       },
+       {
+        "source": "ref:c20270101-028050-fn0508",
+        "quote": "장 연구원은 삼성E&A에서 설계 강화 → 모듈러 극대화 → 공기 단축 → 반복 수주의 선순환이 작동하고 있다고 봤다."
+       },
+       {
+        "source": "ref:c20270101-028050-fadhili",
+        "quote": "SAMSUNG E&A won this project following the Jafurah Gas Treatment Project received in 2021"
+       },
+       {
+        "source": "ref:c20270101-028050-guru0809",
+        "quote": "삼성E&A는 입찰에 참여한 인도 L&T, 일본 JGC 등과 경쟁하고 있는데 기술력, 납기 안정성, 가격 경쟁력 등에서 앞서 유력 후보로 꼽힌다."
+       }
+      ]
+     },
+     "cost_structure": {
+      "conclusion": "EPC 회사는 공장을 갖고 제품을 만드는 회사가 아니라서 비용 대부분이 프로젝트별 자재 구매·하도급 공사비·인건비(매출원가)다. 그래서 이익은 '원가율'(매출 대비 원가)과 추가 원가 발생 여부에 크게 좌우된다. DART 기준 3분기 영업이익은 약 5,006억원으로 분기 매출의 약 17%였고, 토요경제 분석은 화공 매출이 17.1% 줄었는데도 매출총이익은 늘었다고 짚었다(해석: 원가율이 좋아졌다는 뜻). 매출원가 안의 자재·외주·인건비 비중은 이번에 확인하지 못했다.",
+      "verified": true,
+      "source_ids": "ref:c20270101-028050-dart3q, ref:c20270101-028050-sat1022, ref:c20270101-028050-fn0508",
+      "evidence": [
+       {
+        "source": "ref:c20270101-028050-dart3q",
+        "quote": "[연결재무제표] 영업이익 제 60 기3분기: 500,603,164,522원"
+       },
+       {
+        "source": "ref:c20270101-028050-sat1022",
+        "quote": "영업이익은 5006억원으로 183.6% 늘었으며 영업이익률도 8.8%에서 17.2%로 8.4%포인트 상승했다."
+       },
+       {
+        "source": "ref:c20270101-028050-sat1022",
+        "quote": "반면 화공 부문 매출은 1조490억원으로 17.1% 감소했지만 매출총이익은 1843억원에서 2745억원으로 증가했다."
+       },
+       {
+        "source": "ref:c20270101-028050-fn0508",
+        "quote": "글로벌 EPC 기업과 비교해도 삼성E&A의 매출총이익률은 상위권을 유지하고 있으며"
+       }
+      ]
+     },
+     "cost_durability": {
+      "conclusion": "DART 기준 영업이익은 2024년 약 9,716억원, 2025년 약 7,921억원으로 줄었다가 2026년 1~3분기 누적 약 9,619억원(전년 같은 기간 약 5,147억원)으로 크게 늘었다. 회사가 올린 연간 전망(1.4조원)을 맞추려면 4분기에 약 4,381억원이 필요하다는 분석이 있다. IB토마토는 계약자산·매출채권에 쌓은 손실충당금이 대부분 거의 없다고 분석했지만, 과거 해외 현장 추가 원가로 수익성이 나빠진 적이 있고 중동 지정학 때문에 공사 지연·손실 가능성이 남아 있다고 전했다. 해석: 3분기 같은 높은 이익률은 대형 프로젝트 원가 관리 덕분이라 그대로 이어진다고 단정하기 어렵다. 현금흐름표(영업활동현금흐름·미청구공사)는 이번에 확인하지 못했다.",
+      "verified": true,
+      "source_ids": "ref:c20270101-028050-dart25, ref:c20270101-028050-dart3q, ref:c20270101-028050-sat1022, ref:c20270101-028050-nt0121, ref:c20270101-028050-ib1210",
+      "evidence": [
+       {
+        "source": "ref:c20270101-028050-dart25",
+        "quote": "[연결재무제표] 영업이익 제 58 기: 971,611,686,017원"
+       },
+       {
+        "source": "ref:c20270101-028050-dart25",
+        "quote": "[연결재무제표] 영업이익 제 59 기: 792,078,846,892원"
+       },
+       {
+        "source": "ref:c20270101-028050-dart3q",
+        "quote": "[연결재무제표] 영업이익 제 60 기3분기 누적: 961,884,295,956원"
+       },
+       {
+        "source": "ref:c20270101-028050-sat1022",
+        "quote": "수정 전망치에서 3분기 누적 실적을 차감하면 4분기에 필요한 매출은 약 3조2128억원, 영업이익은 4381억원이다."
+       },
+       {
+        "source": "ref:c20270101-028050-nt0121",
+        "quote": "다만 이들 계약자산과 매출채권에 대해 설정된 손실충당금은 대부분"
+       },
+       {
+        "source": "ref:c20270101-028050-ib1210",
+        "quote": "삼성E&A는 과거 일부 해외 플랜트 사업장의 추가 원가로 수익성이 악화된 바 있다."
+       },
+       {
+        "source": "ref:c20270101-028050-ib1210",
+        "quote": "과거보다 사업 수행 및 원가관리 역량이 개선됐지만 중동의 지정학적 불확실성이 여전히 높다는 점에서 주요 해외 현장의 공사 지연과 손실 발생 가능성이 있다는 분석이 나온다."
+       }
+      ]
+     },
+     "customers": {
+      "conclusion": "B2B 회사다. 고객은 사우디 아람코·UAE ADNOC 같은 중동 국영 석유회사, 사빅 애그리뉴트리언츠 같은 화학·비료 회사, 그리고 삼성전자(P5 반도체 공장)·삼성바이오로직스 같은 삼성 그룹사다. 2026년 상반기 수주의 69%가 해외였다는 보도가 있다. 고객이 사는 이유(해석): 수조원짜리 공장을 정해진 기간과 예산 안에 지어 줄 수 있는 검증된 수행 능력과 가격이다.",
+      "verified": true,
+      "source_ids": "ref:c20270101-028050-nt0121, ref:c20270101-028050-cs1216, ref:c20270101-028050-asiae0709, ref:c20270101-028050-cs0918",
+      "evidence": [
+       {
+        "source": "ref:c20270101-028050-nt0121",
+        "quote": "국영 석유사(ADNOC·Aramco)와 검증된 발주처 중심으로 계약 구조를 구성한 점이 특징이다."
+       },
+       {
+        "source": "ref:c20270101-028050-cs1216",
+        "quote": "사우디비료프로젝트는 사우디 사빅 애그리뉴트리언츠가 발주한 사업으로"
+       },
+       {
+        "source": "ref:c20270101-028050-asiae0709",
+        "quote": "삼성전자 P5, 삼성바이오로직스 6공장 등 그룹사 물량 수주에 더해"
+       },
+       {
+        "source": "ref:c20270101-028050-cs0918",
+        "quote": "올해 수주액 중 해외는 5조2882억원으로, 전체의 69%를 차지했다."
+       }
+      ]
+     },
+     "market_position": {
+      "conclusion": "2024년 한국 건설사 해외 수주액의 약 33%를 혼자 따내 1위였다는 보도가 있다. 2026년은 1~3분기 누적 신규수주 약 17조원으로 창사 이래 최대라는 보도와, 연초부터 역대 최고 수준 수주를 예상한 증권사 분석이 있다. 전략은 수익성 위주 선별 수주와 그룹사 첨단산업 물량이다. 실효성(해석): 수주는 크게 늘었지만, 점유율이 이익으로 이어지는지는 4분기·2027년 실적으로 확인해야 한다.",
+      "verified": true,
+      "source_ids": "ref:c20270101-028050-cs250110, ref:c20270101-028050-cs1216, ref:c20270101-028050-asiae0709",
+      "evidence": [
+       {
+        "source": "ref:c20270101-028050-cs250110",
+        "quote": "삼성E&A가 지난해 해외건설 수주액의 약 33%를 수주한 셈이다."
+       },
+       {
+        "source": "ref:c20270101-028050-cs1216",
+        "quote": "올해 1~3분기 누적 신규수주액 17조554억원을 기록했다"
+       },
+       {
+        "source": "ref:c20270101-028050-asiae0709",
+        "quote": "삼성E&A는 올해 역대 최고 수준의 신규 수주가 기대된다"
+       }
+      ]
+     },
+     "switching_cost": {
+      "conclusion": "플랜트 EPC는 프로젝트마다 경쟁 입찰을 하므로 고객의 전환비용은 본래 낮은 편이다(사우디 암모니아 입찰에서도 L&T·JGC와 경쟁). 다만 같은 발주처의 연계 사업에서는 전환비용이 생긴다. 회사는 아람코와 장기 협력 관계를 이어 간다고 밝혔고, KB증권 분석은 설계 강화가 반복 수주로 이어지는 선순환을 짚었으며, IB토마토는 국영 석유사와 검증된 발주처 중심으로 계약한다고 분석했다. 추론: 기본설계를 맡은 회사가 본공사까지 이어 맡기 쉽고 발주처는 검증된 수행사를 선호하므로, 전환비용은 '낮음~중간'이며 국내 EPC 가운데서는 해외 수주 1위 실적으로 보아 상위(1순위권)로 본다. 장기 독점 계약 같은 강한 잠금 장치는 확인되지 않았다.",
+      "verified": true,
+      "source_ids": "ref:c20270101-028050-guru0809, ref:c20270101-028050-fadhili, ref:c20270101-028050-fn0508, ref:c20270101-028050-nt0121, ref:c20270101-028050-cs250110",
+      "evidence": [
+       {
+        "source": "ref:c20270101-028050-guru0809",
+        "quote": "삼성E&A는 입찰에 참여한 인도 L&T, 일본 JGC 등과 경쟁하고 있는데 기술력, 납기 안정성, 가격 경쟁력 등에서 앞서 유력 후보로 꼽힌다."
+       },
+       {
+        "source": "ref:c20270101-028050-fadhili",
+        "quote": "Further, continues to build on a sustainable and lasting partnership with Aramco."
+       },
+       {
+        "source": "ref:c20270101-028050-fn0508",
+        "quote": "장 연구원은 삼성E&A에서 설계 강화 → 모듈러 극대화 → 공기 단축 → 반복 수주의 선순환이 작동하고 있다고 봤다."
+       },
+       {
+        "source": "ref:c20270101-028050-nt0121",
+        "quote": "국영 석유사(ADNOC·Aramco)와 검증된 발주처 중심으로 계약 구조를 구성한 점이 특징이다."
+       },
+       {
+        "source": "ref:c20270101-028050-cs250110",
+        "quote": "삼성E&A는 120억 달러 이상을 수주하며 업계 1위를 차지했고, 현대엔지니어링과 삼성물산이 그 뒤를 이었다."
+       }
+      ]
+     },
+     "news": {
+      "conclusion": "긍정: 2026-09 사우디 사빅 애그리뉴트리언츠와 약 4.7조원 규모 SAN-7 비료 플랜트 EPC 계약, 2026-10 3분기 실적 발표와 함께 약 6,900억원 자사주 소각 결정, 연간 영업이익 전망 1.4조원으로 상향. 부정: 페트로팩과 함께 한 태국 타이오일 정유 사업이 계약 해지 후 싱가포르 국제중재(SIAC)에 가 있고(2026-12 보도), 중동 지정학 불확실성으로 해외 현장 지연·손실 가능성이 거론된다.",
+      "verified": true,
+      "source_ids": "ref:c20270101-028050-cs0918, ref:c20270101-028050-mtn1022, ref:c20270101-028050-cs1026, ref:c20270101-028050-ib1210",
+      "evidence": [
+       {
+        "source": "ref:c20270101-028050-cs0918",
+        "quote": "회사는 이달 11일 4조7000억원 규모 사우디아라비아 사빅 애그리뉴트리언츠와 SAN-7프로젝트 EPC(설계·시공·조달) 계약을 체결했다."
+       },
+       {
+        "source": "ref:c20270101-028050-mtn1022",
+        "quote": "이 중 6900억원은 주주가치 제고 목적으로 자기주식 취득 후 소각할 예정이며, 나머지 900억원은 임직원 상여 지급 등을 목적으로 활용할 계획이다."
+       },
+       {
+        "source": "ref:c20270101-028050-cs1026",
+        "quote": "올해는 영업이익이 1조원을 넘어설 것으로 전망되는 만큼 현금배당이 더해지면 전체 주주환원 규모는 더욱 커질 전망이다."
+       },
+       {
+        "source": "ref:c20270101-028050-ib1210",
+        "quote": "페트로팩과 공동 수행한 태국 타이오일 정유시설 사업은 지난해 발주처와 계약 해지를 상호 통지한 이후 싱가포르국제중재센터(SIAC)에서 중재 절차가 진행되고 있다."
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

@@ -2,16 +2,12 @@
  "rule": "활성 가설·현재 후보·모의 실험 보유 종목. 수치는 넣지 않음.",
  "codes": [
   {
-   "code": "009830",
-   "name": "한화솔루션",
+   "code": "028050",
+   "name": "삼성E&A",
    "why": [
     "가설·후보"
    ],
-   "last_alert": {
-    "severity": "주의",
-    "title": "풍문또는보도에대한해명(미확정)",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261229800603"
-   }
+   "last_alert": null
   }
  ]
 }

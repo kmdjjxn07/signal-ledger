@@ -24,10 +24,27 @@ REFRESH_DAYS = 7
 MAX_CALLS_PER_CODE = 5
 
 
+# 보고 기간 끝(월, 일)과, 그 뒤 이만큼은 지나야 DART에 올라올 수 있다고 보는 날짜 수.
+# 분기·반기 보고서는 보통 기간 끝 뒤 45일 안, 사업보고서는 감사를 거쳐 90일 안(대개 3월)에 나온다.
+_PERIOD_END = {"11013": (3, 31), "11012": (6, 30), "11014": (9, 30), "11011": (12, 31)}
+_MIN_LAG_DAYS = {"11013": 14, "11012": 14, "11014": 14, "11011": 45}
+N_CANDIDATES = 6
+
+
 def report_candidates(today: date) -> list[tuple[int, str]]:
-    """최근 것부터: 올해 3분기·반기·1분기, 작년 사업보고서·3분기·반기."""
-    y = today.year
-    return [(y, "11014"), (y, "11012"), (y, "11013"), (y - 1, "11011"), (y - 1, "11014"), (y - 1, "11012")]
+    """나올 수 있는 보고서를 최근 기간 것부터 6개.
+
+    예전에는 '올해 3분기·반기·1분기, 작년 사업보고서·3분기·반기'로 고정해서, 해가 바뀐 1월에는 아직 있을 수 없는
+    새해 보고서 3개와 나오기 전인 작년 사업보고서부터 묻느라 종목당 5번 한도를 다 쓰고 작년 3분기 하나만 받았다
+    (직전 사업보고서가 빠짐). 이제 기간이 끝나고 일정 기간이 지난 보고서만 묻는다.
+    """
+    out = []
+    for y in range(today.year, today.year - 3, -1):
+        for reprt in ("11011", "11014", "11012", "11013"):  # 같은 해 안에서 기간 끝이 늦은 순
+            m, d = _PERIOD_END[reprt]
+            if date(y, m, d) + timedelta(days=_MIN_LAG_DAYS[reprt]) <= today:
+                out.append((y, reprt))
+    return out[:N_CANDIDATES]
 
 
 def _pick_rows(rows: list[dict]) -> tuple[str, list[dict]]:

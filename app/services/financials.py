@@ -10,12 +10,13 @@ AI 조사(Claude)가 회사 숫자를 기사 대신 공식 공시에서 바로 �
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Instrument
+from app.models import FetchLog, Instrument
 from app.providers.base import PStatus
 from app.providers.dart import REPORTS, DartProvider, render_lines
 
@@ -23,10 +24,27 @@ REFRESH_DAYS = 7
 MAX_CALLS_PER_CODE = 5
 
 
+# 보고 기간 끝(월, 일)과, 그 뒤 이만큼은 지나야 DART에 올라올 수 있다고 보는 날짜 수.
+# 분기·반기 보고서는 보통 기간 끝 뒤 45일 안, 사업보고서는 감사를 거쳐 90일 안(대개 3월)에 나온다.
+_PERIOD_END = {"11013": (3, 31), "11012": (6, 30), "11014": (9, 30), "11011": (12, 31)}
+_MIN_LAG_DAYS = {"11013": 14, "11012": 14, "11014": 14, "11011": 45}
+N_CANDIDATES = 6
+
+
 def report_candidates(today: date) -> list[tuple[int, str]]:
-    """최근 것부터: 올해 3분기·반기·1분기, 작년 사업보고서·3분기·반기."""
-    y = today.year
-    return [(y, "11014"), (y, "11012"), (y, "11013"), (y - 1, "11011"), (y - 1, "11014"), (y - 1, "11012")]
+    """나올 수 있는 보고서를 최근 기간 것부터 6개.
+
+    예전에는 '올해 3분기·반기·1분기, 작년 사업보고서·3분기·반기'로 고정해서, 해가 바뀐 1월에는 아직 있을 수 없는
+    새해 보고서 3개와 나오기 전인 작년 사업보고서부터 묻느라 종목당 5번 한도를 다 쓰고 작년 3분기 하나만 받았다
+    (직전 사업보고서가 빠짐). 이제 기간이 끝나고 일정 기간이 지난 보고서만 묻는다.
+    """
+    out = []
+    for y in range(today.year, today.year - 3, -1):
+        for reprt in ("11011", "11014", "11012", "11013"):  # 같은 해 안에서 기간 끝이 늦은 순
+            m, d = _PERIOD_END[reprt]
+            if date(y, m, d) + timedelta(days=_MIN_LAG_DAYS[reprt]) <= today:
+                out.append((y, reprt))
+    return out[:N_CANDIDATES]
 
 
 def _pick_rows(rows: list[dict]) -> tuple[str, list[dict]]:
@@ -92,17 +110,34 @@ def _fresh(path: Path, today: date) -> bool:
         return False
 
 
+def _all_empty_today(db: Session, code: str, today: date) -> bool:
+    """오늘(한국 날짜) 이 종목 주요계정을 이미 물어봤고 답이 전부 '자료 없음'이었는지.
+
+    신규 상장 등으로 DART에 정기보고서가 아직 없는 종목은 파일이 안 생겨서, 30분마다 같은 질문(종목당 5번)을 되풀이했다.
+    자료 없음은 하루에 한 번만 다시 묻는다. 시간 초과·오류가 섞였으면 다음 실행에서 다시 묻는다.
+    """
+    start = datetime(today.year, today.month, today.day) - timedelta(hours=9)  # 한국 자정(UTC로 저장됨)
+    rows = db.scalars(select(FetchLog.status).where(
+        FetchLog.provider == "dart", FetchLog.operation.like(f"key_accounts:{code}:%"),
+        FetchLog.requested_at >= start, FetchLog.requested_at < start + timedelta(days=1))).all()
+    return bool(rows) and all(s == PStatus.EMPTY.value for s in rows)
+
+
 def write_financials(db: Session, codes: list[str], out_dir: Path, today: date, max_codes: int = 6,
                      provider: DartProvider | None = None) -> dict:
-    """새로 받을 필요가 있는 종목만(파일 없음 또는 7일 경과) 실행당 최대 max_codes개 갱신한다."""
+    """새로 받을 필요가 있는 종목만(파일 없음 또는 7일 경과) 실행당 최대 max_codes개 갱신한다.
+    오늘 이미 '자료 없음'만 받은 종목은 내일 다시 묻는다(empty_today)."""
     prov = provider or DartProvider()
     if not prov.api_key:
         return {"result": "skipped", "reason": "DART_API_KEY 없음"}
-    done, skipped = {}, 0
+    done, skipped, empty_today = {}, 0, []
     for code in codes:
         path = out_dir / f"{code}.json"
         if _fresh(path, today):
             skipped += 1
+            continue
+        if _all_empty_today(db, code, today):
+            empty_today.append(code)
             continue
         if len(done) >= max_codes:
             break
@@ -113,4 +148,7 @@ def write_financials(db: Session, codes: list[str], out_dir: Path, today: date, 
         if data["status"] == "ok":
             out_dir.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    return {"updated": done, "fresh": skipped}
+    out = {"updated": done, "fresh": skipped}
+    if empty_today:
+        out["empty_today"] = empty_today
+    return out

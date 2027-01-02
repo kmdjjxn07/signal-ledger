@@ -33,6 +33,45 @@
 </table></div></div>
 {% else %}<div class="empty">등록된 실험이 없습니다.</div>{% endif %}
 
+<section class="card">
+  <h2>새 실험 등록</h2>
+  <p class="muted">가상 자본과 운용 기간만 정합니다. 첫 실제 판단 후에는 바꿀 수 없고, 그 판단 거래일이 시작일이 됩니다.</p>
+  <ul class="muted">
+    <li>모의투자는 가설 검증과 별개로 <b>Claude의 투자 실력</b>을 재는 장치입니다. 종목·비중·현금 비율·추가매수·매도는 Claude가 매 거래일 직접 정하고, 그날 KRX 공식 종가로 체결합니다.</li>
+    <li>성과는 운용 종료일 공식 종가 기준 비용 후 수익률로만 봅니다. 가격 손절은 없습니다.</li>
+    <li>거래비용은 실제 값으로 고정: 수수료 0.0140527%(한국투자증권 온라인, 매수·매도) + 매도 시 증권거래세 0.20%.</li>
+    <li>20거래일처럼 다음 해로 넘어가는 기간은 그해 거래소 휴장일이 공식 등록된 뒤에 시작할 수 있습니다.</li>
+  </ul>
+  {% if static_site %}
+  {# 공개 사이트는 정적 페이지라 직접 저장할 수 없다. 입력값으로 GitHub '새 파일' 화면(inbox/ 제출 파일)을 열고,
+     저장소 소유자가 본인 GitHub 로그인으로 저장(Commit)해야 반영된다. 토큰·비밀값은 페이지에 넣지 않는다. #}
+  <div class="stack" data-gh-register data-repo="{{ site_repo }}" data-branch="main">
+    <label>이름 <input name="name" required maxlength="100" placeholder="예: 실험 3"></label>
+    <div class="grid">
+      <label>가상 자본(원) <input name="initial_capital" inputmode="numeric" value="1000000" required></label>
+      <label>운용 기간(거래일) <input name="duration_trading_days" inputmode="numeric" value="20" required></label>
+    </div>
+    <p class="muted" data-gh-register-msg role="status"></p>
+    <p><a class="btn" data-gh-register-link href="https://github.com/{{ site_repo }}/tree/main/inbox" target="_blank" rel="noopener">GitHub에서 등록하기</a></p>
+    <ol class="muted">
+      <li>버튼을 누르면 GitHub 화면이 새 탭으로 열리고, 등록 내용이 미리 채워져 있습니다.</li>
+      <li>저장소 주인 계정으로 로그인된 상태에서 초록색 <b>Commit changes…</b> → 다시 <b>Commit changes</b>를 누르세요.</li>
+      <li>몇 분 뒤 자동 실행이 등록을 반영하고, 이 화면의 실험 목록에 나타납니다. 거부되면 저장소 <code>inbox/processed/</code> 폴더의 결과 파일(<code>.result.json</code>)에 이유가 남습니다.</li>
+    </ol>
+    <p class="muted">저장소에 쓸 권한이 없는 사람은 이 버튼으로 등록할 수 없습니다(GitHub가 저장 대신 제안 요청을 만들고, 소유자가 받아들이지 않으면 반영되지 않습니다).</p>
+  </div>
+  {% else %}
+  <form class="stack" method="post" action="/admin/experiments">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>이름 <input name="name" required maxlength="100"></label>
+    <div class="grid">
+      <label>가상 자본(원) <input name="initial_capital" inputmode="numeric" value="1000000" required></label>
+      <label>운용 기간(거래일) <input name="duration_trading_days" inputmode="numeric" value="5" required></label>
+    </div>
+    <button type="submit">등록</button>
+  </form>
+  {% endif %}
+</section>
 {% if not static_site %}
 <section class="card">
   <h2>새 실험 등록</h2>

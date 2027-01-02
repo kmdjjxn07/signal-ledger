@@ -120,7 +120,7 @@ def _retained_price_filter(con: sqlite3.Connection) -> str:
     parts = ["code LIKE 'IDX:%'"]
     if "hypotheses" in names:
         parts.append("code IN (SELECT code FROM hypotheses)")
-        parts.append("id IN (SELECT base_price_id FROM hypotheses)")
+        parts.append("id IN (SELECT base_price_id FROM hypotheses WHERE base_price_id IS NOT NULL)")
     if "hypothesis_evaluations" in names:
         parts.append("id IN (SELECT price_id FROM hypothesis_evaluations WHERE price_id IS NOT NULL)")
     if "research_versions" in names:

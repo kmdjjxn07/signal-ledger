@@ -61,6 +61,18 @@ def test_due_slots_respect_calendar_and_settings(calendar_2026):
     assert not any(s == "paper_engine" for s, _ in due_slots(db, datetime(2026, 11, 24, 15, 40, tzinfo=KST)))
 
 
+def test_due_slots_special_open_delays_paper_engine(calendar_2026):
+    # 2027-01-04처럼 10시 개장하는 날: 9시대엔 모의 엔진을 돌리지 않고, 10시부터 돌린다
+    from app.jobs import due_slots
+    from app.models import CalendarException
+    db = calendar_2026
+    db.add(CalendarException(day=date(2026, 11, 24), kind="special_hours", open_time="10:00", close_time="15:30",
+                             source_url="https://example.test/special"))
+    db.commit()
+    assert not any(s == "paper_engine" for s, _ in due_slots(db, datetime(2026, 11, 24, 9, 35, tzinfo=KST)))
+    assert ("paper_engine", "2026-11-24T10:00") in due_slots(db, datetime(2026, 11, 24, 10, 5, tzinfo=KST))
+
+
 # ---------------------------------------------------------------- 웹·보안
 
 @pytest.fixture()
@@ -258,3 +270,32 @@ def test_dart_corp_code_sync_moves_up_when_watched_code_lacks_corp_code(db):
     assert reason == "고유번호 없는 감시 종목" and missing == ["222220"]
     # 하루 안에 이미 시도했으면 다시 받지 않는다(DART에 아직 없을 수도 있으므로)
     assert dart_sync_due(db, now - timedelta(hours=5), now, {"222220"}) == (None, ["222220"])
+
+
+def test_local_paper_page_keeps_direct_form(client):
+    login(client)
+    html = client.get("/paper").text
+    assert 'action="/admin/experiments"' in html and "data-gh-register" not in html
+
+
+def test_holiday_publishes_withheld_close_brief_without_waiting(calendar_2026):
+    """12/30 마감 브리핑이 KRX 미발표로 보류됐고 12/31·1/1이 휴장이면, 자료가 들어온 휴장일에 바로 낸다(1/4까지 안 기다림)."""
+    from app import jobs
+    from app.services.briefings import latest_published, run_close_brief
+    from tests.conftest import add_price
+    db = calendar_2026
+    prev, hol = date(2026, 12, 30), date(2026, 12, 31)
+    assert run_close_brief(db, prev)["result"] == "withheld"
+    db.commit()
+    at = datetime(2026, 12, 31, 8, 1, tzinfo=KST)
+    assert jobs.due_slots(db, at) == []  # 자료가 아직 없으면 휴장일엔 아무것도 안 함
+    add_price(db, "IDX:KOSPI", prev, 265032, scale=100)
+    add_price(db, "IDX:KOSDAQ", prev, 84510, scale=100)
+    db.commit()
+    assert jobs.due_slots(db, at) == [("late_close", "2026-12-31")]
+    assert not any(s == "late_close" for s, _ in jobs.due_slots(db, datetime(2026, 12, 30, 7, 31, tzinfo=KST)))  # 거래일엔 기존대로
+    r = jobs.run_job("late_close", "2026-12-31", hol, at)
+    assert r.status == "succeeded" and r.summary["late_close_brief"]["result"] == "published"
+    db.expire_all()
+    assert latest_published(db, "close", prev).created_by == "job:close_brief_late"
+    assert jobs.due_slots(db, at) == []  # 한 번만

@@ -6,6 +6,7 @@
 - down: 하락이면 적중, 상승이면 실패
 - 보합(flat): 평균에는 포함, 적중률 분모에서는 제외
 - 판정일 공식 종가가 없으면 pending(보류) — 다음 날 가격으로 대체하지 않는다
+- ETF 가설(base_etf_price_id가 있는 가설)은 KRX 공식 ETF 일별 종가(etf_daily_prices)로 판정한다
 - 사건은 append-only. 정정은 supersedes_id로 새 사건 추가.
 표본(적중+실패) 20건 미만이면 '추적 중'으로 표시한다.
 """
@@ -19,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from app.models import Hypothesis, HypothesisEvaluation, LegacyRecord
 from app.money import pct_change
-from app.services.market_data import latest_official
+from app.services.market_data import latest_etf_daily, latest_official
 
 MIN_SAMPLE = 20
 
@@ -48,7 +49,8 @@ def evaluate_due(db: Session, as_of: date) -> dict:
             cur = current_event(db, h.id, horizon)
             if cur is not None and cur.outcome in ("hit", "miss", "flat"):
                 continue
-            price = latest_official(db, h.code, jdate)
+            etf = h.base_etf_price_id is not None
+            price = latest_etf_daily(db, h.code, jdate) if etf else latest_official(db, h.code, jdate)
             if price is None:
                 if cur is None:  # 보류 사건은 한 번만 남긴다
                     db.add(HypothesisEvaluation(hypothesis_id=h.id, horizon=horizon, judgement_date=jdate,
@@ -58,8 +60,10 @@ def evaluate_due(db: Session, as_of: date) -> dict:
             change = pct_change(price.close, h.base_price)
             outcome = judge(h.direction, change)
             db.add(HypothesisEvaluation(hypothesis_id=h.id, horizon=horizon, judgement_date=jdate,
-                                        price_id=price.id, close=price.close, change_pct=str(change),
-                                        outcome=outcome, reason="고정 판정일 KRX 정규장 종가 기준(비용·배당 전)",
+                                        price_id=None if etf else price.id, etf_price_id=price.id if etf else None,
+                                        close=price.close, change_pct=str(change), outcome=outcome,
+                                        reason=("고정 판정일 KRX 공식 ETF 종가 기준(비용·분배금 전)" if etf
+                                                else "고정 판정일 KRX 정규장 종가 기준(비용·배당 전)"),
                                         supersedes_id=cur.id if cur else None))
             done[outcome] += 1
         db.flush()
@@ -85,6 +89,8 @@ def correct_evaluation(db: Session, event_id: int, price_id: int, reason: str) -
     h = db.get(Hypothesis, old.hypothesis_id) if old else None
     if old is None or price is None or h is None:
         raise ValueError("정정 대상이 없습니다.")
+    if h.base_etf_price_id is not None:
+        raise ValueError("ETF 가설은 주식 공식 가격으로 정정할 수 없습니다(ETF 일별 자료 정정은 아직 미지원).")
     if price.code != h.code or price.trading_date != old.judgement_date:
         raise ValueError("판정일·종목이 일치하는 공식 가격만 정정에 쓸 수 있습니다.")
     change = pct_change(price.close, h.base_price)

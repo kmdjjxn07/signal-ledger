@@ -806,3 +806,28 @@ def test_official_retry_reprobes_etf_only_when_pre_brief_probe_inconclusive(cale
     db.commit()
     out = jobs._job_official_retry(db, date(2026, 11, 24), now)
     assert "etf_probe" in out and len(probes) == 2
+
+
+def test_static_paper_page_has_github_register_without_form(calendar_2026, tmp_path, monkeypatch):
+    """공개 사이트에도 새 실험 등록 칸이 있다. 폼·토큰 없이 GitHub '새 파일' 화면(inbox/)으로만 연결한다."""
+    from app.site import build_site
+    monkeypatch.delenv("SL_SITE_REPO", raising=False)
+    monkeypatch.setenv("GITHUB_REPOSITORY", "kmdjjxn07/signal-ledger")
+    out = tmp_path / "site"
+    build_site(out)
+    html = (out / "paper" / "index.html").read_text(encoding="utf-8")
+    assert "새 실험 등록" in html and "data-gh-register" in html
+    assert 'data-repo="kmdjjxn07/signal-ledger"' in html
+    assert 'name="initial_capital"' in html and 'name="duration_trading_days"' in html
+    assert "<form" not in html and "csrf_token" not in html
+    js = (out / "static" / "app.js").read_text(encoding="utf-8")
+    assert "experiment.register" in js and "/new/" in js
+
+
+def test_site_repo_ignores_odd_values(monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setenv("SL_SITE_REPO", 'x"><script>')
+    assert get_settings().safe_site_repo == "kmdjjxn07/signal-ledger"
+    monkeypatch.setenv("SL_SITE_REPO", "someone/fork-repo")
+    assert get_settings().safe_site_repo == "someone/fork-repo"
+
